@@ -175,7 +175,7 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
         skipTop: "Skip intro",
       };
   const floatCard =
-    "tebyan-tour-float absolute hidden xl:block rounded-[26px] border border-white/75 bg-white/60 p-5 text-start text-sm text-[#1c2333] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_24px_60px_-28px_rgba(20,30,50,.35)]";
+    "tebyan-tour-float absolute hidden rounded-[26px] border border-white/75 bg-white/60 p-5 text-start text-sm text-[#1c2333] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_24px_60px_-28px_rgba(20,30,50,.35)]";
   const tag = "text-xs font-medium text-[#9a7a3a]";
 
   return (
@@ -197,7 +197,7 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
           </div>
 
           {/* Top bar */}
-          <div className="absolute inset-x-4 top-4 md:inset-x-[60px] md:top-7 z-10 flex items-center gap-3 text-[15px] text-[#5a6276]">
+          <div className="tebyan-tour-top absolute inset-x-4 top-4 md:inset-x-[60px] md:top-7 z-10 flex items-center gap-3 text-[15px] text-[#5a6276]">
             <img src="/icon.svg" alt="" className="h-10 w-10 md:h-11 md:w-11 rounded-xl bg-white/70" />
             <b className="font-serif text-2xl md:text-[30px] text-[#1c2333]">{isAr ? "تبيان" : "Tebyan"}</b>
             <span className="hidden sm:inline">{preview.tagline}</span>
@@ -254,14 +254,14 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
                 ))}
               </div>
             </div>
-            <div className={cn(floatCard, "right-[120px] bottom-[70px] w-[260px] -rotate-[1.5deg] xl:flex items-center gap-3.5")}>
+            <div className={cn(floatCard, "right-[120px] bottom-[70px] w-[260px] -rotate-[1.5deg] tebyan-tour-float--row items-center gap-3.5")}>
               <div className="font-serif text-[54px] leading-none text-[#33508f]">{isAr ? "٣" : "3"}</div>
               <div>
                 <b className="block text-base">{preview.stepsTitle}</b>
                 <span className="text-[13px] text-[#6a7184]">{preview.stepsSub}</span>
               </div>
             </div>
-            <div className={cn(floatCard, "left-[120px] bottom-[80px] w-[290px] rotate-[1.5deg]")}>
+            <div className={cn(floatCard, "left-[96px] bottom-[64px] w-[290px] rotate-[1.5deg]")}>
               <div className={tag}>{preview.reviewTag}</div>
               <div className="mt-2.5 rounded-[14px] bg-[#f6f2ea] px-3 py-2.5 text-[13px] leading-7 text-[#4a5164]">{preview.reviewQuote}</div>
             </div>
@@ -272,25 +272,25 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="relative z-[5] w-full max-w-[640px] max-h-[calc(100%-4.5rem)] mt-16 md:mt-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[32px] md:rounded-[38px] bg-white/[.88] backdrop-blur-[20px] shadow-[0_60px_120px_-50px_rgba(28,35,51,.5),inset_0_0_0_1px_rgba(255,255,255,.9)]"
+            className="tebyan-tour-card relative z-[5] w-full max-w-[640px] max-h-[calc(100%-4.5rem)] mt-16 md:mt-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[32px] md:rounded-[38px] bg-white/[.88] backdrop-blur-[20px] shadow-[0_60px_120px_-50px_rgba(28,35,51,.5),inset_0_0_0_1px_rgba(255,255,255,.9)]"
           >
-            <div className="px-6 pt-8 pb-6 md:px-11 md:pt-10 md:pb-8 text-center">
+            <div className="tebyan-tour-body px-6 pt-8 pb-6 md:px-11 md:pt-10 md:pb-8 text-center">
               <img
                 src="/icon.svg"
                 alt={isAr ? "شعار تبيان" : "Tebyan logo"}
-                className="mx-auto block h-[88px] w-[88px] md:h-[110px] md:w-[110px] rounded-[28px]"
+                className="tebyan-tour-logo mx-auto block h-[88px] w-[88px] md:h-[110px] md:w-[110px] rounded-[28px]"
               />
-              <p className="mt-5 text-sm text-[#9a7a3a]">{current.hint}</p>
+              <p className="tebyan-tour-hint mt-5 text-sm text-[#9a7a3a]">{current.hint}</p>
 
               <h2 className="tebyan-tour-title font-serif mt-1 font-bold leading-snug text-[#1c2333]">
                 {current.title}
               </h2>
-              <p className="mx-auto mt-1 max-w-md text-[15px] md:text-base leading-8 text-[#6a7184]">
+              <p className="tebyan-tour-text mx-auto mt-1 max-w-md text-[15px] md:text-base leading-8 text-[#6a7184]">
                 {current.body}
               </p>
 
               {step === 0 && (
-                <div aria-hidden className="mt-5 flex h-[60px] md:h-[68px] items-center rounded-[22px] border-[1.5px] border-[#e4ddd0] bg-white pe-2.5 ps-5 text-start text-[15px] md:text-[17px] shadow-[0_14px_30px_-20px_rgba(51,80,143,.5)]">
+                <div aria-hidden className="tebyan-tour-ask mt-5 flex h-[60px] md:h-[68px] items-center rounded-[22px] border-[1.5px] border-[#e4ddd0] bg-white pe-2.5 ps-5 text-start text-[15px] md:text-[17px] shadow-[0_14px_30px_-20px_rgba(51,80,143,.5)]">
                   <span className="truncate text-[#a0a6b5]">{preview.ask}</span>
                   <b className="ms-auto grid h-11 w-11 md:h-[50px] md:w-[50px] flex-none place-items-center rounded-2xl bg-[#33508f] text-white">
                     <ArrowLeft className={cn("h-5 w-5", !isAr && "rotate-180")} />
@@ -298,7 +298,7 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
                 </div>
               )}
 
-              <div className="mt-6 flex items-center justify-between gap-3">
+              <div className="tebyan-tour-footer mt-6 flex items-center justify-between gap-3">
                 <button
                   onClick={closeTour}
                   className="rounded-2xl px-3 py-3 text-sm text-[#6a7184] transition hover:bg-[#f3eee6] hover:text-[#1c2333]"
