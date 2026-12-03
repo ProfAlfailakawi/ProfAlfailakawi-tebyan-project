@@ -6509,3 +6509,6 @@ html[data-device="duo"][data-shell="app"][data-widget-side="left"] .tebyan-keepo
   left: calc(var(--duo-sa-l) + (100vw - var(--duo-sa-l)) / 2) !important; max-width: calc(100vw - var(--duo-sa-l) - 24px) !important;
 }
 html[data-device="duo"][data-shell="app"][data-widget-side="right"] .tebyan-page-back.tebyan-keepout-top { inset-inline-start: calc(var(--duo-sa-r) + 1rem) !important; }
+
+/* Onboarding tour (visual refresh 2026): keep the display title above the global mobile h2 cap. */
+.tebyan-book-overlay h2.tebyan-tour-title { font-size: clamp(28px, 7vw, 44px) !important; }
