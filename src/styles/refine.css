@@ -381,3 +381,38 @@ html.theme-dark .tebyan-page-help-popup { background: #172142 !important; color:
 html.theme-dark .tebyan-page-help-popup :is(p, div)[class*="bg-[#FAF9F6]"] { background: #1f2b52 !important; }
 html.theme-dark .shadow-2xl, html.theme-dark [class*="shadow-["] { box-shadow: var(--tb-shadow-1) !important; }
 html.theme-dark .bg-noise { display: none; }
+
+/* الأقواس لا تتأثر بقواعد تصغير أيقونات الأزرار على الجوال */
+.tg-gate .tg-gate__art { width: 92px !important; height: 110px !important; max-width: none !important; }
+.tg-gate .tg-gate__icon svg { width: 20px !important; height: 20px !important; }
+/* ترويسة داكنة كاملة */
+html.theme-dark body header.tebyan-app-header,
+html.theme-dark body header.fixed.tebyan-app-header { background: linear-gradient(to bottom, rgba(15, 22, 48, .96), rgba(15, 22, 48, .7) 70%, transparent) !important; }
+html.theme-dark body header.tebyan-app-header .tebyan-action-pill,
+html.theme-dark body header.tebyan-app-header .tebyan-action-pill button {
+  background: rgba(23, 33, 66, .92) !important; color: #e8ecf7 !important; border-color: rgba(201, 211, 239, .14) !important;
+}
+html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
+/* ترويسة داكنة: نسخة داخل @layer base لأن !important الطبقي في الطبقات الأقدم يغلب غير الطبقي */
+@layer base {
+  html.theme-dark body header.tebyan-app-header .tebyan-action-pill,
+  html.theme-dark body header.tebyan-app-header .tebyan-action-pill button,
+  html.theme-dark body header.tebyan-app-header .tebyan-floating-nav {
+    background: rgba(23, 33, 66, .92) !important; color: #e8ecf7 !important; border-color: rgba(201, 211, 239, .14) !important;
+  }
+}
+@layer base {
+  html.theme-dark main :is([class*="bg-white"], [class*="bg-zinc-50"], [class*="bg-stone-50"], [class*="bg-[#FAF9F6]"], [class*="from-white"], [class*="from-[#f"], [class*="from-stone-50"], [class*="from-amber-50"], [class*="bg-[#f"], [class*="bg-[#F"]) {
+    background-color: #172142 !important; background-image: none !important;
+  }
+  html.theme-dark main :is(input, textarea, select) { background-color: #131c3b !important; color: #e8ecf7 !important; }
+  html.theme-dark main :is(.text-white, [class*="text-white"]):is([class*="bg-[#35539a]"], [class*="bg-navy"], [class*="bg-[#2d4478]"], [class*="bg-[#1b2a52]"], [class*="bg-[#8E7AAE]"], [class*="bg-lilac"], [class*="bg-[color:var(--tb-navy)"], [class*="bg-[color:var(--tbe"]) {
+    color: #0b1124 !important;
+  }
+  html.theme-dark main button:is([class*="bg-[#35539a]"], [class*="bg-navy"], [class*="bg-[#2d4478]"], [class*="bg-[#1b2a52]"], [class*="bg-[color:var(--tb-navy)"], [class*="bg-[color:var(--tbe"]) { background: #6f8fd6 !important; }
+  html.theme-dark body header.tebyan-app-header .tebyan-action-pill .block > button { background: transparent !important; color: #e8ecf7 !important; }
+}
+@layer base {
+  html.theme-dark main :is([aria-selected="true"], [aria-pressed="true"]) { background: #2a3a6e !important; color: #e8ecf7 !important; border-color: #6f8fd6 !important; }
+  html.theme-dark body header.tebyan-app-header .tebyan-action-pill button div { background: transparent !important; }
+}
