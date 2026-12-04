@@ -10,6 +10,7 @@ import './styles/polish.css';
 import './styles/beauty.css';
 import './styles/motion.css';
 import './styles/dock-motion.css';
+import './styles/refine.css';
 import { installDuoMarkers } from './lib/duo-markers';
 import { installDockMotion } from './lib/dockMotion';
 import { installAppUpdate } from './lib/app-update';

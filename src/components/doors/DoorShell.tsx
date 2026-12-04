@@ -88,8 +88,8 @@ export const DoorShell = ({
       : undefined;
 
   return (
-    <div className="w-full" dir={ar ? "rtl" : "ltr"}>
-      <header className="max-w-3xl mx-auto px-4 pt-2 pb-1 text-center">
+    <div className={"tb-door w-full" + (modes.length > 1 ? " tb-door--modes" : "")} dir={ar ? "rtl" : "ltr"}>
+      <header className="tb-door__head max-w-3xl mx-auto px-4 pt-2 pb-1 text-center">
         <h1 className="font-serif text-[1.6rem] md:text-3xl font-bold text-navy">
           {ar ? titleAr : titleEn}
         </h1>
@@ -99,7 +99,7 @@ export const DoorShell = ({
       </header>
 
       {modes.length > 1 && (
-        <div className="max-w-3xl mx-auto px-4 mt-4">
+        <div className="tb-door__modes max-w-3xl mx-auto px-4 mt-4">
           <div
             ref={tabsRef}
             style={mask ? { WebkitMaskImage: mask, maskImage: mask } : undefined}
@@ -157,7 +157,7 @@ export const DoorShell = ({
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="mt-2"
+        className="tb-door__body mt-2"
       >
         {children}
       </motion.div>

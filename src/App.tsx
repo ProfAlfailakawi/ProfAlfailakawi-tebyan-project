@@ -55,6 +55,9 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "motion/react";
 import { TebyanMark } from "./components/TebyanMark";
+import GalleryOfGates from "./components/GalleryOfGates";
+import MobileTabBar, { ThemeToggleButton, useThemePref } from "./components/MobileTabBar";
+import { getServiceIdentity } from "./constants/serviceIdentity";
 import { cn } from "./lib/utils";
 import { useAuth } from "./components/AuthProvider";
 import { IS_DEMO_MODE, DEMO_AVAILABLE, DEMO_ENTRY_VISIBLE, enterDemoMode, exitDemoMode, resetDemoMode } from "./lib/demoMode";
@@ -501,6 +504,7 @@ const AppContent: React.FC = () => {
     !!user?.email?.toLowerCase().includes("dr.ahmad");
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const isInternalPage = activeTab !== "home" && activeTab !== "discover";
+  const [themePref, setThemePref] = useThemePref();
   const [toast, setToast] = useState<{
     message: string;
     type: "info" | "error" | "success";
@@ -1343,43 +1347,6 @@ const AppContent: React.FC = () => {
           <ThoughtNebula />
         </React.Suspense>
       )}
-      {isInternalPage && (
-        <div className="tebyan-page-controls fixed top-[calc(var(--tb-safe-top)+84px)] left-4 md:left-8 z-[1000] flex items-center gap-2.5 pointer-events-auto">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setShowPageHelp(false);
-              handleTabChange("discover", "", true);
-            }}
-            aria-label={language === "ar" ? "رجوع" : "Back"}
-            title={language === "ar" ? "رجوع" : "Back"}
-            data-no-auto-scroll="true"
-            className="tebyan-global-back w-12 h-12 rounded-2xl bg-white/90 text-[color:var(--tb-lilac-deep)] border border-[color:var(--tb-lilac-deep)]/20 shadow-sm backdrop-blur-xl transition-all hover:bg-[#6e5f8e] hover:text-white hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer"
-          >
-            <ArrowLeft
-              className={cn("w-5 h-5", language === "ar" ? "rotate-180" : "")}
-            />
-            <span className="tebyan-ctl-label">{language === "ar" ? "رجوع" : "Back"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setShowPageHelp((v) => !v);
-            }}
-            aria-label={language === "ar" ? "شرح الصفحة" : "Page help"}
-            title={language === "ar" ? "شرح الصفحة" : "Page help"}
-            data-no-auto-scroll="true"
-            className="tebyan-page-help-button w-10 h-10 rounded-full bg-white/92 text-[color:var(--tb-lilac-deep)] border border-[color:var(--tb-lilac-soft)]/20 shadow-[0_10px_24px_rgba(24,34,49,0.12)] backdrop-blur-xl transition-all hover:bg-white hover:text-black hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer"
-          >
-            <HelpCircle className="w-4 h-4" />
-            <span className="tebyan-ctl-label">{language === "ar" ? "شرح" : "Help"}</span>
-          </button>
-        </div>
-      )}
       <AnimatePresence>
         {isInternalPage &&
           showPageHelp &&
@@ -1535,6 +1502,9 @@ const AppContent: React.FC = () => {
             </button>
           ) : null}
           <div className="tebyan-action-pill flex items-center">
+          <div className="block tb-header-theme">
+            <ThemeToggleButton language={language} pref={themePref} setPref={setThemePref} />
+          </div>
           <div className="block">
             <PWAHeaderButton language={language} />
           </div>
@@ -1583,6 +1553,15 @@ const AppContent: React.FC = () => {
           <button type="button" onClick={() => setShowGlobalCommand(true)} aria-label={language === "ar" ? "البحث السريع" : "Quick search"} title={language === "ar" ? "البحث السريع" : "Quick search"}><DuoSearchIcon size={20} aria-hidden="true" /></button>
         </nav>
       </div>
+
+      <MobileTabBar
+        language={language}
+        activeTab={activeTab}
+        onNavigate={(id) => handleTabChange(id as Tab)}
+        onSearch={() => setShowGlobalCommand(true)}
+        themePref={themePref}
+        setThemePref={setThemePref}
+      />
 
       <main
         ref={mainRef}
@@ -1638,11 +1617,46 @@ const AppContent: React.FC = () => {
             className="tebyan-book-main relative z-10"
           >
             <div className="absolute -top-10 left-12 w-32 h-32 bg-mood-glow rounded-full blur-[80px] pointer-events-none opacity-50" />
+            {isInternalPage && (
+              /* Back and «شرح» live in the page's own top row now (they used to float over content). */
+              <div
+                className="tb-pagebar"
+                style={{ ["--gate" as any]: getServiceIdentity(activeTab).accent, ["--gate-dark" as any]: getServiceIdentity(activeTab).accentDark }}
+              >
+                <button
+                  type="button"
+                  className="tb-pagebar__btn tebyan-global-back"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowPageHelp(false);
+                    handleTabChange("discover", "", true);
+                  }}
+                  data-no-auto-scroll="true"
+                >
+                  <ArrowLeft aria-hidden="true" className={cn("w-4 h-4", language === "ar" ? "rotate-180" : "")} />
+                  <span>{language === "ar" ? "كل الخدمات" : "All services"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="tb-pagebar__btn tebyan-page-help-button"
+                  aria-expanded={showPageHelp}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowPageHelp((v) => !v);
+                  }}
+                  data-no-auto-scroll="true"
+                >
+                  <HelpCircle aria-hidden="true" className="w-4 h-4" />
+                  <span>{language === "ar" ? "شرح الصفحة" : "Page help"}</span>
+                </button>
+              </div>
+            )}
             <React.Suspense fallback={<TabFallback />}>
               {(() => {
                 switch (activeTab) {
                   case "home":
                     return (
+                      <>
                       <SmartGateway
                         language={language}
                         handleTabChange={handleTabChange}
@@ -1652,6 +1666,8 @@ const AppContent: React.FC = () => {
                         onShowLogin={() => setShowLogin(true)}
                         isHome
                       />
+                      <GalleryOfGates language={language} handleTabChange={handleTabChange} />
+                      </>
                     );
                   case "discover":
                     return (
