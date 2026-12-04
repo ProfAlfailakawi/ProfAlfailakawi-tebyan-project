@@ -1,0 +1,418 @@
+/* تبيان — طبقة «الصقل» (ديسمبر 2026). تُحمَّل أخيرًا. عرضٌ فقط: لا منطق ولا بيانات.
+   1) ترويسة جوال بعنصرين + شريط تنقل سفلي (MobileTabBar)
+   2) «رجوع | شرح» صارا صفًّا داخل الصفحة (tb-pagebar) بدل الكبسولة العائمة
+   3) خلفية ورق صافية بلا أسطر ولا هامش ذهبي
+   4) زر أساسي واحد، سلّم زوايا وظلال واحد
+   5) شرائط الرقائق: تمرير ظاهر بتلاشٍ عند الحافة
+   6) هرمية العناوين: النسخ للعناوين الكبرى فقط
+   7) وضع داكن حقيقي (html.theme-dark) بلازورد وذهب
+   8) تخطيط مكتبي متعدد الأعمدة (الأبواب ومكتبتي) + «رواق الأبواب» */
+
+:root {
+  --tb-r-sm: 12px;
+  --tb-r-md: 16px;
+  --tb-r-lg: 24px;
+  --tb-shadow-1: 0 1px 2px rgba(27, 42, 82, .06), 0 4px 14px rgba(27, 42, 82, .05);
+  --tb-shadow-2: 0 2px 6px rgba(27, 42, 82, .07), 0 14px 34px rgba(27, 42, 82, .09);
+  --tb-primary: var(--tbe-lapis, #35539a);
+  --tb-primary-ink: #fff;
+  --tb-surface: #ffffff;
+  --tb-surface-2: #f8f9fc;
+  --tb-line: rgba(27, 42, 82, .10);
+  --tb-text: var(--tbe-ink, #1b2a52);
+  --tb-muted: #56607a;
+  --tb-tabbar-h: 64px;
+}
+
+/* ───────── 3) الخلفية: ورق صافٍ، ووهج خفيف أعلى الصفحة فقط ───────── */
+.tebyan-living-background,
+html.theme-evening .tebyan-living-background {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(185, 138, 44, .07), transparent 60%),
+    var(--tbe-paper, #f5f6f9) !important;
+}
+@media (max-width: 767px) {
+  .tebyan-living-background {
+    background:
+      radial-gradient(140% 40% at 50% -8%, rgba(185, 138, 44, .08), transparent 60%),
+      var(--tbe-paper, #f5f6f9) !important;
+  }
+}
+html:has(.tebyan-page-controls, .tebyan-orb-dock)::after { display: none !important; }
+
+/* ───────── 1) الترويسة ───────── */
+.tb-iconbtn {
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--tb-r-sm);
+  border: 0; background: transparent; color: var(--tb-text); cursor: pointer;
+}
+.tb-iconbtn svg { width: 18px; height: 18px; }
+.tb-iconbtn:hover { background: var(--tbe-lapis-mist, #e9eef8); }
+
+/* الوسم التجريبي: أهدأ — نقطة كهرمانية ونص صغير بدل الكبسولة الصفراء */
+.tebyan-header-actions > [role="status"] {
+  background: rgba(255, 255, 255, .72) !important;
+  border-color: rgba(185, 138, 44, .28) !important;
+  color: var(--tbe-gold-ink, #7a5710) !important;
+  border-radius: 999px !important;
+}
+
+@media (max-width: 767px) {
+  /* شعار + حساب فقط؛ الباقي في الشريط السفلي وورقة «المزيد» */
+  header.tebyan-app-header .tebyan-services-button,
+  header.tebyan-app-header .tb-header-theme,
+  header.tebyan-app-header .tebyan-action-pill > .block:nth-child(2) { display: none !important; }
+  header.tebyan-app-header .tebyan-header-actions > [role="status"] > button { display: none !important; }
+  header.tebyan-app-header .tebyan-header-actions > [role="status"] {
+    width: 36px; height: 36px; padding: 0 !important; justify-content: center;
+  }
+  header.tebyan-app-header .tebyan-floating-nav,
+  header.tebyan-app-header .tebyan-action-pill {
+    box-shadow: var(--tb-shadow-1) !important;
+  }
+  /* الاسم مكرر تحت الشعار في الرئيسية: يبقى في الترويسة وحدها */
+  .tebyan-home-hero > div:first-child h2 { display: none; }
+  main.tebyan-route-shell[class*="tebyan-route-"] {
+    padding-bottom: calc(var(--tb-tabbar-h) + env(safe-area-inset-bottom, 0px) + 16px) !important;
+  }
+}
+
+/* ───────── شريط التنقل السفلي ───────── */
+.tb-tabbar { display: none; }
+@media (max-width: 767px) {
+  .tb-tabbar {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    position: fixed; z-index: 60; inset-inline: 0; bottom: 0;
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    background: rgba(255, 255, 255, .94);
+    border-top: 1px solid var(--tb-line);
+    box-shadow: 0 -8px 24px rgba(27, 42, 82, .06);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  }
+  /* لا يُغطّى الحقل أثناء الكتابة */
+  body:has(:is(input:not([type="checkbox"]):not([type="radio"]), textarea):focus) .tb-tabbar { display: none; }
+}
+/* داخل تطبيق iPhone Duo تتولّى كبسولة الدوو التنقّل */
+html[data-device="duo"][data-shell="app"] .tb-tabbar { display: none !important; }
+.tb-tabbar__item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 52px; border: 0; background: none; border-radius: var(--tb-r-sm);
+  font: 700 12px/1.2 var(--font-sans); color: var(--tb-muted); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tb-tabbar__item svg { width: 22px; height: 22px; }
+.tb-tabbar__item[aria-current="page"] { color: var(--tb-primary); }
+.tb-tabbar__item[aria-current="page"] svg { transform: translateY(-1px); }
+.tb-tabbar__item[aria-current="page"]::after {
+  content: ""; width: 18px; height: 3px; border-radius: 3px; background: var(--tbe-gold, #b98a2c); margin-top: 1px;
+}
+
+/* ورقة «المزيد» */
+.tb-sheet {
+  position: fixed; inset: 0; z-index: 100002; background: rgba(15, 22, 48, .38);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.tb-sheet__panel {
+  width: min(560px, 100%); max-height: 85dvh; overflow-y: auto;
+  background: var(--tb-surface); color: var(--tb-text);
+  border-radius: var(--tb-r-lg) var(--tb-r-lg) 0 0;
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -20px 50px rgba(15, 22, 48, .25);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tb-sheet__panel { animation: tb-sheet-in 220ms cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes tb-sheet-in { from { transform: translateY(24px); opacity: 0; } }
+}
+.tb-sheet__grab { width: 40px; height: 4px; border-radius: 4px; background: var(--tb-line); margin: 4px auto 8px; }
+.tb-sheet__head { display: flex; align-items: center; justify-content: space-between; }
+.tb-sheet__head h2 { font: 800 18px/1.3 var(--font-sans); margin: 0; }
+.tb-sheet__label { margin: 16px 4px 8px; font: 700 13px/1.4 var(--font-sans); color: var(--tb-muted); }
+.tb-sheet__row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 12px;
+  border: 0; border-radius: var(--tb-r-md); background: var(--tb-surface-2); color: var(--tb-text);
+  font: 700 15px/1.3 var(--font-sans); margin-top: 8px; cursor: pointer; text-align: start;
+}
+.tb-sheet__row svg { width: 20px; height: 20px; color: var(--tb-primary); }
+.tb-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--tb-r-md); background: var(--tb-surface-2); }
+.tb-seg button {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  border: 0; border-radius: var(--tb-r-sm); background: transparent; color: var(--tb-muted);
+  font: 700 14px/1 var(--font-sans); cursor: pointer;
+}
+.tb-seg button svg { width: 16px; height: 16px; }
+.tb-seg button[aria-checked="true"] { background: var(--tb-surface); color: var(--tb-primary); box-shadow: var(--tb-shadow-1); }
+
+/* ───────── 2) صف الصفحة: رجوع + شرح ───────── */
+.tebyan-page-controls { display: none !important; }
+.tb-pagebar {
+  position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 12px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--tb-line);
+}
+.tb-pagebar::after {
+  content: ""; position: absolute; inset-inline-start: 0; bottom: -1px; width: 56px; height: 2px;
+  border-radius: 2px; background: var(--gate, var(--tb-primary));
+}
+.tb-pagebar__btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: var(--tb-r-sm); background: transparent; color: var(--tb-text);
+  font: 700 14px/1 var(--font-sans); cursor: pointer;
+}
+.tb-pagebar__btn:hover { background: var(--tbe-lapis-mist, #e9eef8); }
+.tb-pagebar__btn svg { color: var(--gate, var(--tb-primary)); }
+.tebyan-page-help-popup { top: calc(var(--tb-safe-top, 0px) + 8.5rem) !important; }
+
+/* ───────── 4) زر أساسي واحد، زوايا وظلال موحّدة ───────── */
+main.tebyan-route-shell :is(.bg-\[\#8E7AAE\], .bg-\[\#8e7aae\]) {
+  background: var(--tb-primary) !important; border-color: var(--tb-primary) !important; color: var(--tb-primary-ink) !important;
+  box-shadow: 0 6px 16px rgba(53, 83, 154, .22) !important;
+}
+main.tebyan-route-shell button:is(.bg-navy, [class*="bg-[color:var(--tb-navy)"]) {
+  background: var(--tb-primary) !important; color: #fff !important;
+}
+main.tebyan-route-shell :is(.tebyan-service-card, .tebyan-service-search) {
+  border-radius: var(--tb-r-lg) !important;
+  box-shadow: var(--tb-shadow-1) !important;
+}
+/* بطاقة داخل بطاقة: البطاقة الداخلية تفقد إطارها وظلّها */
+main.tebyan-route-shell [class*="rounded-["][class*="shadow"] [class*="rounded-["][class*="shadow"][class*="border"] {
+  box-shadow: none !important;
+}
+
+/* ───────── 5) الرقائق والتصفية ───────── */
+@media (max-width: 767px) {
+  .tebyan-service-filters {
+    flex-wrap: nowrap !important; justify-content: flex-start !important;
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem;
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+  }
+  [dir="ltr"] .tebyan-service-filters {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  .tebyan-service-filters::-webkit-scrollbar { display: none; }
+  .tebyan-service-filters > button { flex: none; }
+}
+.tebyan-service-directory section > div:first-child { align-items: center !important; }
+.tebyan-service-directory section > div:first-child > span { margin-top: 0 !important; }
+
+/* ───────── 6) العناوين ───────── */
+:is(.tebyan-tab-header__title, .tebyan-service-group-title, .tebyan-service-card-title, .tg-group__title) {
+  font-family: var(--font-sans) !important; font-weight: 800 !important; letter-spacing: 0;
+}
+.tebyan-service-group-title { font-size: 1.15rem !important; }
+.tebyan-service-card-title { font-size: 1rem !important; }
+
+/* ───────── خدمات بهوية: شريط لون الخدمة على البطاقة ───────── */
+.tebyan-service-card[data-category] { --cat: var(--gate) !important; }
+html.theme-dark .tebyan-service-card[data-category] { --cat: var(--gate-dark) !important; }
+.tebyan-service-card > div > div:first-child > span {
+  background: color-mix(in srgb, var(--gate) 12%, transparent) !important;
+  color: var(--gate) !important; border-color: color-mix(in srgb, var(--gate) 20%, transparent) !important;
+}
+html.theme-dark .tebyan-service-card > div > div:first-child > span { color: var(--gate-dark) !important; background: color-mix(in srgb, var(--gate-dark) 16%, transparent) !important; }
+/* الرئيسية: «كل الخدمات» صار في الشريط السفلي، والرواق يليه مباشرة */
+@media (max-width: 767px) { [data-testid="all-services-link"] { display: none !important; } }
+
+/* ───────── رواق الأبواب ───────── */
+.tg-gallery { width: 100%; max-width: 1120px; margin: 28px auto 24px; padding: 0 4px; }
+.tg-gallery__head { text-align: center; margin-bottom: 18px; }
+.tg-gallery__title { font-family: var(--font-serif); font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; color: var(--tb-text); margin: 0; }
+.tg-gallery__title::after { content: ""; display: block; width: 56px; height: 2px; border-radius: 2px; margin: 8px auto 0; background: var(--tbe-gold, #b98a2c); }
+.tg-gallery__sub { margin: 8px 0 0; font: 600 14px/1.6 var(--font-sans); color: var(--tb-muted); }
+.tg-group { margin-top: 18px; }
+.tg-group__title {
+  display: flex; align-items: center; gap: 8px; margin: 0 4px 10px;
+  font-size: 1rem; color: var(--tb-text);
+}
+.tg-group__count {
+  display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 999px;
+  background: var(--tbe-lapis-mist, #e9eef8); color: var(--tb-primary); font: 700 12px/1 var(--font-sans);
+}
+.tg-row {
+  list-style: none; margin: 0; padding: 4px 4px 12px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: 12px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+}
+[dir="ltr"] .tg-row, .tg-gallery[dir="ltr"] .tg-row {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.tg-row::-webkit-scrollbar { display: none; }
+.tg-row__item { scroll-snap-align: start; }
+@media (min-width: 768px) {
+  .tg-row {
+    grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    overflow: visible; -webkit-mask-image: none; mask-image: none;
+  }
+}
+.tg-gate {
+  --g: var(--gate, #35539a);
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 8px 12px; border: 0; background: transparent; cursor: pointer; color: var(--tb-text);
+  border-radius: var(--tb-r-md); -webkit-tap-highlight-color: transparent;
+}
+.tg-gate:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+.tg-gate__arch { position: relative; width: 92px; height: 110px; display: block; perspective: 400px; }
+.tg-gate__art { width: 100%; height: 100%; display: block; color: var(--g); overflow: visible; transition: transform 260ms cubic-bezier(.2, .7, .2, 1); }
+.tg-gate__fill { fill: color-mix(in srgb, var(--g) 10%, var(--tb-surface)); }
+.tg-gate__pattern { color: var(--g); }
+.tg-gate__inner { fill: var(--tb-surface); stroke: color-mix(in srgb, var(--g) 35%, transparent); stroke-width: 1.2; }
+.tg-gate__frame { fill: none; stroke: var(--g); stroke-width: 2.2; }
+.tg-gate__icon {
+  position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--g); color: #fff; box-shadow: 0 6px 14px color-mix(in srgb, var(--g) 35%, transparent);
+}
+.tg-gate__icon svg { width: 20px; height: 20px; }
+.tg-gate__name { margin-top: 6px; font: 800 14px/1.35 var(--font-sans); text-align: center; }
+.tg-gate__brand {
+  font: 600 12.5px/1.45 var(--font-sans); color: var(--tb-muted); text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em;
+}
+@media (hover: hover) {
+  .tg-gate:hover .tg-gate__art { transform: translateY(-3px); }
+}
+/* «العبور»: القوس يقترب ويتّسع نوره، والباقي يخفت */
+@media (prefers-reduced-motion: no-preference) {
+  .tg-gate[data-entering] .tg-gate__art { animation: tg-walk 420ms cubic-bezier(.5, 0, .2, 1) forwards; }
+  .tg-gate[data-entering] .tg-gate__icon { animation: tg-glow 420ms ease-in forwards; }
+  .tg-gallery[data-entering] .tg-gate:not([data-entering]) { opacity: .35; transition: opacity 200ms; }
+  @keyframes tg-walk { 60% { transform: scale(1.18); } 100% { transform: scale(1.6); opacity: 0; } }
+  @keyframes tg-glow { 100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; } }
+}
+
+/* ───────── 8) سطح المكتب: أعمدة حقيقية ───────── */
+@media (min-width: 1180px) {
+  .tb-door.tb-door--modes {
+    display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 32px; align-items: start;
+    max-width: 1240px; margin-inline: auto;
+  }
+  .tb-door--modes > .tb-door__head { grid-column: 1; text-align: start; margin: 0; padding: 8px 0 0; }
+  .tb-door--modes > .tb-door__modes { grid-column: 1; margin: 16px 0 0; padding: 0; position: sticky; top: 16px; }
+  .tb-door--modes > .tb-door__modes [role="tablist"] {
+    flex-direction: column; overflow: visible; -webkit-mask-image: none !important; mask-image: none !important;
+  }
+  .tb-door--modes > .tb-door__modes [role="tablist"] > button { justify-content: flex-start; border-radius: var(--tb-r-md) !important; }
+  .tb-door--modes > .tb-door__modes > p { text-align: start; }
+  .tb-door--modes > .tb-door__body { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+
+  .tebyan-library:has(> .relative.w-full) {
+    display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 28px; align-items: start;
+  }
+  .tebyan-library:has(> .relative.w-full) > :first-child { grid-column: 1 / -1; }
+  .tebyan-library:has(> .relative.w-full) > :nth-child(2) { position: sticky; top: 16px; }
+}
+
+/* ───────── 7) الوضع الداكن ───────── */
+html.theme-dark {
+  color-scheme: dark;
+  --tbe-paper: #0f1630;
+  --tbe-paper-2: #131c3b;
+  --tbe-ink: #e8ecf7;
+  --tbe-ink-2: #c9d3ef;
+  --tbe-lapis: #8fa8e0;
+  --tbe-lapis-soft: #7a92c4;
+  --tbe-lapis-mist: #1f2b52;
+  --tbe-gold: #d9b25a;
+  --tbe-gold-ink: #e6c27a;
+  --tb-primary: #6f8fd6;
+  --tb-primary-ink: #0b1124;
+  --tb-surface: #172142;
+  --tb-surface-2: #1c284e;
+  --tb-line: rgba(201, 211, 239, .14);
+  --tb-text: #e8ecf7;
+  --tb-muted: #a9b4d0;
+  --tb-navy: #e8ecf7;
+  --tb-lilac-deep: #c9d3ef;
+  --color-navy: #e8ecf7;
+  --tb-shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+  --tb-shadow-2: 0 2px 8px rgba(0, 0, 0, .35), 0 18px 40px rgba(0, 0, 0, .35);
+}
+html.theme-dark, html.theme-dark body { background: #0f1630 !important; color: #e8ecf7; }
+html.theme-dark .tebyan-living-background {
+  background: radial-gradient(120% 55% at 50% -10%, rgba(217, 178, 90, .10), transparent 60%), #0f1630 !important;
+  color: #e8ecf7 !important;
+}
+/* أسطح */
+html.theme-dark :is(main, header, [role="dialog"], [role="menu"]) :is([class*="bg-white"], [class*="bg-zinc-50"], [class*="bg-stone-50"], [class*="bg-[#FAF9F6]"], [class*="bg-[#faf9f6]"], [class*="bg-[#fdfbf7]"], [class*="bg-[color:var(--tb-c-f"], [class*="bg-gray-50"], [class*="bg-slate-50"]),
+html.theme-dark .tebyan-service-card, html.theme-dark .tebyan-service-search {
+  background-color: #172142 !important; background-image: none !important;
+}
+html.theme-dark :is(main, header, [role="dialog"]) :is([class*="bg-zinc-100"], [class*="bg-stone-100"], [class*="bg-gray-100"], [class*="bg-lilac-mist"], [class*="bg-[#8E7AAE]/1"], [class*="bg-amber-50"], [class*="bg-zinc-200"]) {
+  background-color: #1f2b52 !important;
+}
+html.theme-dark header.tebyan-app-header :is(.tebyan-floating-nav, .tebyan-action-pill),
+html.theme-dark .tebyan-header-actions > [role="status"] {
+  background: rgba(23, 33, 66, .9) !important; border-color: rgba(201, 211, 239, .14) !important;
+}
+/* نصوص */
+html.theme-dark :is(main, header, [role="dialog"], [role="menu"]) :is(.text-navy, .text-black, [class*="text-zinc-9"], [class*="text-zinc-8"], [class*="text-stone-9"], [class*="text-stone-8"], [class*="text-gray-9"], [class*="text-slate-9"], [class*="text-[#1"], [class*="text-[#2"], [class*="text-[color:var(--tb-c-2"]),
+html.theme-dark .tebyan-brand-name, html.theme-dark :is(main h1, main h2, main h3) {
+  color: #e8ecf7 !important;
+}
+html.theme-dark :is(main, header, [role="dialog"], [role="menu"]) :is(.text-ink-mute, .text-ink-soft, [class*="text-zinc-5"], [class*="text-zinc-6"], [class*="text-zinc-7"], [class*="text-zinc-4"], [class*="text-stone-5"], [class*="text-stone-6"], [class*="text-gray-5"], [class*="text-gray-6"], [class*="text-slate-5"], [class*="text-slate-6"]) {
+  color: #a9b4d0 !important;
+}
+html.theme-dark :is(main, header, [role="dialog"]) :is(.text-lilac, [class*="text-[color:var(--tb-lilac"], [class*="text-[#6e5f8e]"]) { color: #a9bdf0 !important; }
+/* حدود */
+html.theme-dark :is(main, header, [role="dialog"], [role="menu"]) [class*="border"] { border-color: rgba(201, 211, 239, .14) !important; }
+/* حقول */
+html.theme-dark :is(input, textarea, select) { color: #e8ecf7 !important; background-color: transparent; }
+html.theme-dark :is(input, textarea)::placeholder { color: #8390b3 !important; }
+html.theme-dark :is(main, [role="dialog"]) :is(input, textarea, select)[class*="bg-"] { background-color: #131c3b !important; }
+/* الأساسي */
+html.theme-dark main.tebyan-route-shell :is(.bg-\[\#8E7AAE\], .bg-\[\#8e7aae\]),
+html.theme-dark main.tebyan-route-shell button:is(.bg-navy, [class*="bg-[color:var(--tb-navy)"], [class*="bg-[#35539a]"], [class*="bg-[#2d4478]"], [class*="bg-[#1b2a52]"]) {
+  background: #6f8fd6 !important; color: #0b1124 !important; border-color: #6f8fd6 !important;
+}
+html.theme-dark .tb-tabbar { background: rgba(15, 22, 48, .94); border-top-color: rgba(201, 211, 239, .12); box-shadow: 0 -8px 24px rgba(0, 0, 0, .3); }
+html.theme-dark .tb-tabbar__item[aria-current="page"], html.theme-dark .tb-pagebar__btn svg { color: #a9bdf0; }
+html.theme-dark .tb-iconbtn:hover, html.theme-dark .tb-pagebar__btn:hover { background: #1f2b52; }
+html.theme-dark .tg-gate { --g: var(--gate-dark, #8fa8e0); }
+html.theme-dark .tg-gate__icon { color: #0b1124; }
+html.theme-dark .tg-gate__inner { fill: #131c3b; }
+html.theme-dark .tebyan-page-help-popup { background: #172142 !important; color: #e8ecf7; }
+html.theme-dark .tebyan-page-help-popup :is(p, div)[class*="bg-[#FAF9F6]"] { background: #1f2b52 !important; }
+html.theme-dark .shadow-2xl, html.theme-dark [class*="shadow-["] { box-shadow: var(--tb-shadow-1) !important; }
+html.theme-dark .bg-noise { display: none; }
+
+/* الأقواس لا تتأثر بقواعد تصغير أيقونات الأزرار على الجوال */
+.tg-gate .tg-gate__art { width: 92px !important; height: 110px !important; max-width: none !important; }
+.tg-gate .tg-gate__icon svg { width: 20px !important; height: 20px !important; }
+/* ترويسة داكنة كاملة */
+html.theme-dark body header.tebyan-app-header,
+html.theme-dark body header.fixed.tebyan-app-header { background: linear-gradient(to bottom, rgba(15, 22, 48, .96), rgba(15, 22, 48, .7) 70%, transparent) !important; }
+html.theme-dark body header.tebyan-app-header .tebyan-action-pill,
+html.theme-dark body header.tebyan-app-header .tebyan-action-pill button {
+  background: rgba(23, 33, 66, .92) !important; color: #e8ecf7 !important; border-color: rgba(201, 211, 239, .14) !important;
+}
+html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
+/* ترويسة داكنة: نسخة داخل @layer base لأن !important الطبقي في الطبقات الأقدم يغلب غير الطبقي */
+@layer base {
+  html.theme-dark body header.tebyan-app-header .tebyan-action-pill,
+  html.theme-dark body header.tebyan-app-header .tebyan-action-pill button,
+  html.theme-dark body header.tebyan-app-header .tebyan-floating-nav {
+    background: rgba(23, 33, 66, .92) !important; color: #e8ecf7 !important; border-color: rgba(201, 211, 239, .14) !important;
+  }
+}
+@layer base {
+  html.theme-dark main :is([class*="bg-white"], [class*="bg-zinc-50"], [class*="bg-stone-50"], [class*="bg-[#FAF9F6]"], [class*="from-white"], [class*="from-[#f"], [class*="from-stone-50"], [class*="from-amber-50"], [class*="bg-[#f"], [class*="bg-[#F"]) {
+    background-color: #172142 !important; background-image: none !important;
+  }
+  html.theme-dark main :is(input, textarea, select) { background-color: #131c3b !important; color: #e8ecf7 !important; }
+  html.theme-dark main :is(.text-white, [class*="text-white"]):is([class*="bg-[#35539a]"], [class*="bg-navy"], [class*="bg-[#2d4478]"], [class*="bg-[#1b2a52]"], [class*="bg-[#8E7AAE]"], [class*="bg-lilac"], [class*="bg-[color:var(--tb-navy)"], [class*="bg-[color:var(--tbe"]) {
+    color: #0b1124 !important;
+  }
+  html.theme-dark main button:is([class*="bg-[#35539a]"], [class*="bg-navy"], [class*="bg-[#2d4478]"], [class*="bg-[#1b2a52]"], [class*="bg-[color:var(--tb-navy)"], [class*="bg-[color:var(--tbe"]) { background: #6f8fd6 !important; }
+  html.theme-dark body header.tebyan-app-header .tebyan-action-pill .block > button { background: transparent !important; color: #e8ecf7 !important; }
+}
+@layer base {
+  html.theme-dark main :is([aria-selected="true"], [aria-pressed="true"]) { background: #2a3a6e !important; color: #e8ecf7 !important; border-color: #6f8fd6 !important; }
+  html.theme-dark body header.tebyan-app-header .tebyan-action-pill button div { background: transparent !important; }
+}
