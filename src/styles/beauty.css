@@ -189,6 +189,8 @@ main [role="tablist"].overflow-x-auto {
   [data-demo-starters] {
     flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
     margin-inline: -.75rem; padding: .125rem .75rem;
+    /* الالتقاط (snap) كان يمرّر الحشوة فيقصّ أول حرف من «جرّب مثالًا»؛ هذا يُبقي الوسم كاملًا. */
+    scroll-padding-inline: .75rem;
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
   }
