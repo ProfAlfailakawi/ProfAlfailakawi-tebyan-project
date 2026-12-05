@@ -416,3 +416,6 @@ html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
   html.theme-dark main :is([aria-selected="true"], [aria-pressed="true"]) { background: #2a3a6e !important; color: #e8ecf7 !important; border-color: #6f8fd6 !important; }
   html.theme-dark body header.tebyan-app-header .tebyan-action-pill button div { background: transparent !important; }
 }
+
+/* بلا شبكة: الورق صافٍ خلف البطل أيضًا */
+.tebyan-route-shell::before { background-image: none !important; }

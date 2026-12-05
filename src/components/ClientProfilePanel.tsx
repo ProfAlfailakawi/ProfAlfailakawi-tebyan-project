@@ -717,7 +717,6 @@ export default function ClientProfilePanel({ isOpen, onClose, language = 'ar' }:
                          <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-[color:var(--tb-lilac-soft)]/18 via-[color:var(--tb-c-eef2f6)] to-[color:var(--tb-ivory)]" />
                          
                          {/* Grid background effect */}
-                         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(24,34,49,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(24,34,49,0.04)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
 
                          <div className="relative w-full h-full flex items-center justify-center">
                             <AnimatePresence>
