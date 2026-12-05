@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { IS_DEMO_MODE, exitDemoMode, resetDemoMode } from "../lib/demoMode";
+import { publishNativeNav } from "../native/nativeNav";
 
 /* ---- Theme: light / dark / system (default follows prefers-color-scheme) ---- */
 export type ThemePref = "system" | "light" | "dark";
@@ -86,6 +87,17 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
     { id: "light", icon: Sun, label: ar ? "فاتح" : "Light" },
     { id: "dark", icon: Moon, label: ar ? "داكن" : "Dark" },
   ];
+
+  // تطبيق Apple (NativeShell.swift): التبويبات الأربعة نفسها شريطًا أصليًّا، وزرّ الحساب يفتح ورقة «المزيد» نفسها.
+  const navRef = React.useRef({ onNavigate, onSearch }); navRef.current = { onNavigate, onSearch };
+  useEffect(() => {
+    const sym: Record<string, string> = { home: "house", discover: "square.grid.3x3", ask: "questionmark.bubble", mylibrary: "books.vertical" };
+    publishNativeNav(
+      { items: items.map((i) => ({ id: i.id, label: i.label, symbol: sym[i.id] ?? "circle", tab: true })), active: activeTab, themePref: themePref === "system" ? "auto" : themePref, search: true },
+      { open: (id) => navRef.current.onNavigate(id), search: () => navRef.current.onSearch(), account: () => setSheet(true) },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, themePref, ar]);
 
   return (
     <>
