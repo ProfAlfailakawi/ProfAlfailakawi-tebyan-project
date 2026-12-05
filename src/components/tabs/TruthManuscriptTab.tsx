@@ -319,7 +319,7 @@ export const TruthManuscriptTab = React.memo(({ language, handleTabChange, initi
                ref={containerRef}
                className="relative w-full h-full flex flex-col items-center p-8 overflow-hidden rounded-[28px] custom-scrollbar overflow-y-auto"
                style={{
-                   backgroundColor: '#FFFFFF',
+                   backgroundColor: 'var(--tb-surface, #FFFFFF)',
                    boxShadow: '0 1px 2px rgba(24,34,49,0.04), 0 12px 30px -18px rgba(24,34,49,0.2)', border: '1px solid rgba(24,34,49,0.08)'
                }}
              >

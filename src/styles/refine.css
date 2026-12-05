@@ -331,9 +331,16 @@ html.theme-dark {
   --tb-navy: #e8ecf7;
   --tb-lilac-deep: #c9d3ef;
   --color-navy: #e8ecf7;
+  /* the muted inks were written for ivory paper; at night they fell to 2.9:1 */
+  --color-ink-soft: #c3cce2;
+  --color-ink-mute: #a9b4d0;
+  --tebyan-muted: #a9b4d0;
+  /* bg-ivory is only ever a paper surface; at night it is the night surface */
+  --color-ivory: #172142;
   --tb-shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
   --tb-shadow-2: 0 2px 8px rgba(0, 0, 0, .35), 0 18px 40px rgba(0, 0, 0, .35);
 }
+html.theme-dark .tg-group__count { color: var(--tbe-lapis); }
 html.theme-dark, html.theme-dark body { background: #0f1630 !important; color: #e8ecf7; }
 html.theme-dark .tebyan-living-background {
   background: radial-gradient(120% 55% at 50% -10%, rgba(217, 178, 90, .10), transparent 60%), #0f1630 !important;
@@ -414,8 +421,68 @@ html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
 }
 @layer base {
   html.theme-dark main :is([aria-selected="true"], [aria-pressed="true"]) { background: #2a3a6e !important; color: #e8ecf7 !important; border-color: #6f8fd6 !important; }
+  /* a pressed lilac chip is also caught by the "light ink on primary" rule above; the pressed fill wins, so the ink must too */
+  html.theme-dark main :is([aria-selected="true"], [aria-pressed="true"]):is(.text-white, [class*="text-white"]):is([class*="bg-"]) { color: #e8ecf7 !important; }
   html.theme-dark body header.tebyan-app-header .tebyan-action-pill button div { background: transparent !important; }
 }
 
 /* بلا شبكة: الورق صافٍ خلف البطل أيضًا */
 .tebyan-route-shell::before { background-image: none !important; }
+
+/* الوضع الداكن: أحبار الرموز --tb-c-* كُتبت للورق العاجي، فيُفتَّح كلّ حبرٍ داكن منها نحو العاجي
+   حتى 5.6:1 على سطح الليل (9:1 لأحبار المتن شبه السوداء)، محافظًا على درجته اللونية.
+   داخل @layer base لأن !important الطبقي يغلب غير الطبقي. مولَّد من رموز src/index.css. */
+@layer base {
+  html.theme-dark .text-\[color\:var\(--tb-c-171411\)\] { color: #c2c5ce !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-273548\)\] { color: #bec4d1 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-2a1e12\)\] { color: #c6c7ce !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-2a2925\)\] { color: #c2c5cd !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-2c3a4b\)\] { color: #bfc5d1 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-2f7d55\)\] { color: #72a58f !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-34524b\)\] { color: #8e9fa1 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-3d4a5a\)\] { color: #929ba8 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-3f6b55\)\] { color: #86a199 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-3f7e66\)\] { color: #78a397 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-3f9e6a\)\] { color: #5aaa81 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-465568\)\] { color: #949dad !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4a3b2c\)\] { color: #c5c5ca !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4a3c68\)\] { color: #9c98b2 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4a6b62\)\] { color: #899f9e !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4a6b8c\)\] { color: #899fb7 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4b3f6b\)\] { color: #9d99b4 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4b6b42\)\] { color: #8da18e !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4d766b\)\] { color: #85a09d !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4f4270\)\] { color: #9c97b4 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-4f7268\)\] { color: #89a09e !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-5a5a40\)\] { color: #9b9d94 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-5b6472\)\] { color: #969daa !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-5b6e82\)\] { color: #919eae !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-5e4d7a\)\] { color: #a099b6 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-5f837a\)\] { color: #85a09d !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-64788d\)\] { color: #8e9daf !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-6b6a65\)\] { color: #9a9b9c !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-6e948a\)\] { color: #82a29b !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-6f6238\)\] { color: #a29c88 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-6f7785\)\] { color: #969ca9 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-725326\)\] { color: #a89986 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-7a1f33\)\] { color: #b892a1 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-7a6b42\)\] { color: #a49c87 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-7c4650\)\] { color: #b096a0 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-7c8796\)\] { color: #929ba9 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-7d689e\)\] { color: #a195bc !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-8a4d2e\)\] { color: #b5968a !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-8b7b4e\)\] { color: #a59b7d !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-8d6a58\)\] { color: #ac968e !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-9a6042\)\] { color: #b89587 !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-a2433d\)\] { color: #c18d8f !important; }
+  html.theme-dark .text-\[color\:var\(--tb-c-a6603f\)\] { color: #be9281 !important; }
+  html.theme-dark main .text-stone-400 { color: #b5afa8 !important; }
+  /* the framed note keeps its own paragraph ink; at night it follows the frame */
+  html.theme-dark .tbn-frame-text :is(p, strong, em, li, span) { color: inherit !important; }
+  /* the qawl-fasl category tiles (dna-surface) stayed white under night ink */
+  html.theme-dark main .dna-surface { background: #172142 !important; border-color: rgba(201, 211, 239, .14) !important; }
+  /* a disabled primary keeps its mist fill; its ink follows, not the dark "on primary" ink */
+  html.theme-dark main button:disabled:is([class*="bg-lilac"], [class*="bg-navy"], [class*="bg-[#35539a]"]):is(.text-white, [class*="text-white"]) { color: #a9bdf0 !important; }
+  /* the library mood chips carry a light inline tint; at night the tint comes from their own ink */
+  html.theme-dark .tebyan-moodcloud__chips > * { background: color-mix(in srgb, currentColor 14%, #172142) !important; }
+}
