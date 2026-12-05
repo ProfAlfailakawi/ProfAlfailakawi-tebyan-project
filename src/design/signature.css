@@ -1,0 +1,5 @@
+/* «توقيع تبيان» — last layer (presentation only). */
+/* One calm surface: the ruled-paper lines and the gold margin rule go; the paper colour stays. */
+.tebyan-living-background{background:var(--tbe-paper)!important}
+/* Inside the Apple app the four tabs are a native tab bar / sidebar (NativeShell.swift). */
+html[data-native-shell] .tb-tabbar{display:none!important}
