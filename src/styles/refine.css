@@ -342,12 +342,14 @@ html.theme-dark {
 }
 html.theme-dark .tg-group__count { color: var(--tbe-lapis); }
 html.theme-dark, html.theme-dark body { background: #0f1630 !important; color: #e8ecf7; }
+html.theme-dark .tebyan-admin-dash { background: #0f1630 !important; }
+html.theme-dark .tebyan-admin-dash :is(.text-rose-600, .text-rose-500) { color: #fda4af !important; }
 html.theme-dark .tebyan-living-background {
   background: radial-gradient(120% 55% at 50% -10%, rgba(217, 178, 90, .10), transparent 60%), #0f1630 !important;
   color: #e8ecf7 !important;
 }
 /* أسطح */
-html.theme-dark :is(main, header, [role="dialog"], [role="menu"]) :is([class*="bg-white"], [class*="bg-zinc-50"], [class*="bg-stone-50"], [class*="bg-[#FAF9F6]"], [class*="bg-[#faf9f6]"], [class*="bg-[#fdfbf7]"], [class*="bg-[color:var(--tb-c-f"], [class*="bg-gray-50"], [class*="bg-slate-50"]),
+html.theme-dark :is(main, header, .tebyan-admin-dash, [role="dialog"], [role="menu"]) :is([class*="bg-white"], [class*="bg-zinc-50"], [class*="bg-stone-50"], [class*="bg-[#FAF9F6]"], [class*="bg-[#faf9f6]"], [class*="bg-[#fdfbf7]"], [class*="bg-[color:var(--tb-c-f"], [class*="bg-gray-50"], [class*="bg-slate-50"]),
 html.theme-dark .tebyan-service-card, html.theme-dark .tebyan-service-search {
   background-color: #172142 !important; background-image: none !important;
 }
@@ -359,11 +361,11 @@ html.theme-dark .tebyan-header-actions > [role="status"] {
   background: rgba(23, 33, 66, .9) !important; border-color: rgba(201, 211, 239, .14) !important;
 }
 /* نصوص */
-html.theme-dark :is(main, header, [role="dialog"], [role="menu"]) :is(.text-navy, .text-black, [class*="text-zinc-9"], [class*="text-zinc-8"], [class*="text-stone-9"], [class*="text-stone-8"], [class*="text-gray-9"], [class*="text-slate-9"], [class*="text-[#1"], [class*="text-[#2"], [class*="text-[color:var(--tb-c-2"]),
+html.theme-dark :is(main, header, .tebyan-admin-dash, [role="dialog"], [role="menu"]) :is(.text-navy, .text-black, [class*="text-zinc-9"], [class*="text-zinc-8"], [class*="text-stone-9"], [class*="text-stone-8"], [class*="text-gray-9"], [class*="text-slate-9"], [class*="text-slate-8"], [class*="text-[#1"], [class*="text-[#2"], [class*="text-[color:var(--tb-c-2"]),
 html.theme-dark .tebyan-brand-name, html.theme-dark :is(main h1, main h2, main h3) {
   color: #e8ecf7 !important;
 }
-html.theme-dark :is(main, header, [role="dialog"], [role="menu"]) :is(.text-ink-mute, .text-ink-soft, [class*="text-zinc-5"], [class*="text-zinc-6"], [class*="text-zinc-7"], [class*="text-zinc-4"], [class*="text-stone-5"], [class*="text-stone-6"], [class*="text-gray-5"], [class*="text-gray-6"], [class*="text-slate-5"], [class*="text-slate-6"]) {
+html.theme-dark :is(main, header, .tebyan-admin-dash, [role="dialog"], [role="menu"]) :is(.text-ink-mute, .text-ink-soft, [class*="text-zinc-5"], [class*="text-zinc-6"], [class*="text-zinc-7"], [class*="text-zinc-4"], [class*="text-stone-5"], [class*="text-stone-6"], [class*="text-gray-5"], [class*="text-gray-6"], [class*="text-slate-5"], [class*="text-slate-6"]) {
   color: #a9b4d0 !important;
 }
 html.theme-dark :is(main, header, [role="dialog"]) :is(.text-lilac, [class*="text-[color:var(--tb-lilac"], [class*="text-[#6e5f8e]"]) { color: #a9bdf0 !important; }

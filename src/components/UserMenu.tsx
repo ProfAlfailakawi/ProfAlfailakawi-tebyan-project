@@ -42,6 +42,13 @@ export default function UserMenu() {
     }
   }, []);
 
+  // ورقة «المزيد» في تطبيق Apple تفتح «حسابي» (ملف الحساب وحذفه والإشعارات) بهذا الحدث.
+  useEffect(() => {
+    const open = () => setIsProfileOpen(true);
+    window.addEventListener('tebyan_open_profile', open);
+    return () => window.removeEventListener('tebyan_open_profile', open);
+  }, []);
+
   if (!profile) return null;
 
   return (
