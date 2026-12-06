@@ -151,6 +151,7 @@ struct AskScreen: View {
         VStack(spacing: 12) {
             TextField("", text: $model.input, prompt: Text(en ? "Ask Tebyan in any dialect…" : "اسأل تبيان بأي لهجة...").foregroundColor(KitTheme.textSecondary), axis: .vertical)
                 .lineLimit(3...8)
+                .multilineTextAlignment(.leading)
                 .focused($focused)
                 .font(.body).foregroundStyle(KitTheme.textPrimary)
                 .padding(14)

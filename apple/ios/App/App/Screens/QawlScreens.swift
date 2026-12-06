@@ -272,7 +272,7 @@ private struct DailyCard: View {
             Spacer(minLength: 0)
             if !question.category.isEmpty { Text(question.category).font(.caption.weight(.semibold)).foregroundStyle(TTheme.gold).lineLimit(1) }
         }
-        .frame(width: 230, height: 150, alignment: .topLeading)
+        .frame(width: 230, height: 140, alignment: .topLeading)
         .kitCard()
         .overlay(alignment: .top) { Capsule().fill(TTheme.goldFill.opacity(0.9)).frame(width: 46, height: 3).padding(.top, 0) }
         .accessibilityElement(children: .combine)

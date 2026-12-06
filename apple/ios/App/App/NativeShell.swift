@@ -283,7 +283,8 @@ enum ShellScript {
         return { dock: items.map(function (i) { return { id: String(i.id), label: String(i.label || i.id), badge: Number(i.badge) || 0,
                    symbol: String(i.symbol || 'square.grid.2x2'), tab: !!i.tab, group: String(i.group || '') }; }),
                  active: items.length ? (n.active || null) : null,
-                 themePref: n.themePref || null, search: !!n.search };
+                 themePref: n.themePref || null, search: !!n.search,
+                 data: window.__nativeData || null };
       }
       var last = '', timer = 0;
       function send() {
@@ -318,6 +319,7 @@ enum ShellScript {
         ensureStyle();
         place('__PLACEMENT__');
         window.addEventListener('native-nav', schedule);
+        window.addEventListener('native-data', schedule);
         window.addEventListener('storage', schedule);
         schedule();
         watchReady();

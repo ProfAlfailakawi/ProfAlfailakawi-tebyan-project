@@ -179,19 +179,25 @@ struct THero<Content: View>: View {
             .padding(KitTheme.Space.l + 4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                ZStack(alignment: direction == .rightToLeft ? .topLeading : .topTrailing) {
+                ZStack {
                     LinearGradient(colors: [top, bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    RadialGradient(colors: [(gold ? Color(kitHex: "#D9B25A") : Color.white).opacity(0.20), .clear], center: .topTrailing, startRadius: 0, endRadius: 260)
-                    Star8()
-                        .stroke(Color.white.opacity(0.14), lineWidth: 1)
-                        .frame(width: 190, height: 190)
-                        .rotationEffect(.degrees(turn ? 45 : 0))
-                        .offset(x: direction == .rightToLeft ? -46 : 46, y: -52)
-                    Star8()
-                        .stroke((gold ? Color(kitHex: "#D9B25A") : Color.white).opacity(0.18), lineWidth: 1)
-                        .frame(width: 120, height: 120)
-                        .rotationEffect(.degrees(turn ? -30 : 0))
-                        .offset(x: direction == .rightToLeft ? -80 : 80, y: -20)
+                    RadialGradient(colors: [(gold ? Color(kitHex: "#D9B25A").opacity(0.30) : Color(kitHex: "#6F8BD6").opacity(0.38)), .clear], center: .topTrailing, startRadius: 0, endRadius: 260)
+                }
+                // The ornament is an overlay of the surface, so it can never make the surface bigger than its text.
+                .overlay(alignment: direction == .rightToLeft ? .topLeading : .topTrailing) {
+                    ZStack {
+                        Star8()
+                            .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                            .frame(width: 190, height: 190)
+                            .rotationEffect(.degrees(turn ? 45 : 0))
+                            .offset(x: direction == .rightToLeft ? 30 : -30, y: 10)
+                        Star8()
+                            .stroke((gold ? Color(kitHex: "#D9B25A") : Color.white).opacity(0.18), lineWidth: 1)
+                            .frame(width: 120, height: 120)
+                            .rotationEffect(.degrees(turn ? -30 : 0))
+                            .offset(x: direction == .rightToLeft ? 78 : -78, y: 70)
+                    }
+                    .frame(width: 0, height: 0)
                 }
                 .clipShape(shape)
                 .accessibilityHidden(true)
@@ -255,6 +261,7 @@ struct TSearchField: View {
             Image(systemName: "magnifyingglass").foregroundStyle(focused ? KitTheme.accent : KitTheme.textSecondary)
             TextField("", text: $text, prompt: Text(prompt).foregroundColor(KitTheme.textSecondary))
                 .focused($focused)
+                .multilineTextAlignment(.leading)
                 .submitLabel(.search)
                 .onSubmit(onSubmit)
                 .foregroundStyle(KitTheme.textPrimary)
@@ -364,7 +371,7 @@ struct TFlow: Layout {
         for row in rows(in: bounds.width, subviews) {
             var x = direction == .rightToLeft ? bounds.maxX : bounds.minX
             for i in row.indices {
-                let s = subviews[i].sizeThatFits(.unspecified)
+                let s = subviews[i].sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
                 let px = direction == .rightToLeft ? x - s.width : x
                 subviews[i].place(at: CGPoint(x: px, y: y), proposal: ProposedViewSize(s))
                 x += (direction == .rightToLeft ? -1 : 1) * (s.width + spacing)
@@ -377,7 +384,7 @@ struct TFlow: Layout {
     private func rows(in width: CGFloat, _ subviews: Subviews) -> [Row] {
         var out: [Row] = [Row()]
         for i in subviews.indices {
-            let s = subviews[i].sizeThatFits(.unspecified)
+            let s = subviews[i].sizeThatFits(ProposedViewSize(width: width.isFinite ? width : nil, height: nil))
             let add = (out[out.count - 1].indices.isEmpty ? 0 : spacing) + s.width
             if out[out.count - 1].width + add > width, !out[out.count - 1].indices.isEmpty { out.append(Row()) }
             let r = out.count - 1
