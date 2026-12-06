@@ -1,5 +1,6 @@
 import { GamificationProvider } from "./components/GamificationProvider";
 import AiConsentDialog from "./components/AiConsentDialog";
+import { NativeBridge } from "./native/NativeBridge";
 import { isAdminIdentity } from "./lib/adminAccess";
 import { isAppleNativeShell } from "./lib/appleNativeShell";
 import { UserProvider } from "./contexts/UserContext";
@@ -1997,6 +1998,8 @@ const AppContent: React.FC = () => {
       <PWAInstallPrompt />
       <OnboardingTour language={language} />
       <AiConsentDialog language={language} />
+      {/* الشاشات الأصلية في تطبيق Apple (apple/ios/App/App/Screens): لقطة قراءة ومنفّذ طلبات داخل الصفحة. لا أثر خارج غلاف Apple. */}
+      <NativeBridge language={language} activeTab={activeTab} handleTabChange={handleTabChange} />
     </div>
   );
 };
