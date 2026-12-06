@@ -3,3 +3,6 @@
 .tebyan-living-background{background:var(--tbe-paper)!important}
 /* Inside the Apple app the four tabs are a native tab bar / sidebar (NativeShell.swift). */
 html[data-native-shell] .tb-tabbar{display:none!important}
+
+/* «كل الخدمات» داخل غلاف أبل: مسافة إضافية تحت الترويسة الثابتة كي لا يلامس العنوانُ شريطَها الذهبي (احتياط؛ الويب العادي وأندرويد بلا تغيير). */
+html[data-native-shell] .tebyan-service-hero{padding-top:1rem!important}
