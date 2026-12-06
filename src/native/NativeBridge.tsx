@@ -11,6 +11,7 @@ import { qawlFaslService } from '../services/qawlFaslService';
 import { getGenderWord } from '../utils/genderHelper';
 import { localizeDemoLibrary } from '../data/demoFixtures';
 import { SERVICE_CATEGORIES, TEBYAN_SERVICES } from '../constants/serviceRegistry';
+import { getServiceIdentity } from '../constants/serviceIdentity';
 import { buildNativeData, clearNativeData, json, publishNativeData, registerNativeRequest, type NativeRequestInput, type NativeRequestResult } from './nativeData';
 import { loadQawlLibrary } from './qawlLibrary';
 import { plain } from './qawlMerge';
@@ -52,6 +53,8 @@ export function servicesPayload(language: 'ar' | 'en') {
       keywords: [...s.keywordsAr, ...s.keywordsEn],
       body: [s.descriptionAr, s.descriptionEn],
       featured: !!s.featured,
+      accent: getServiceIdentity(s.id).accent,
+      accentDark: getServiceIdentity(s.id).accentDark,
     })),
   };
 }

@@ -1,0 +1,181 @@
+import XCTest
+@testable import TebyanLogic
+
+private func q(_ id: String, _ question: String, category: String = "", main: String = "", keywords: [String] = [], extra: [String: TJSON] = [:]) -> QawlQuestion {
+    var o: [String: TJSON] = ["id": .string(id), "question": .string(question), "category": .string(category), "mainCategory": .string(main),
+                              "keywords": .array(keywords.map { .string($0) })]
+    for (k, v) in extra { o[k] = v }
+    return QawlQuestion(raw: .object(o))
+}
+
+final class TextTests: XCTestCase {
+    func testArabicFolding() {
+        XCTAssertEqual(TText.normalizeForMatch("أَيْنَ الله؟"), TText.normalizeForMatch("اين الله"))
+        XCTAssertEqual(TText.normalizeForMatch("إساءة"), TText.normalizeForMatch("اساءه"))
+    }
+    func testSearchTextStripsPrefixAndDuplicates() {
+        XCTAssertEqual(TText.normalizeSearchText("أريد فهماً واضحاً لهذا الموضوع: التنمر"), "التنمر")
+        XCTAssertEqual(TText.normalizeSearchText("ولدي عنيد ولدي عنيد"), "ولدي عنيد")
+    }
+    func testIsolateWrapsMixedText() {
+        let s = TText.isolate("abc")
+        XCTAssertTrue(s.hasPrefix("\u{2068}") && s.hasSuffix("\u{2069}"))
+    }
+}
+
+final class ModelsTests: XCTestCase {
+    func testLenientDecode() throws {
+        let data = #"{"questions":[{"id":"a","question":"س","quickAnswer":{"sayThis":"قل"},"reviewStatus":{"educational":"approved"},"createdAt":5}, {"id":"b"}],"demo":true}"#.data(using: .utf8)!
+        let p = try JSONDecoder().decode(QawlLibraryPayload.self, from: data)
+        XCTAssertEqual(p.questions.count, 2)
+        XCTAssertEqual(p.questions[0].sayThis, "قل")
+        XCTAssertTrue(p.questions[0].hasReviewData)
+        XCTAssertFalse(p.questions[1].hasReviewData)
+        XCTAssertTrue(p.demo)
+    }
+    func testGarbagePayloadIsEmptyNotACrash() throws {
+        let p = try JSONDecoder().decode(QawlLibraryPayload.self, from: "{}".data(using: .utf8)!)
+        XCTAssertTrue(p.questions.isEmpty)
+    }
+    func testRoundTripKeepsTheRecord() throws {
+        let one = q("x", "سؤال", extra: ["custom": .string("keep")])
+        let data = try JSONEncoder().encode(one)
+        let back = try JSONDecoder().decode(QawlQuestion.self, from: data)
+        XCTAssertEqual(back.raw["custom"].text, "keep")
+    }
+    func testWebURLOnlyHttp() {
+        XCTAssertNil(QawlQuestion.webURL("javascript:alert(1)"))
+        XCTAssertNotNil(QawlQuestion.webURL("https://example.com/a"))
+    }
+    func testLibraryItemKinds() {
+        let items = LibraryPayload(items: [.string("نص"), .object(["type": .string("oracle"), "question": .string("س"), "content": .string("ج")])]).list
+        XCTAssertEqual(items[0].cardType, "text"); XCTAssertEqual(items[0].type, "item")
+        XCTAssertEqual(items[1].title, "س"); XCTAssertEqual(items[1].content, "ج")
+        XCTAssertNotEqual(items[0].id, items[1].id)
+    }
+    func testLibraryQuestionNeedsFullRecord() {
+        let thin = LibraryItem(index: 0, raw: .object(["type": .string("qawlfasl"), "id": .string("a")]))
+        XCTAssertNil(thin.question)
+        let full = LibraryItem(index: 0, raw: .object(["type": .string("qawlfasl"), "id": .string("a"), "question": .string("س"), "quickSummary": .string("م")]))
+        XCTAssertNotNil(full.question)
+    }
+}
+
+final class CategoryTests: XCTestCase {
+    func testStandardNineAndExtras() {
+        let all = TCategories.all(for: [q("1", "س", category: "باب جديد")])
+        XCTAssertEqual(all.count, 10)
+        XCTAssertEqual(all.last?.title, "باب جديد")
+    }
+    func testFilterByTitleOrId() {
+        let a = q("1", "س", category: "التعلم والمدرسة"), b = q("2", "ص", category: "x", extra: ["categorySlug": .string("behavior")])
+        XCTAssertEqual(TCategories.questions(in: "education", from: [a, b]).map(\.id), ["1"])
+        XCTAssertEqual(TCategories.questions(in: "behavior", from: [a, b]).map(\.id), ["2"])
+    }
+}
+
+final class TrustTests: XCTestCase {
+    func testNoReviewDataIsNeutralAndDefaultReviewer() {
+        let t = TTrustLogic.trust(q("1", "س"))
+        XCTAssertEqual(t.badge, .published); XCTAssertEqual(t.reviewers, [TTrust.defaultReviewer])
+    }
+    func testApprovedNeedsAllThree() {
+        let two = q("1", "س", extra: ["reviewStatus": .object(["educational": .string("approved"), "religious": .string("approved"), "sources": .string("draft")])])
+        XCTAssertEqual(TTrustLogic.trust(two).badge, .inReview)
+        let three = q("1", "س", extra: ["reviewStatus": .object(["educational": .string("approved"), "religious": .string("published"), "sources": .string("verified")])])
+        XCTAssertEqual(TTrustLogic.trust(three).badge, .approved)
+    }
+    func testCitationFromReligiousReference() {
+        XCTAssertEqual(TTrustLogic.citation("قال تعالى (سورة البقرة: 255)"), "القرآن الكريم — سورة البقرة، الآية 255")
+        XCTAssertTrue(TTrustLogic.citation("رواه البخاري في صحيحه")?.hasPrefix("الحديث الشريف") == true)
+        XCTAssertNil(TTrustLogic.citation("كلام عام"))
+    }
+    func testAudience() {
+        XCTAssertEqual(TTrustLogic.audience(["0-3"]), .child)
+        XCTAssertEqual(TTrustLogic.audience(["19-30", "كبار"]), .adult)
+        XCTAssertEqual(TTrustLogic.audience([]), .child)
+    }
+    func testAgeLine() {
+        XCTAssertEqual(TTrustLogic.ageLine(["7-9", "10-12"], english: false), "7 إلى 9، 10 إلى 12 سنوات")
+        XCTAssertEqual(TTrustLogic.ageLine(["7-9"], english: true), "7 to 9 years")
+    }
+    func testReviewDateUsesLatinDigits() {
+        let d = Date(timeIntervalSince1970: 1_700_000_000)
+        let s = TTrustLogic.reviewDate(d, english: false, now: d)
+        XCTAssertFalse(s.contains(where: { "٠١٢٣٤٥٦٧٨٩".contains($0) }), s)
+    }
+}
+
+final class SearchTests: XCTestCase {
+    let lib = [q("1", "أين الله؟", keywords: ["الله"]), q("2", "كيف أعلّم طفلي الادخار", category: "المال والاستهلاك", keywords: ["مال"]), q("3", "التنمر", keywords: ["أذى"])]
+    func testToleratesHamzaAndPunctuation() { XCTAssertEqual(TSearch.firstMatch(lib, term: "اين الله")?.id, "1") }
+    func testShortTermsMatchNothing() { XCTAssertTrue(TSearch.matches(lib, term: "ال").isEmpty) }
+    func testKeywordThenCategoryOrder() {
+        XCTAssertEqual(TSearch.matches(lib, term: "أذى").map(\.id), ["3"])
+        XCTAssertEqual(TSearch.matches(lib, term: "الاستهلاك").map(\.id), ["2"])
+    }
+    func testTrendsOnlyLeadingToAnAnswerAndUnique() {
+        let t = TSearch.visibleTrends([QawlTrend(query: "التنمر", count: 3), QawlTrend(query: "التنمر", count: 1), QawlTrend(query: "سؤال خاص جدا", count: 9)], questions: lib)
+        XCTAssertEqual(t.map(\.query), ["التنمر"])
+    }
+    func testDailyPicksPreferMarked() {
+        let marked = q("9", "س", extra: ["isDailyPick": .bool(true)])
+        XCTAssertEqual(TSearch.dailyPicks(lib + [marked]).map(\.id), ["9"])
+        XCTAssertEqual(TSearch.dailyPicks(lib).count, 3)
+    }
+    func testEmergencyFilter() {
+        let a = q("1", "التنمر", extra: ["ageGroups": .array([.string("7-9")])])
+        XCTAssertEqual(TSearch.emergency([a], search: "تنمر", age: "7-9").count, 1)
+        XCTAssertEqual(TSearch.emergency([a], search: "", age: "0-3").count, 0)
+    }
+}
+
+final class ServicesTests: XCTestCase {
+    func svc(_ id: String, _ cat: String, _ name: String, kw: [String] = [], body: String = "") -> TService {
+        try! JSONDecoder().decode(TService.self, from: JSONSerialization.data(withJSONObject: ["id": id, "category": cat, "title": name, "names": [name], "keywords": kw, "body": [body]]))
+    }
+    func testPartialMatchReordersNeverEmpties() {
+        let list = [svc("a", "c1", "المحاكي"), svc("b", "c1", "المستشار", kw: ["قرار"])]
+        XCTAssertEqual(TServices.filter(list, query: "قرار", category: nil).map(\.id), ["b"])
+        XCTAssertEqual(TServices.filter(list, query: "zzzzzz", category: nil).count, 2)
+        XCTAssertEqual(TServices.filter(list, query: "", category: "c2").count, 0)
+    }
+    func testWholeWordNotSubstring() {
+        let list = [svc("a", "c", "الإبداع"), svc("b", "c", "بدا", kw: ["بدا"])]
+        XCTAssertEqual(TServices.filter(list, query: "بدا", category: nil).first?.id, "b")
+    }
+}
+
+final class MarkdownTests: XCTestCase {
+    func testBlocks() {
+        let b = TMarkdown.blocks("## عنوان\nسطر أول\nسطر ثان\n\n- نقطة\n1. أولا\n> اقتباس\n---")
+        XCTAssertEqual(b, [.heading(2, "عنوان"), .paragraph("سطر أول سطر ثان"), .bullet("نقطة"), .numbered("1", "أولا"), .quote("اقتباس"), .rule])
+    }
+    func testRunNeedsText() { XCTAssertFalse(TOracle.canRun("  \n")); XCTAssertTrue(TOracle.canRun("س")) }
+}
+
+final class PageDataTests: XCTestCase {
+    func testReadsAndNormalizes() {
+        let d = TPageData(["v": 1, "account": "u1", "authenticated": true, "locale": "en", "path": "/qawlfasl/?x=1", "canWrite": false])
+        XCTAssertEqual(d?.path, "qawlfasl"); XCTAssertEqual(d?.locale, "en")
+        XCTAssertNil(TPageData(["v": 2]))
+        XCTAssertNil(TPageData(nil))
+    }
+    func testScreens() {
+        XCTAssertEqual(TScreen.screen(for: "mylibrary"), .library)
+        XCTAssertNil(TScreen.screen(for: "home"))
+        XCTAssertTrue(TScreen.isAtRoot(pagePath: "/ask", destination: "ask"))
+        XCTAssertFalse(TScreen.isAtRoot(pagePath: "oracle", destination: "ask"))
+    }
+    func testLanguageSupport() { XCTAssertTrue(TLang.supports("ar")); XCTAssertTrue(TLang.supports("en-US")); XCTAssertFalse(TLang.supports("fr")) }
+}
+
+final class LibraryTests: XCTestCase {
+    func testSharesSumToOne() {
+        let items = LibraryPayload(items: [.object(["type": .string("oracle")]), .object(["type": .string("oracle")]), .object(["type": .string("qawlfasl")])]).list
+        let s = TLibrary.shares(items)
+        XCTAssertEqual(s.map(\.fraction).reduce(0, +), 1, accuracy: 0.0001)
+        XCTAssertTrue(TLibrary.shares([]).isEmpty)
+        XCTAssertEqual(TLibrary.filter(items, type: "oracle").count, 2)
+    }
+}
