@@ -8,7 +8,7 @@ import { getGenderWord } from '../../utils/genderHelper';
 import { cn } from '../../lib/utils';
 import { TabHeader } from '../TabHeader';
 import { TebyanLoader, TebyanButtonLoader } from '../ui/TebyanLoader';
-import { KnowledgeMemoryService } from '../../services/knowledgeMemoryService';
+import { runOracle } from '../../lib/oracleRun';
 import { proxyGenerateContent } from '../../lib/aiProxy';
 import { ToolEmptyHint } from '../common/ToolEmptyHint';
 import { ResultCard } from '../common/ResultCard';
@@ -50,19 +50,8 @@ export const OracleTab = React.memo(({ language, initialValue, onValueUsed, hand
     setIsLoading(true);
     setError(null);
     try {
-      const promptInstructed = `${input}\n\nيرجى تقديم الإجابة في نقاط قصيرة ومباشرة وفقرات صغيرة جداً لتسهيل القراءة على الهاتف.`;
-      
-      const res = await KnowledgeMemoryService.processUnderstanding(
-          promptInstructed,
-          `أنت مستشار خبير (شخصية: ${oraclePersona}). قدم استشارة شاملة وعميقة ومباشرة.`,
-          { temperature: 0.7 },
-          async (prompt, instruction, cfg) => {
-              const { universalOracle } = await import('../../services/gemini');
-              return await universalOracle(prompt, oraclePersona, language) || '';
-          }
-      );
-      
-      setOracleResult(res.text || '');
+      const text = await runOracle(input, oraclePersona, language);
+      setOracleResult(text);
     } catch (err: any) {
       setError(language === 'ar' 
         ? getGenderWord(userGender, "المستشار يتأمل بعمق في سؤالك.. عاود الضغط ليصيغ لك حكمة.", "المستشارة تتأمل بعمق في سؤالكِ.. عاودي الضغط لتصيغ لكِ حكمة.", "المستشار يتأمل بعمق في سؤالك.. عاود الضغط ليصيغ لك حكمة.") 

@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Combine
 import WebKit
 import CoreSpotlight
 import UniformTypeIdentifiers
@@ -106,6 +107,7 @@ final class ShellModel: ObservableObject {
             #endif
             return
         }
+        TebyanNative.shared.receive(dict["data"])
         let wasSignedIn = signedIn
         let list: [ShellNavItem] = (dict["dock"] as? [[String: Any]] ?? []).compactMap { d in
             guard let id = d["id"] as? String, !id.isEmpty else { return nil }
@@ -188,7 +190,10 @@ final class ShellModel: ObservableObject {
     func openDestination(_ id: String) {
         if id == ShellScript.accountID { run("window.__nativeShell && window.__nativeShell.account()") }
         else if id == ShellScript.searchID { openSearch() }
-        else { run("window.__nativeShell && window.__nativeShell.dock(\(Self.quote(id)))") }
+        else {
+            TebyanNative.shared.expect(id)
+            run("window.__nativeShell && window.__nativeShell.dock(\(Self.quote(id)))")
+        }
     }
     func openSearch() { run("window.__nativeShell && window.__nativeShell.search()") }
 
@@ -278,7 +283,8 @@ enum ShellScript {
         return { dock: items.map(function (i) { return { id: String(i.id), label: String(i.label || i.id), badge: Number(i.badge) || 0,
                    symbol: String(i.symbol || 'square.grid.2x2'), tab: !!i.tab, group: String(i.group || '') }; }),
                  active: items.length ? (n.active || null) : null,
-                 themePref: n.themePref || null, search: !!n.search };
+                 themePref: n.themePref || null, search: !!n.search,
+                 data: window.__nativeData || null };
       }
       var last = '', timer = 0;
       function send() {
@@ -313,6 +319,7 @@ enum ShellScript {
         ensureStyle();
         place('__PLACEMENT__');
         window.addEventListener('native-nav', schedule);
+        window.addEventListener('native-data', schedule);
         window.addEventListener('storage', schedule);
         schedule();
         watchReady();
@@ -482,6 +489,7 @@ enum ShellSymbols {
 
 struct ShellRoot: View {
     @ObservedObject var model: ShellModel
+    @ObservedObject private var native = TebyanNative.shared
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var curtain = true
@@ -507,6 +515,8 @@ struct ShellRoot: View {
         .onReceive(model.$pageReady) { ready in if ready { lift(after: 0.35) } }
         .onAppear { lift(after: 15) }   // never hold the page hostage
         .tint(Color("ShellAccent"))
+        .environment(\.layoutDirection, native.english ? .leftToRight : .rightToLeft)
+        .environment(\.locale, native.english ? Locale(identifier: "en") : Locale(identifier: "ar"))
         .environment(\.layoutDirection, .rightToLeft)
         .environment(\.locale, Locale(identifier: "ar"))
     }
@@ -539,20 +549,20 @@ private func selectionHaptic() {
 /// iPhone (and Duo closed): the system tab bar.
 struct TabsShell: View {
     @ObservedObject var model: ShellModel
+    @ObservedObject private var native = TebyanNative.shared
     @State private var selection = ""
     @State private var morePath: [String] = []
 
     var body: some View {
         TabView(selection: Binding(get: { selection }, set: choose)) {
             ForEach(model.tabs) { item in
-                WebSlot(placement: .tabs, stopsAtBottomBar: true)
-                    .ignoresSafeArea(edges: [.top, .bottom])
+                TebyanContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true)
                     .tabItem { Label(item.label, systemImage: ShellSymbols.symbol(for: item.id)) }
                     .tag(item.id)
                     .badge(item.badge)
             }
             MoreView(model: model, path: $morePath)
-                .tabItem { Label("المزيد", systemImage: ShellSymbols.symbol(for: ShellScript.moreID)) }
+                .tabItem { Label(native.english ? "More" : "المزيد", systemImage: ShellSymbols.symbol(for: ShellScript.moreID)) }
                 .tag(ShellScript.moreID)
                 .badge(model.moreItems.reduce(0) { $0 + $1.badge })
         }
@@ -590,6 +600,7 @@ struct TabsShell: View {
 /// «المزيد»: the rest of the teacher's destinations, search, and the account.
 struct MoreView: View {
     @ObservedObject var model: ShellModel
+    @ObservedObject private var native = TebyanNative.shared
     @Binding var path: [String]
 
     var body: some View {
@@ -611,16 +622,15 @@ struct MoreView: View {
                 }
                 Section {
                     NavigationLink(value: ShellScript.accountID) {
-                        ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: "الحساب والإعدادات", badge: 0), neutral: true)
+                        ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: native.english ? "Account & settings" : "الحساب والإعدادات", badge: 0), neutral: true)
                     }
                 } footer: {
-                    Text("السمة والحساب — كما في قائمة «المزيد» في الموقع.")
+                    Text(native.english ? "Theme and account — as in the site's More menu." : "السمة والحساب — كما في قائمة «المزيد» في الموقع.")
                 }
             }
-            .navigationTitle("المزيد")
+            .navigationTitle(native.english ? "More" : "المزيد")
             .navigationDestination(for: String.self) { id in
-                WebSlot(placement: .stack, stopsAtBottomBar: true)
-                    .ignoresSafeArea(edges: [.top, .bottom])
+                TebyanContent(model: model, id: id, placement: .stack, stopsAtBottomBar: true, embedded: true)
                     .navigationTitle(model.label(for: id))
                     .navigationBarTitleDisplayMode(.inline)
                     .onAppear {
@@ -723,11 +733,9 @@ struct SplitShell: View {
         } detail: {
             // Top and bottom only: the sidebar reports itself as a side safe area, so the page
             // stops at it rather than run underneath.
-            WebSlot(placement: .split)
-                .ignoresSafeArea(edges: .vertical)
-                .toolbar(.hidden, for: .navigationBar)
+            TebyanContent(model: model, id: model.active ?? "", placement: .split, ignoredEdges: .vertical)
                 .overlay(alignment: .bottom) {
-                    if visibility == .detailOnly {
+                    if visibility == .detailOnly && TebyanNative.shared.showsNative(for: model.active) == nil {
                         SidebarButton { withAnimation(.easeInOut(duration: 0.25)) { visibility = .all } }
                             .padding(16)
                             .transition(.scale.combined(with: .opacity))
@@ -834,6 +842,7 @@ struct IconTile: View {
 
 /// Root view controller for the scene.
 final class ShellHostingController: UIHostingController<ShellRoot> {
+    private var english: Any?
     init() {
         super.init(rootView: ShellRoot(model: ShellModel.shared))
         // The page handles the keyboard itself, as it did before the shell.
@@ -844,6 +853,10 @@ final class ShellHostingController: UIHostingController<ShellRoot> {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.semanticContentAttribute = .forceRightToLeft
+        // English pages (and only those) lay the native chrome out left to right.
+        english = TebyanNative.shared.$locale.sink { [weak self] _ in
+            self?.view.semanticContentAttribute = TebyanNative.shared.english ? .forceLeftToRight : .forceRightToLeft
+        }
         view.backgroundColor = UIColor(named: "ShellBackground") ?? .systemBackground
     }
 }

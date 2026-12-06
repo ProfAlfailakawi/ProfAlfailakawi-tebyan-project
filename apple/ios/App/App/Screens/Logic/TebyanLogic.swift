@@ -1,0 +1,476 @@
+import Foundation
+
+// MARK: - Language
+
+enum TLang {
+    static func isEnglish(_ l: String) -> Bool { l.lowercased().hasPrefix("en") }
+    /// The native layer speaks Arabic and English only; any other page language keeps the page.
+    static func supports(_ l: String) -> Bool { let c = l.lowercased(); return c.hasPrefix("ar") || c.hasPrefix("en") || c.isEmpty }
+}
+
+// MARK: - What the page says about itself (`window.__nativeData`)
+
+struct TPageData: Equatable {
+    var account: String?
+    var authenticated: Bool
+    var role: String?
+    var locale: String
+    var path: String
+    var demo: Bool
+    var aiConsent: Bool
+    var canWrite: Bool
+    var libraryRev: Int
+
+    init?(_ raw: Any?) {
+        guard let d = raw as? [String: Any], (d["v"] as? Int) == 1 else { return nil }
+        account = d["account"] as? String
+        authenticated = (d["authenticated"] as? Bool) ?? false
+        role = d["role"] as? String
+        locale = (d["locale"] as? String) ?? "ar"
+        path = TPageData.normalize((d["path"] as? String) ?? "")
+        demo = (d["demo"] as? Bool) ?? false
+        aiConsent = (d["aiConsent"] as? Bool) ?? false
+        canWrite = (d["canWrite"] as? Bool) ?? false
+        libraryRev = (d["libraryRev"] as? Int) ?? 0
+    }
+
+    static func normalize(_ p: String) -> String {
+        var s = p.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? ""
+        while s.hasPrefix("/") { s.removeFirst() }
+        while s.hasSuffix("/") { s.removeLast() }
+        return s
+    }
+}
+
+/// The four destinations that have a native screen. Home, the engines and every other service stay on the web.
+enum TScreen: String, Hashable {
+    case qawl, library, ask, services
+
+    static func screen(for id: String) -> TScreen? {
+        switch TPageData.normalize(id) {
+        case "qawlfasl": return .qawl
+        case "mylibrary": return .library
+        case "ask": return .ask
+        case "discover": return .services
+        default: return nil
+        }
+    }
+
+    var destination: String {
+        switch self { case .qawl: return "qawlfasl"; case .library: return "mylibrary"; case .ask: return "ask"; case .services: return "discover" }
+    }
+
+    /// The page is on the root of this destination (its activeTab), not on some other one.
+    static func isAtRoot(pagePath: String, destination: String) -> Bool {
+        TPageData.normalize(pagePath) == TPageData.normalize(destination)
+    }
+}
+
+// MARK: - Qawl Fasl categories
+
+struct TCategory: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let symbol: String
+    /// 0...n index into the tile hues.
+    let tone: Int
+}
+
+enum TCategories {
+    static let standard: [TCategory] = [
+        TCategory(id: "faith-religious-questions", title: "الإيمان والأسئلة الدينية", detail: "أسئلة العقيدة، التربية الإيمانية، والغيبيات...", symbol: "sparkles", tone: 0),
+        TCategory(id: "behavior", title: "السلوك والتربية والتعامل", detail: "العناد، الانضباط، تعديل السلوك، العادات...", symbol: "safari", tone: 1),
+        TCategory(id: "emotions", title: "المشاعر والذكاء العاطفي", detail: "الغضب، القلق، الحب، الذكاء الوجداني...", symbol: "heart.circle", tone: 2),
+        TCategory(id: "education", title: "التعلم والمدرسة", detail: "التحصيل الدراسي، المشاكل المدرسية، الشغف...", symbol: "graduationcap", tone: 3),
+        TCategory(id: "digital", title: "التقنية والإنترنت", detail: "الهوية الرقمية، الألعاب، الرقابة الأبوية...", symbol: "iphone", tone: 4),
+        TCategory(id: "prevention", title: "الوقاية وحماية الطفل", detail: "حماية الجسد، التحرش، الغرباء، السلامة...", symbol: "shield.lefthalf.filled", tone: 5),
+        TCategory(id: "future", title: "المستقبل والإستراتيجية", detail: "الذكاء الاصطناعي، المهارات، استشراف الغد...", symbol: "binoculars", tone: 6),
+        TCategory(id: "personality", title: "بناء الشخصية والثقة", detail: "الثقة بالنفس، الخوف، الاستقلالية...", symbol: "person.crop.circle", tone: 7),
+        TCategory(id: "money", title: "المال والاستهلاك", detail: "الوعي المالي، الادخار، غرس قيمة العمل...", symbol: "banknote", tone: 5),
+    ]
+
+    static func standard(id: String) -> TCategory? { standard.first { $0.id == id } }
+    static func standard(title: String) -> TCategory? { standard.first { $0.title == title } }
+
+    /// The page's list (HomeView `categoriesWithQuestions`): the standard nine, plus any the data adds, once per title.
+    static func all(for questions: [QawlQuestion]) -> [TCategory] {
+        var order: [String] = []
+        var map: [String: TCategory] = [:]
+        for c in standard { order.append(c.id); map[c.id] = c }
+        for q in questions {
+            let catTitle = q.mainCategory.isEmpty ? q.category : q.mainCategory
+            let match = standard(title: catTitle)
+            let slug = q.category.isEmpty ? "" : q.category.split(whereSeparator: { $0.isWhitespace }).joined(separator: "-").lowercased()
+            let id = match?.id ?? (q.categoryId.isEmpty ? (q.categorySlug.isEmpty ? slug : q.categorySlug) : q.categoryId)
+            guard !id.isEmpty, map[id] == nil else { continue }
+            map[id] = TCategory(id: id, title: q.category.isEmpty ? id : q.category, detail: "", symbol: "folder", tone: 3)
+            order.append(id)
+        }
+        var seen = Set<String>(); var out: [TCategory] = []
+        for id in order { if let c = map[id], seen.insert(c.title).inserted { out.append(c) } }
+        return out
+    }
+
+    /// CategoryView's filter, word for word.
+    static func questions(in categoryId: String, from all: [QawlQuestion]) -> [QawlQuestion] {
+        let cat = standard(id: categoryId) ?? standard(title: categoryId)
+        return all.filter { q in
+            q.categoryId == categoryId || q.categorySlug == categoryId || q.category == categoryId || q.mainCategory == categoryId
+                || (cat != nil && (q.category == cat!.title || q.mainCategory == cat!.title))
+        }
+    }
+
+    static func count(in cat: TCategory, from all: [QawlQuestion]) -> Int { questions(in: cat.id, from: all).count }
+}
+
+// MARK: - Trust: sources, reviewer, last review (src/lib/qawlTrust.ts)
+
+struct TTrust: Equatable {
+    var sources: [QawlSource]
+    var reviewers: [String]
+    var reviewedAt: Date?
+    var approved: Bool
+    var hasReviewData: Bool
+    /// 3 review stages: educational, religious, sources.
+    var flags: [Bool]
+
+    static let defaultReviewer = "د. أحمد الفيلكاوي"
+
+    enum Badge { case approved, inReview, published }
+    var badge: Badge { approved ? .approved : hasReviewData ? .inReview : .published }
+}
+
+enum TTrustLogic {
+    static func ok(_ v: String) -> Bool { v == "published" || v == "approved" || v == "verified" }
+
+    static func trust(_ q: QawlQuestion) -> TTrust {
+        var sources = q.sources
+        if sources.isEmpty, let cite = citation(q.religiousReference) { sources = [QawlSource(title: cite, url: nil)] }
+        var reviewers = q.reviewedBy
+        if reviewers.isEmpty { reviewers = [TTrust.defaultReviewer] }
+        let flags = [ok(q.reviewEducational), ok(q.reviewReligious), ok(q.reviewSources)]
+        return TTrust(sources: sources, reviewers: reviewers, reviewedAt: q.reviewedAt,
+                      approved: flags.allSatisfy { $0 }, hasReviewData: q.hasReviewData, flags: flags)
+    }
+
+    /// A short, verifiable citation: an ayah with its surah and number, or a hadith's narrator.
+    static func citation(_ ref: String) -> String? {
+        let text = TText.collapse(ref)
+        guard !text.isEmpty else { return nil }
+        if let r = try? NSRegularExpression(pattern: "سورة\\s+([\\u0621-\\u064A]+(?:\\s+[\\u0621-\\u064A]+)?)\\s*(?:،\\s*الآي(?:ة|ات)\\s*|:\\s*)([\\d٠-٩]+(?:\\s*[-–]\\s*[\\d٠-٩]+)?)"),
+           let m = r.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+           let s = Range(m.range(at: 1), in: text), let n = Range(m.range(at: 2), in: text) {
+            let num = text[n].filter { !$0.isWhitespace }
+            return "القرآن الكريم — سورة \(text[s])، الآية \(num)"
+        }
+        if let r = try? NSRegularExpression(pattern: "((?:رواه|صحيح)\\s+[^()\\-–.،\"']+)"),
+           let m = r.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)), let g = Range(m.range(at: 1), in: text) {
+            return "الحديث الشريف — " + text[g].trimmingCharacters(in: .whitespaces)
+        }
+        return nil
+    }
+
+    enum Audience { case child, adult }
+    static func audience(_ ageGroups: [String]) -> Audience {
+        let groups = ageGroups.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if groups.isEmpty { return .child }
+        let words = ["كبار", "راشد", "بالغ", "شباب", "adult", "senior", "elder", "مسن"]
+        func adult(_ g: String) -> Bool {
+            if words.contains(where: { g.range(of: $0, options: .caseInsensitive) != nil }) { return true }
+            let nums = g.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+            return !nums.isEmpty && nums.min()! >= 19
+        }
+        return groups.allSatisfy(adult) ? .adult : .child
+    }
+    static func sayLabel(_ a: Audience, english: Bool) -> String {
+        english ? (a == .adult ? "You can say:" : "Say to the child:") : (a == .adult ? "يمكنك أن تقول:" : "قل للطفل:")
+    }
+    static func reassurance(_ a: Audience, english: Bool) -> String {
+        if english { return a == .adult ? "This is a very natural question, and many people ask it." : "This is a very natural question, and many children ask it." }
+        return a == .adult ? "هذا السؤال طبيعي جدًا… ويمر به كثير من الناس." : "هذا السؤال طبيعي جدًا… ويحدث مع كثير من الأطفال."
+    }
+
+    /// «20 سبتمبر»: the year only when it is not this one. Western digits.
+    static func reviewDate(_ d: Date, english: Bool, now: Date = Date()) -> String {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let same = cal.component(.year, from: d) == cal.component(.year, from: now)
+        let f = DateFormatter()
+        f.locale = Locale(identifier: english ? "en_US_POSIX" : "ar-u-nu-latn-ca-gregory")
+        f.calendar = cal; f.timeZone = cal.timeZone
+        f.setLocalizedDateFormatFromTemplate(same ? "d MMMM" : "d MMMM yyyy")
+        return f.string(from: d)
+    }
+
+    /// Ages as the page writes them: «7-9» becomes «7 إلى 9».
+    static func ageLine(_ groups: [String], english: Bool) -> String {
+        let isRange: (String) -> Bool = { g in g.trimmingCharacters(in: .whitespaces).range(of: "^\\d+\\s*-\\s*\\d+$", options: .regularExpression) != nil }
+        let parts = groups.map { g -> String in
+            let t = g.trimmingCharacters(in: .whitespaces)
+            guard isRange(t) else { return t }
+            let n = t.split(separator: "-").map { $0.trimmingCharacters(in: .whitespaces) }
+            return n.joined(separator: english ? " to " : " إلى ")
+        }
+        let suffix = !groups.isEmpty && groups.allSatisfy(isRange) ? (english ? " years" : " سنوات") : ""
+        return parts.joined(separator: english ? ", " : "، ") + suffix
+    }
+}
+
+// MARK: - Search and the home lists
+
+enum TSearch {
+    /// HomeView's own list: the exact search the page makes (question text, then keywords, then category), but every hit, in that order.
+    static func matches(_ questions: [QawlQuestion], term: String) -> [QawlQuestion] {
+        let needle = TText.normalizeForMatch(term)
+        guard needle.count >= 3 else { return [] }
+        func has(_ v: String) -> Bool { TText.normalizeForMatch(v).contains(needle) }
+        var seen = Set<String>(); var out: [QawlQuestion] = []
+        func add(_ list: [QawlQuestion]) { for q in list where seen.insert(q.id).inserted { out.append(q) } }
+        add(questions.filter { has($0.question) })
+        add(questions.filter { $0.keywords.contains(where: has) })
+        add(questions.filter { has($0.category) || has($0.mainCategory) })
+        return out
+    }
+
+    /// The first hit the page itself would open (`findLocalQawlMatch`).
+    static func firstMatch(_ questions: [QawlQuestion], term: String) -> QawlQuestion? { matches(questions, term: term).first }
+
+    /// «رائج الآن» shows only terms that lead to an answer already in the library, once per query (case-insensitive).
+    static func visibleTrends(_ trends: [QawlTrend], questions: [QawlQuestion]) -> [QawlTrend] {
+        var seen = Set<String>()
+        return trends.filter { t in
+            !t.query.isEmpty && seen.insert(t.query.lowercased()).inserted && firstMatch(questions, term: t.query) != nil
+        }
+    }
+
+    static func todayKey(_ now: Date = Date()) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; f.timeZone = TimeZone(identifier: "UTC")
+        return f.string(from: now)
+    }
+
+    /// Daily picks: marked for today (or marked daily), newest first; else a date-seeded shuffle, so the day always has ten.
+    static func dailyPicks(_ questions: [QawlQuestion], now: Date = Date()) -> [QawlQuestion] {
+        let today = todayKey(now)
+        let marked = questions.filter { $0.dailyPickDate == today || $0.isDailyPick }.sorted { $0.createdAt > $1.createdAt }
+        if !marked.isEmpty { return Array(marked.prefix(10)) }
+        let cal = Calendar(identifier: .gregorian)
+        let c = cal.dateComponents(in: TimeZone.current, from: now)
+        let seed = Double((c.year ?? 2000) * 1000 + (c.month ?? 1) * 100 + (c.day ?? 1))
+        func pr(_ s: Double) -> Double { let x = sin(s) * 10000; return x - floor(x) }
+        return Array(questions.sorted { pr(seed + Double($0.id.count)) < pr(seed + Double($1.id.count)) }.prefix(10))
+    }
+
+    static let ageFilters = ["0-3", "4-6", "7-9", "10-12", "13-15", "16-18"]
+
+    /// EmergencyView: a substring of the question text and an optional age group.
+    static func emergency(_ questions: [QawlQuestion], search: String, age: String?) -> [QawlQuestion] {
+        questions.filter { q in
+            if !search.isEmpty && !q.question.contains(search) { return false }
+            if let age, !q.ageGroups.contains(age) { return false }
+            return true
+        }
+    }
+}
+
+// MARK: - All services
+
+struct TServiceCategory: Codable, Hashable, Identifiable { var id: String; var title: String; var description: String }
+
+struct TService: Codable, Hashable, Identifiable {
+    var id: String
+    var category: String
+    var title: String
+    var brand: String
+    var description: String
+    var names: [String]
+    var keywords: [String]
+    var body: [String]
+    var featured: Bool
+    var accent: String
+    var accentDark: String
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: K.self)
+        id = (try? c.decode(String.self, forKey: .id)) ?? ""
+        category = (try? c.decode(String.self, forKey: .category)) ?? ""
+        title = (try? c.decode(String.self, forKey: .title)) ?? ""
+        brand = (try? c.decode(String.self, forKey: .brand)) ?? ""
+        description = (try? c.decode(String.self, forKey: .description)) ?? ""
+        names = (try? c.decode([String].self, forKey: .names)) ?? []
+        keywords = (try? c.decode([String].self, forKey: .keywords)) ?? []
+        body = (try? c.decode([String].self, forKey: .body)) ?? []
+        featured = (try? c.decode(Bool.self, forKey: .featured)) ?? false
+        accent = (try? c.decode(String.self, forKey: .accent)) ?? "#35539a"
+        accentDark = (try? c.decode(String.self, forKey: .accentDark)) ?? "#8fa8e0"
+    }
+    enum K: String, CodingKey { case id, category, title, brand, description, names, keywords, body, featured, accent, accentDark }
+}
+
+struct TServicesPayload: Codable, Equatable {
+    var categories: [TServiceCategory]
+    var services: [TService]
+
+    init(categories: [TServiceCategory], services: [TService]) { self.categories = categories; self.services = services }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: K.self)
+        categories = (try? c.decode([TServiceCategory].self, forKey: .categories)) ?? []
+        services = (try? c.decode([TService].self, forKey: .services)) ?? []
+    }
+    enum K: String, CodingKey { case categories, services }
+}
+
+enum TServices {
+    /// The page's own normalisation for this list (a little narrower than the Qawl one).
+    static func normalize(_ v: String) -> String {
+        var out = ""
+        for u in v.lowercased().unicodeScalars {
+            switch u.value {
+            case 0x0625, 0x0623, 0x0622: out.unicodeScalars.append("\u{0627}")
+            case 0x0649: out.unicodeScalars.append("\u{064A}")
+            case 0x0629: out.unicodeScalars.append("\u{0647}")
+            case 0x064B...0x0652: continue
+            default: out.unicodeScalars.append(u)
+            }
+        }
+        return out
+    }
+
+    private static func tokens(_ v: String) -> [String] {
+        normalize(v).split(whereSeparator: { c in
+            !(c.unicodeScalars.allSatisfy { ($0.value >= 0x0621 && $0.value <= 0x064A) || ($0.value >= 0x61 && $0.value <= 0x7A) || ($0.value >= 0x30 && $0.value <= 0x39) })
+        }).map(String.init)
+    }
+
+    private static func hit(_ field: String, _ word: String) -> Int {
+        let list = tokens(field)
+        if list.contains(word) { return 2 }
+        if list.contains(where: { ($0.count >= 3 && $0.hasPrefix(word)) || ($0.count >= 3 && word.hasPrefix($0)) }) { return 1 }
+        return 0
+    }
+
+    /// A partial match reorders the list, never empties it (no hit at all: the whole category, as the page does).
+    static func filter(_ services: [TService], query: String, category: String?) -> [TService] {
+        let inCategory = services.filter { category == nil || $0.category == category }
+        let words = normalize(query).split(whereSeparator: { " \t\n\r،,.؟?!".contains($0) }).map(String.init).filter { $0.count >= 3 }
+        if words.isEmpty { return inCategory }
+        let scored = inCategory.map { s -> (TService, Int) in
+            let name = s.names.joined(separator: " "), kw = s.keywords.joined(separator: " "), body = s.body.joined(separator: " ")
+            var score = 0
+            for w in words { score += hit(kw, w) * 3 + hit(name, w) * 3 + hit(body, w) }
+            return (s, score)
+        }
+        let hits = scored.filter { $0.1 > 0 }
+        if hits.isEmpty { return inCategory }
+        return hits.enumerated().sorted { a, b in a.element.1 != b.element.1 ? a.element.1 > b.element.1 : a.offset < b.offset }.map { $0.element.0 }
+    }
+
+    /// SF Symbol per service (the page's icons are React components; the native side picks its own, by id).
+    static func symbol(_ id: String, category: String) -> String {
+        switch id {
+        case "qawlfasl": return "checkmark.seal"
+        case "ask", "oracle": return "questionmark.bubble"
+        case "mylibrary": return "books.vertical"
+        case "home": return "house"
+        case "mindmap": return "point.3.connected.trianglepath.dotted"
+        case "timemachine": return "clock.arrow.circlepath"
+        case "simulation": return "flask"
+        case "quiz": return "checklist"
+        case "story": return "book"
+        case "roadmap": return "map"
+        case "council": return "person.3"
+        case "concepts": return "lightbulb"
+        case "contact": return "envelope"
+        default: return "square.grid.2x2"
+        }
+    }
+}
+
+// MARK: - Ask Tebyan (the Oracle)
+
+struct TPersona: Identifiable, Hashable {
+    let id: String
+    let ar: String
+    let en: String
+    func label(english: Bool) -> String { english ? en : ar }
+}
+
+enum TOracle {
+    static let personas = [
+        TPersona(id: "parent", ar: "الوالد/الوالدة", en: "Parent/Guardian"),
+        TPersona(id: "expert", ar: "مستشار/ة", en: "Counselor"),
+        TPersona(id: "child", ar: "طفل/ة", en: "Child"),
+        TPersona(id: "student", ar: "طالب/ة", en: "Student"),
+        TPersona(id: "senior", ar: "كبير/ة سن", en: "Senior"),
+        TPersona(id: "government", ar: "قائد/ة", en: "Leader"),
+    ]
+
+    /// The run button works only on a real question (the page never sends an empty one).
+    static func canRun(_ input: String) -> Bool { !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+}
+
+/// The answer's text, as blocks the screen can draw (headings, lists, quotes, paragraphs).
+enum TBlock: Equatable {
+    case heading(Int, String)
+    case bullet(String)
+    case numbered(String, String)
+    case quote(String)
+    case paragraph(String)
+    case rule
+}
+
+enum TMarkdown {
+    static func blocks(_ text: String) -> [TBlock] {
+        var out: [TBlock] = []
+        var para: [String] = []
+        func flush() { if !para.isEmpty { out.append(.paragraph(para.joined(separator: " "))); para = [] } }
+        for raw in text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty { flush(); continue }
+            if line.range(of: "^(-{3,}|\\*{3,}|_{3,})$", options: .regularExpression) != nil { flush(); out.append(.rule); continue }
+            if let m = line.range(of: "^#{1,6}\\s+", options: .regularExpression) {
+                flush()
+                let level = line[m].filter { $0 == "#" }.count
+                out.append(.heading(min(level, 3), String(line[m.upperBound...]).trimmingCharacters(in: .whitespaces))); continue
+            }
+            if let m = line.range(of: "^[-*•]\\s+", options: .regularExpression) { flush(); out.append(.bullet(String(line[m.upperBound...]))); continue }
+            if let m = line.range(of: "^(\\d{1,3})[.)]\\s+", options: .regularExpression) {
+                flush()
+                let n = line[m].filter { $0.isNumber }
+                out.append(.numbered(String(n), String(line[m.upperBound...]))); continue
+            }
+            if line.hasPrefix(">") { flush(); out.append(.quote(String(line.dropFirst()).trimmingCharacters(in: .whitespaces))); continue }
+            para.append(line)
+        }
+        flush()
+        return out
+    }
+}
+
+// MARK: - Library: the ring and the filters
+
+enum TLibrary {
+    /// Items of one kind (nil: all).
+    static func filter(_ items: [LibraryItem], type: String?) -> [LibraryItem] {
+        guard let type else { return items }
+        return items.filter { $0.type == type }
+    }
+
+    /// The share of each kind, for the ring: fractions that sum to 1 (empty library: none).
+    static func shares(_ items: [LibraryItem]) -> [(type: String, fraction: Double)] {
+        guard !items.isEmpty else { return [] }
+        return LibraryKinds.counts(items).map { ($0.type, Double($0.count) / Double(items.count)) }
+    }
+
+    /// Which web destination a saved item returns to, when it is not one the native screens can open.
+    static func destination(for item: LibraryItem) -> String? {
+        let tab = item.tabId
+        if !tab.isEmpty { return tab }
+        switch item.type {
+        case "oracle": return "ask"
+        case "qawlfasl": return "qawlfasl"
+        case "concept": return "concepts"
+        case "roadmap": return "roadmap"
+        default: return nil
+        }
+    }
+}
