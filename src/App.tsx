@@ -56,6 +56,7 @@ import {
 import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "motion/react";
 import { TebyanMark } from "./components/TebyanMark";
 import GalleryOfGates from "./components/GalleryOfGates";
+import { useNavigate } from "react-router-dom";
 import MobileTabBar, { ThemeToggleButton, useThemePref } from "./components/MobileTabBar";
 import { getServiceIdentity } from "./constants/serviceIdentity";
 import { cn } from "./lib/utils";
@@ -494,6 +495,7 @@ const BOOK_BESPOKE_TABS: string[] = ["discover", "admindashboard"];
 
 const AppContent: React.FC = () => {
   const { user, profile, loading, authReady, userName, userGender } = useAuth();
+  const navigate = useNavigate();
   // في وضع العرض تُفتح شاشات الإدارة ببيانات نموذجية فقط (لا Firestore ولا حساب حقيقي).
   const isAdminViewer =
     IS_DEMO_MODE ||
@@ -1561,6 +1563,13 @@ const AppContent: React.FC = () => {
         onSearch={() => setShowGlobalCommand(true)}
         themePref={themePref}
         setThemePref={setThemePref}
+        account={{
+          signedIn: !!user,
+          admin: isAdminViewer && !IS_DEMO_MODE,
+          onLogin: () => setShowLogin(true),
+          onProfile: () => window.dispatchEvent(new Event("tebyan_open_profile")),
+          onAdmin: () => navigate("/admin"),
+        }}
       />
 
       <main

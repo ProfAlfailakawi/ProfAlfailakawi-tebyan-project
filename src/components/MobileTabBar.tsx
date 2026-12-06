@@ -11,6 +11,9 @@ import {
   RotateCcw,
   LogOut,
   Search,
+  UserCircle,
+  LayoutDashboard,
+  LogIn,
   X,
 } from "lucide-react";
 import { IS_DEMO_MODE, exitDemoMode, resetDemoMode } from "../lib/demoMode";
@@ -64,9 +67,11 @@ type Props = {
   themePref: ThemePref;
   setThemePref: (p: ThemePref) => void;
   extra?: React.ReactNode;
+  /** «الحساب» في ورقة المزيد (تطبيق Apple لا يعرض ترويسة الحساب في الغلاف الأصلي). الصلاحيات تبقى عند المستدعي. */
+  account?: { signedIn: boolean; admin?: boolean; onLogin: () => void; onProfile: () => void; onAdmin?: () => void };
 };
 
-export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate, onSearch, themePref, setThemePref, extra }) => {
+export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate, onSearch, themePref, setThemePref, extra, account }) => {
   const ar = language === "ar";
   const [sheet, setSheet] = useState(false);
   useEffect(() => {
@@ -98,6 +103,8 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, themePref, ar]);
+  // عند مغادرة هذه الصفحة (مثلاً إلى /admin) لا تبقى وجهاتها ودوالّها المعطّلة منشورة في الغلاف الأصلي.
+  useEffect(() => () => publishNativeNav(null), []);
 
   return (
     <>
@@ -147,6 +154,26 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
             <button type="button" className="tb-sheet__row" onClick={() => { setSheet(false); onSearch(); }}>
               <Search aria-hidden="true" /> {ar ? "البحث السريع" : "Quick search"}
             </button>
+
+            {account && (
+              <>
+                <p className="tb-sheet__label">{ar ? "الحساب" : "Account"}</p>
+                {account.signedIn ? (
+                  <button type="button" className="tb-sheet__row" onClick={() => { setSheet(false); account.onProfile(); }}>
+                    <UserCircle aria-hidden="true" /> {ar ? "حسابي" : "My account"}
+                  </button>
+                ) : (
+                  <button type="button" className="tb-sheet__row" onClick={() => { setSheet(false); account.onLogin(); }}>
+                    <LogIn aria-hidden="true" /> {ar ? "تسجيل الدخول" : "Sign in"}
+                  </button>
+                )}
+                {account.signedIn && account.admin && account.onAdmin && (
+                  <button type="button" className="tb-sheet__row" onClick={() => { setSheet(false); account.onAdmin!(); }}>
+                    <LayoutDashboard aria-hidden="true" /> {ar ? "لوحة التحكم" : "Dashboard"}
+                  </button>
+                )}
+              </>
+            )}
 
             <p className="tb-sheet__label">{ar ? "المظهر" : "Appearance"}</p>
             <div className="tb-seg" role="radiogroup" aria-label={ar ? "المظهر" : "Appearance"}>
