@@ -102,8 +102,10 @@ const ALLOWED: Record<string, RegExp[]> = {
 
 /** هل يحقّ لشاشة أصلية أن تطلب هذا؟ (مسار نسبي إلى /native فقط، بلا مضيف ولا مسارات التفافية.) */
 export function isNativeRequest(method: string, path: string): boolean {
-  if (typeof path !== 'string' || !path.startsWith('/native/') || path.includes('..') || path.includes('//')) return false;
+  if (typeof path !== 'string' || !path.startsWith('/native/')) return false;
+  // الفحص على المسار وحده: نص البحث (الاستعلام) قد يحوي «..» أو «//» كما يكتبه المستخدم على الويب، وهو لا يغيّر المسار.
   const bare = path.split('?')[0];
+  if (bare.includes('..') || bare.includes('//')) return false;
   const rules = ALLOWED[String(method || '').toUpperCase()];
   return !!rules && rules.some((r) => r.test(bare));
 }

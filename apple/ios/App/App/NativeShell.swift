@@ -549,6 +549,7 @@ private func selectionHaptic() {
 /// iPhone (and Duo closed): the system tab bar.
 struct TabsShell: View {
     @ObservedObject var model: ShellModel
+    @ObservedObject private var native = TebyanNative.shared
     @State private var selection = ""
     @State private var morePath: [String] = []
 
@@ -561,7 +562,7 @@ struct TabsShell: View {
                     .badge(item.badge)
             }
             MoreView(model: model, path: $morePath)
-                .tabItem { Label("المزيد", systemImage: ShellSymbols.symbol(for: ShellScript.moreID)) }
+                .tabItem { Label(native.english ? "More" : "المزيد", systemImage: ShellSymbols.symbol(for: ShellScript.moreID)) }
                 .tag(ShellScript.moreID)
                 .badge(model.moreItems.reduce(0) { $0 + $1.badge })
         }
@@ -599,6 +600,7 @@ struct TabsShell: View {
 /// «المزيد»: the rest of the teacher's destinations, search, and the account.
 struct MoreView: View {
     @ObservedObject var model: ShellModel
+    @ObservedObject private var native = TebyanNative.shared
     @Binding var path: [String]
 
     var body: some View {
@@ -620,13 +622,13 @@ struct MoreView: View {
                 }
                 Section {
                     NavigationLink(value: ShellScript.accountID) {
-                        ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: "الحساب والإعدادات", badge: 0), neutral: true)
+                        ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: native.english ? "Account & settings" : "الحساب والإعدادات", badge: 0), neutral: true)
                     }
                 } footer: {
-                    Text("السمة والحساب — كما في قائمة «المزيد» في الموقع.")
+                    Text(native.english ? "Theme and account — as in the site's More menu." : "السمة والحساب — كما في قائمة «المزيد» في الموقع.")
                 }
             }
-            .navigationTitle("المزيد")
+            .navigationTitle(native.english ? "More" : "المزيد")
             .navigationDestination(for: String.self) { id in
                 TebyanContent(model: model, id: id, placement: .stack, stopsAtBottomBar: true, embedded: true)
                     .navigationTitle(model.label(for: id))

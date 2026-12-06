@@ -42,7 +42,7 @@ struct ServicesScreen: View {
     }
 
     private func chips(_ p: TServicesPayload) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        THScroll {
             HStack(spacing: 8) {
                 TPill(title: en ? "All" : "الكل", selected: category == nil) { category = nil }
                 ForEach(p.categories) { c in TPill(title: c.title, selected: category == c.id) { category = category == c.id ? nil : c.id } }

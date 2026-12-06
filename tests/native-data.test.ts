@@ -33,6 +33,10 @@ test('القائمة المسموحة تقبل صيغ معرّفات الأسئ�
 test('القائمة المسموحة مغلقة: لا مضيف ولا مسارات التفافية ولا أفعال أخرى', () => {
   assert.equal(isNativeRequest('GET', '/native/qawl/library'), true);
   assert.equal(isNativeRequest('GET', '/native/qawl/search?q=%D8%AA%D9%86%D9%85%D8%B1'), true);
+  // نص البحث يُقبل كما يكتبه المستخدم على الويب، ولو حوى نقاطًا متتابعة أو شرطتين مائلتين.
+  assert.equal(isNativeRequest('GET', '/native/qawl/search?q=ماذا أفعل...'), true);
+  assert.equal(isNativeRequest('GET', '/native/qawl/search?q=a//b'), true);
+  assert.equal(isNativeRequest('GET', '/native/qawl/search/..?q=x'), false);
   assert.equal(isNativeRequest('POST', '/native/oracle'), true);
   assert.equal(isNativeRequest('POST', '/native/library/remove'), true);
   assert.equal(isNativeRequest('DELETE', '/native/library'), false);

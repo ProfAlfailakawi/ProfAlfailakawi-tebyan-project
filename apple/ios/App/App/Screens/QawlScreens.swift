@@ -207,7 +207,7 @@ private struct QawlHome: View {
         if !picks.isEmpty {
             VStack(alignment: .leading, spacing: KitTheme.Space.s) {
                 TSectionHeader(title: en ? "Today's picks" : "اختيارات اليوم", symbol: "sun.max", tint: TTheme.gold)
-                ScrollView(.horizontal, showsIndicators: false) {
+                THScroll {
                     LazyHStack(spacing: KitTheme.Space.m) {
                         ForEach(picks) { q in
                             NavigationLink(value: QawlRoute.question(q)) { DailyCard(question: q) }.buttonStyle(KitPress())
@@ -342,7 +342,7 @@ struct QawlEmergencyScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: KitTheme.Space.m) {
                 TSearchField(text: $search, prompt: en ? "Search: bullying, fear…" : "ابحث: تنمر، خوف…")
-                ScrollView(.horizontal, showsIndicators: false) {
+                THScroll {
                     HStack(spacing: 8) {
                         Text(en ? "Age:" : "العمر:").font(.footnote.weight(.bold)).foregroundStyle(KitTheme.textSecondary)
                         ForEach(TSearch.ageFilters, id: \.self) { a in

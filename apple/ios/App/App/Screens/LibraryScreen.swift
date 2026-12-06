@@ -45,6 +45,7 @@ struct LibraryScreen: View {
     @State private var toast: String?
     @State private var removing: LibraryItem?
     @State private var reading: LibraryItem?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         TStack {
@@ -86,7 +87,9 @@ struct LibraryScreen: View {
         let counts = LibraryKinds.counts(items)
         return VStack(alignment: .leading, spacing: KitTheme.Space.m) {
             THero {
-                HStack(spacing: 18) {
+                // At the accessibility text sizes the words get the whole width and the ring sits above them.
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 18))
+                layout {
                     LibraryRing(shares: TLibrary.shares(items), total: items.count)
                         .frame(width: 112, height: 112)
                     VStack(alignment: .leading, spacing: 6) {
@@ -96,7 +99,7 @@ struct LibraryScreen: View {
                 }
             }
             .kitReveal()
-            ScrollView(.horizontal, showsIndicators: false) {
+            THScroll {
                 HStack(spacing: 8) {
                     TPill(title: (en ? "All " : "الكل ") + TText.latin(items.count), selected: filter == nil) { filter = nil }
                     ForEach(counts, id: \.type) { c in
@@ -162,6 +165,8 @@ struct LibraryRing: View {
                 Text(verbatim: "\(total)").font(.system(.title, design: .rounded).weight(.bold).monospacedDigit())
                 Text(KitConfig.say("عنصر", "items")).font(.caption2)
             }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // the ring is a fixed size: its words stay inside it
             .foregroundStyle(Color.white)
         }
         .padding(6)

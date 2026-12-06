@@ -159,8 +159,9 @@ struct QuestionDetailScreen: View {
                     ForEach(AnswerTab.allCases) { t in
                         TPill(title: t.title(en), symbol: t.symbol, selected: tab == t) { tab = t }.id(t)
                     }
-                }.padding(.vertical, 2)
+                }.padding(.vertical, 2).id(THScroll<EmptyView>.firstID)
             }
+            .onAppear { DispatchQueue.main.async { proxy.scrollTo(THScroll<EmptyView>.firstID, anchor: .leading) } }
             .onChange(of: tab) { t in withAnimation { proxy.scrollTo(t, anchor: .center) } }
         }
     }

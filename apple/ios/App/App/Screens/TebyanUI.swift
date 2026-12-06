@@ -355,6 +355,20 @@ struct TSecondaryButton: View {
 }
 
 /// Chips and pills wrap onto new lines (and follow the reading direction).
+/// A horizontal row that always opens at its leading end. In a pushed screen, in right-to-left, a plain horizontal
+/// ScrollView can open already scrolled by a few items (the first pill, even the selected tab, off the edge).
+struct THScroll<Content: View>: View {
+    static var firstID: String { "tebyan.hscroll.first" }
+    let content: Content
+    init(@ViewBuilder _ content: () -> Content) { self.content = content() }
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) { content.id(Self.firstID) }
+                .onAppear { DispatchQueue.main.async { proxy.scrollTo(Self.firstID, anchor: .leading) } }
+        }
+    }
+}
+
 struct TFlow: Layout {
     var spacing: CGFloat = 8
     @Environment(\.layoutDirection) private var direction

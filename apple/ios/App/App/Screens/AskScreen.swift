@@ -35,11 +35,10 @@ final class AskModel: ObservableObject {
         declined = false
         // Apple 5.1.1(i): nothing leaves the device for the AI before the person agrees, and the page records that agreement.
         if !native.aiConsent && !native.demo {
-            if consent == nil {
-                do { consent = try await native.api.get("/native/ai-consent", as: TConsent.self) }
-                catch let e as KitError { if e != .cancelled { phase = .failed(e.message) }; return }
-                catch { return }
-            }
+            // Read the page's answer afresh every time: an agreement withdrawn on the web since the last read must not be taken as given.
+            do { consent = try await native.api.get("/native/ai-consent", as: TConsent.self) }
+            catch let e as KitError { if e != .cancelled { phase = .failed(e.message) }; return }
+            catch { return }
             // Never an empty agreement: the words must have arrived.
             guard let c = consent, !c.text.title.isEmpty else { consent = nil; phase = .failed(KitError.offline.message); return }
             if c.granted { await ask(); return }
@@ -126,7 +125,7 @@ struct AskScreen: View {
     private var hero: some View {
         THero {
             VStack(alignment: .leading, spacing: 8) {
-                Label(en ? "Counselor" : "المستشار", systemImage: "sparkles").font(.footnote.weight(.bold)).foregroundStyle(Color(kitHex: "#E6C27A"))
+                Label(en ? "Counselor" : "المستشار", systemImage: "sparkles").font(.footnote.weight(.bold)).foregroundStyle(Color(kitHex: "#F2D58E"))
                 Text(en ? "Total guidance for your own perspective" : "استشارة شاملة لمنظورك الشخصي")
                     .font(.system(.title2, design: .serif).weight(.bold)).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text(en ? "Pick who should answer, write your question in any dialect, and press Run."
