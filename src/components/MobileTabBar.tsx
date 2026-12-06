@@ -84,8 +84,8 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
   ];
   const themes: Array<{ id: ThemePref; icon: React.ElementType; label: string }> = [
     { id: "system", icon: MonitorSmartphone, label: ar ? "تلقائي" : "System" },
-    { id: "light", icon: Sun, label: ar ? "فاتح" : "Light" },
-    { id: "dark", icon: Moon, label: ar ? "داكن" : "Dark" },
+    { id: "light", icon: Sun, label: ar ? "نهاري" : "Light" },
+    { id: "dark", icon: Moon, label: ar ? "ليلي" : "Dark" },
   ];
 
   // تطبيق Apple (NativeShell.swift): التبويبات الأربعة نفسها شريطًا أصليًّا، وزرّ الحساب يفتح ورقة «المزيد» نفسها.
@@ -183,7 +183,7 @@ export const ThemeToggleButton: React.FC<{ language: "ar" | "en"; pref: ThemePre
   const next: ThemePref = pref === "light" ? "dark" : pref === "dark" ? "system" : "light";
   const Icon = pref === "dark" ? Moon : pref === "light" ? Sun : MonitorSmartphone;
   const label = ar
-    ? `المظهر: ${pref === "dark" ? "داكن" : pref === "light" ? "فاتح" : "تلقائي"}`
+    ? `المظهر: ${pref === "dark" ? "ليلي" : pref === "light" ? "نهاري" : "تلقائي"}`
     : `Theme: ${pref}`;
   return (
     <button type="button" className="tb-iconbtn tb-theme-toggle" onClick={() => setPref(next)} aria-label={label} title={label}>

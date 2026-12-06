@@ -6,6 +6,21 @@
     <meta name="app-version" content="4.0.0.Release" />
     <meta name="last-updated" content="2026-05-10T18:54:00Z" />
     <meta name="theme-color" content="#f5f6f9" />
+    <script>
+      /* «المظهر» قبل أول رسم: تلقائي (الأصل، يتبع الجهاز) أو نهاري أو ليلي.
+         المفتاح نفسه الذي يكتبه useThemePref في src/components/MobileTabBar.tsx. */
+      (function () {
+        try {
+          var p = null;
+          try { p = localStorage.getItem("tebyan_theme_pref_v1"); } catch (e) {}
+          var dark = p === "dark" || (p !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var root = document.documentElement;
+          root.classList.toggle("theme-dark", dark);
+          root.style.colorScheme = dark ? "dark" : "light";
+          if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0f1630");
+        } catch (e) {}
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
