@@ -95,6 +95,8 @@ const ALLOWED: Record<string, RegExp[]> = {
     /^\/native\/library\/add-oracle$/,
     /^\/native\/library\/remove$/,
     /^\/native\/oracle$/,
+    /^\/native\/qawl\/audio$/,
+    /^\/native\/qawl\/shadow$/,
     /^\/native\/ai-consent$/,
     /^\/native\/open$/,
   ],

@@ -81,3 +81,11 @@ test('دمج المكتبة: المنشور يغلب المدمج بالمعرّ
   assert.deepEqual(out.map((q: any) => q.question), ['أ جديد', 'ب', 'ج']);
   assert.equal(out.find((q: any) => q.question === 'ب')!.id, 'zz');
 });
+
+test('القراءة بصوت والقرين: زر بيد المستخدم، POST فقط وبمسارين مغلقين', () => {
+  assert.equal(isNativeRequest('POST', '/native/qawl/audio'), true);
+  assert.equal(isNativeRequest('POST', '/native/qawl/shadow'), true);
+  assert.equal(isNativeRequest('GET', '/native/qawl/audio'), false);
+  assert.equal(isNativeRequest('POST', '/native/qawl/audio/x'), false);
+  assert.equal(isNativeRequest('POST', '/native/qawl/shadow/../audio'), false);
+});

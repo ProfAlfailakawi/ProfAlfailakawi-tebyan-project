@@ -12,19 +12,34 @@ struct QawlScreen: View {
     @ObservedObject private var data = QawlData.shared
     @ObservedObject private var native = TebyanNative.shared
     @Environment(\.tbEnglish) private var en
+    @Environment(\.tbEmbedded) private var embedded
+    @State private var path: [QawlRoute] = []
 
     var body: some View {
-        TStack {
-            QawlHome()
-                .navigationDestination(for: QawlRoute.self) { route in
-                    switch route {
-                    case .question(let q): QuestionDetailScreen(question: q)
-                    case .category(let id): QawlCategoryScreen(categoryId: id)
-                    case .emergency: QawlEmergencyScreen()
-                    }
-                }
+        // A screen inside the shell's own stack (iPhone «المزيد») keeps that stack's back button; its answers open the same way.
+        Group {
+            if embedded { stack } else { NavigationStack(path: $path) { stack } }
         }
-        .task { await data.load(); await data.loadTrends() }
+        .task { await data.load(); await data.loadTrends(); openRequested() }
+        .onChange(of: native.openQuestionID) { _ in openRequested() }
+    }
+
+    private var stack: some View {
+        QawlHome()
+            .navigationDestination(for: QawlRoute.self) { route in
+                switch route {
+                case .question(let q): QuestionDetailScreen(question: q)
+                case .category(let id): QawlCategoryScreen(categoryId: id)
+                case .emergency: QawlEmergencyScreen()
+                }
+            }
+    }
+
+    /// The widget or Spotlight asked for one answer: it opens once the library is here.
+    private func openRequested() {
+        guard let id = native.openQuestionID, !embedded, let q = data.questions.first(where: { $0.id == id }) else { return }
+        native.openQuestionID = nil
+        path = [.question(q)]
     }
 }
 

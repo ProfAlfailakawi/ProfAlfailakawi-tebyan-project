@@ -41,6 +41,9 @@ struct QuestionDetailScreen: View {
     @State private var toast: String?
     @State private var feedbackSent = false
     @State private var feedbackError: String?
+    @StateObject private var voice = AnswerVoice()
+    @StateObject private var shadow = ShadowModel()
+    @StateObject private var gate = ConsentGate()
 
     private var trust: TTrust { TTrustLogic.trust(question) }
     private var audience: TTrustLogic.Audience { TTrustLogic.audience(question.ageGroups) }
@@ -66,6 +69,10 @@ struct QuestionDetailScreen: View {
         .background(KitBackdrop().ignoresSafeArea())
         .tToast($toast)
         .sheet(isPresented: $reporting) { ReportSheet(question: question) { thanks = true } }
+        .sheet(isPresented: $gate.showConsent) { ConsentSheet(model: gate) }
+        .onAppear { ShellContinuity.shared.answerOpened(id: question.id, title: question.question) }
+        .onDisappear { voice.stop(); ShellContinuity.shared.answerClosed(id: question.id) }
+        .onChange(of: question.id) { _ in voice.stop(); shadow.reset() }
         .task(id: question.id) {
             data.markViewed(question.id)
             related = await data.related(to: question.id)
@@ -91,6 +98,7 @@ struct QuestionDetailScreen: View {
                     Task { await toggleSave() }
                 }
                 .accessibilityValue(saved ? (en ? "Saved" : "محفوظ") : "")
+                readAloud
                 ShareLink(item: shareText) {
                     Label(en ? "Share" : "مشاركة", systemImage: "square.and.arrow.up").font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 14).frame(minHeight: 44)
@@ -98,9 +106,24 @@ struct QuestionDetailScreen: View {
                         .overlay(Capsule().strokeBorder(KitTheme.accent.opacity(0.35), lineWidth: 1))
                 }
             }
+            if case .failed(let m) = voice.phase {
+                Label(m, systemImage: "exclamationmark.triangle").font(.footnote.weight(.semibold)).foregroundStyle(KitTheme.danger).multilineTextAlignment(.leading)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .kitCard()
+    }
+
+    /// «استمع للجواب»: the page's own spoken answer, started only by this button (and stopped by it).
+    @ViewBuilder private var readAloud: some View {
+        switch voice.phase {
+        case .preparing:
+            TSecondaryButton(title: en ? "Preparing…" : "جارٍ التجهيز", symbol: "hourglass", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate) }
+        case .playing:
+            TSecondaryButton(title: en ? "Stop" : "إيقاف", symbol: "stop.circle", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate) }
+        default:
+            TSecondaryButton(title: en ? "Listen to the answer" : "استمع للجواب", symbol: "speaker.wave.2", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate) }
+        }
     }
 
     private var shareText: String {
@@ -196,6 +219,7 @@ struct QuestionDetailScreen: View {
             Text(TTrustLogic.reassurance(audience, english: en)).font(.subheadline.italic()).foregroundStyle(KitTheme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if !question.quickSummary.isEmpty { block(en ? "Quick summary" : "الملخص السريع", symbol: "lightbulb", tint: KitTheme.accent, text: question.quickSummary) }
+            ShadowSection(questionID: question.id, model: shadow, gate: gate)
             if !question.sayThis.isEmpty { block(TTrustLogic.sayLabel(audience, english: en).replacingOccurrences(of: ":", with: ""), symbol: "quote.bubble", tint: KitTheme.success, text: question.sayThis, emphasized: true) }
             if !question.dontSayThis.isEmpty { block(en ? "Don't say" : "لا تقل", symbol: "hand.raised", tint: Color.kitDynamic(light: "#B3261E", dark: "#F0867F"), text: question.dontSayThis) }
             if !question.doThisNow.isEmpty { block(en ? "Do now" : "افعل الآن", symbol: "bolt", tint: TTheme.gold, text: question.doThisNow) }
@@ -405,21 +429,26 @@ struct ReportSheet: View {
                 Section {
                     Text(question.question).font(.footnote.weight(.semibold)).foregroundStyle(KitTheme.textSecondary).lineLimit(3)
                 }
+                    .listRowBackground(KitTheme.surface)
                 Section(en ? "What looks inaccurate?" : "ما الذي تراه غير دقيق؟") {
                     TextField(en ? "Write your note" : "اكتب ملاحظتك", text: $note, axis: .vertical).lineLimit(4...8)
                         .onChange(of: note) { if $0.count > 1000 { note = String($0.prefix(1000)) } }
                     HStack { Spacer(); Text(verbatim: "\(note.count)/1000").font(.caption.monospacedDigit()).foregroundStyle(KitTheme.textSecondary) }
                 }
+                    .listRowBackground(KitTheme.surface)
                 Section(en ? "How can we reach you? (optional)" : "كيف نتواصل معك؟ (اختياري)") {
                     TextField(en ? "Email or phone" : "بريد أو هاتف", text: $contact).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                         .onChange(of: contact) { if $0.count > 200 { contact = String($0.prefix(200)) } }
                 }
-                if let error { Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(KitTheme.danger).font(.footnote) } }
+                    .listRowBackground(KitTheme.surface)
+                if let error { Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(KitTheme.danger).font(.footnote) }.listRowBackground(KitTheme.surface) }
                 Section {
                     TPrimaryButton(title: en ? "Send the report" : "أرسل البلاغ", symbol: "paperplane", busy: sending, enabled: ready) { Task { await send() } }
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(KitBackdrop().ignoresSafeArea())
             .navigationTitle(en ? "Report an error" : "بلّغ عن خطأ")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(en ? "Close" : "إغلاق") { dismiss() } } }

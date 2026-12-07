@@ -178,4 +178,41 @@ final class LibraryTests: XCTestCase {
         XCTAssertTrue(TLibrary.shares([]).isEmpty)
         XCTAssertEqual(TLibrary.filter(items, type: "oracle").count, 2)
     }
+
+    // MARK: Widget reading, links
+
+    func testBriefingKeepsPublicSummariesAndLeavesSensitiveTopicsOut() throws {
+        let list = [
+            q("q2", "لماذا يعاند طفلي؟", extra: ["quickSummary": .string("العناد مرحلة نمو.")]),
+            q("q1", "كيف أتحدث عن الحزن؟", extra: ["quickSummary": .string("بهدوء وبكلمات بسيطة."), "isDailyPick": .bool(true)]),
+            q("q3", "موضوع حساس", extra: ["quickSummary": .string("نص"), "riskLevel": .string("high")]),
+            q("q4", "بلا ملخص"),
+        ]
+        let b = try XCTUnwrap(TebyanBriefing.make(from: list, english: false, now: Date(timeIntervalSince1970: 1)))
+        XCTAssertEqual(b.items.map(\.id), ["q1", "q2"], "the daily pick leads; sensitive and empty answers stay out")
+        XCTAssertNil(TebyanBriefing.make(from: [], english: false))
+        let json = String(decoding: try JSONEncoder().encode(b), as: UTF8.self)
+        for k in ["account", "token", "phone", "email"] { XCTAssertFalse(json.contains(k), k) }
+    }
+
+    func testTheWidgetsQuestionTurnsOncePerDay() throws {
+        let items = (1...3).map { TebyanDaily(id: "q\($0)", question: "س\($0)", summary: "ج", category: "") }
+        let b = TebyanBriefing(updatedAt: Date(), items: items, english: false)
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
+        let d0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let ids = (0..<6).map { b.item(on: d0.addingTimeInterval(Double($0) * 86_400), calendar: cal)?.id }
+        XCTAssertEqual(Set(ids[0..<3].compactMap { $0 }).count, 3, "three days show three different questions")
+        XCTAssertEqual(ids[0], ids[3]); XCTAssertEqual(ids[1], ids[4])
+        XCTAssertEqual(b.item(on: d0, calendar: cal)?.id, b.item(on: d0.addingTimeInterval(3_600), calendar: cal)?.id, "same day, same question")
+        XCTAssertNil(TebyanBriefing(updatedAt: Date(), items: [], english: false).item(on: d0))
+    }
+
+    func testWidgetLinksNameOnlyTheTwoKnownShapes() {
+        XCTAssertEqual(TebyanLink.target(from: URL(string: "tebyan://open/question/q-5")!), .question("q-5"))
+        XCTAssertEqual(TebyanLink.target(from: URL(string: "tebyan://open/qawlfasl")!), .destination("qawlfasl"))
+        XCTAssertNil(TebyanLink.target(from: URL(string: "tebyan://open/question/a%20b")!))
+        XCTAssertNil(TebyanLink.target(from: URL(string: "tebyan://open/question/../x")!))
+        XCTAssertNil(TebyanLink.target(from: URL(string: "https://x.test/open/qawlfasl")!))
+        XCTAssertNil(TebyanLink.target(from: URL(string: "tebyan://elsewhere/qawlfasl")!))
+    }
 }

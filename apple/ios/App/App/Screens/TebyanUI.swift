@@ -71,10 +71,10 @@ struct TebyanContent: View {
                     .environment(\.locale, TebyanLocale.locale(english: native.english))
                     .id(native.english)
                     .background(KitBackdrop().ignoresSafeArea())
-                    .transition(.opacity)
+                    .transition(KitMotion.page(reduce: reduceMotion))
             }
         }
-        .animation(reduceMotion ? nil : KitMotion.quick, value: screen)
+        .animation(reduceMotion ? nil : KitMotion.pageAnimation, value: screen)
         .overlay(alignment: .bottomLeading) {
             if screen == nil, native.offersReturn(to: id) {
                 TReturnButton(id: id).padding(14).transition(.scale.combined(with: .opacity))

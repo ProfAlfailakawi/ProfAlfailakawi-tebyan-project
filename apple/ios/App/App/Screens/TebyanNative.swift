@@ -142,6 +142,8 @@ final class TebyanNative: ObservableObject {
     @Published var webForced: Set<String> = []
     /// A question handed from Qawl Fasl to «اسأل»: the ask screen takes it once.
     @Published var askSeed: String?
+    /// An answer asked for from outside the screens (the widget, Spotlight): Qawl Fasl pushes it once.
+    @Published var openQuestionID: String?
 
     /// A destination the native side has just asked the page to open (so the right layer is up before the page answers).
     @Published private(set) var requested: String?

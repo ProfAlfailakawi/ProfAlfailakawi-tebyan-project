@@ -27,6 +27,7 @@ final class QawlData: ObservableObject {
         await library.load(key: "qawl-library", store: native.store, force: force) { [native] in
             try await native.api.get("/native/qawl/library", as: QawlLibraryPayload.self)
         }
+        if let qs = library.value?.questions, !qs.isEmpty { TebyanCompanion.shared.update(questions: qs, english: native.english) }
     }
 
     func loadTrends(force: Bool = false) async {
