@@ -75,6 +75,7 @@ test('payload carries the target url; external urls fall back to /', () => {
   const p = JSON.parse(apnsPayload({ title: 'T', body: 'B', url: '/?tab=ripple' }));
   assert.equal(p.url, '/?tab=ripple');
   assert.equal(p.aps.alert.title, 'T');
+  assert.equal(p.aps.category, 'TEBYAN_ALERT', 'the push carries the category of the buttons that only open the app');
   assert.equal(JSON.parse(apnsPayload({ title: 'T', url: 'https://evil.example' })).url, '/');
   assert.equal(JSON.parse(apnsPayload({ title: 'T', url: '//evil.example' })).url, '/');
 });

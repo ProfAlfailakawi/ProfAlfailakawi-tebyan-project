@@ -64,6 +64,8 @@ function apnsPayload(message) {
         aps: {
             alert: { title, ...(body ? { body } : {}) },
             sound: "default",
+            // الأزرار تفتح التطبيق فقط (apple/ios/App/App/ShellNotifications.swift)؛ تطبيق قديم بلا الفئة يتجاهلها.
+            category: "TEBYAN_ALERT",
             ...(message.tag ? { "thread-id": String(message.tag).slice(0, 64) } : {}),
         },
         url: safeUrl(message.url),

@@ -95,6 +95,7 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
 
   // تطبيق Apple (NativeShell.swift): التبويبات الأربعة نفسها شريطًا أصليًّا، وزرّ الحساب يفتح ورقة «المزيد» نفسها.
   const navRef = React.useRef({ onNavigate, onSearch }); navRef.current = { onNavigate, onSearch };
+  const themeRef = React.useRef(setThemePref); themeRef.current = setThemePref;
   useEffect(() => {
     const sym: Record<string, string> = { home: "house", qawlfasl: "checkmark.seal", ask: "questionmark.bubble", mylibrary: "books.vertical", discover: "square.grid.3x3" };
     // الشريط الأصلي: الرئيسية، قول فصل، اسأل، مكتبتي (أربعة تبويبات)، و«كل الخدمات» تحت «المزيد».
@@ -108,7 +109,7 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
     ];
     publishNativeNav(
       { items: nativeItems.map((i) => ({ id: i.id, label: i.label, symbol: sym[i.id] ?? "circle", tab: i.tab, group: ar ? "تبيان" : "Tebyan" })), active: activeTab, themePref: themePref === "system" ? "auto" : themePref, search: true },
-      { open: (id) => navRef.current.onNavigate(id), search: () => navRef.current.onSearch(), account: () => setSheet(true) },
+      { open: (id) => navRef.current.onNavigate(id), search: () => navRef.current.onSearch(), account: () => setSheet(true), theme: (p) => { if (p === "auto") themeRef.current("system"); else if (p === "light" || p === "dark") themeRef.current(p); } },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, themePref, ar]);
