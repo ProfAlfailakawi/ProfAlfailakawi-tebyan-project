@@ -106,15 +106,24 @@ final class LibraryData: ObservableObject {
     func isSaved(qawl id: String) -> Bool { items.contains { $0.cardType == "qawlfasl" && $0.storedId == id } }
     func isSaved(oracle content: String) -> Bool { items.contains { $0.cardType == "oracle" && $0.raw["content"].text == content } }
 
+    /// A write that is already on its way for the same thing is not sent a second time (a double tap, a slow connection).
+    private var inFlight = Set<String>()
+    private func once(_ key: String, _ op: () async -> Bool) async -> Bool {
+        guard inFlight.insert(key).inserted else { return false }
+        defer { inFlight.remove(key) }
+        return await op()
+    }
+
     func addQawl(_ id: String) async -> Bool {
-        await write { try await $0.sendIgnoringBody("POST", "/native/library/add-qawl", json: ["id": id]) }
+        await once("add-qawl:" + id) { await write { try await $0.sendIgnoringBody("POST", "/native/library/add-qawl", json: ["id": id]) } }
     }
 
     func addOracle(question: String, content: String, persona: String) async -> Bool {
-        await write { try await $0.sendIgnoringBody("POST", "/native/library/add-oracle", json: ["question": question, "content": content, "persona": persona]) }
+        await once("add-oracle:" + content) { await write { try await $0.sendIgnoringBody("POST", "/native/library/add-oracle", json: ["question": question, "content": content, "persona": persona]) } }
     }
 
     func remove(_ item: LibraryItem) async -> Bool {
+        guard !busy.contains(item.id) else { return false }
         busy.insert(item.id); defer { busy.remove(item.id) }
         var body: [String: Any] = ["index": item.index]
         if !item.storedId.isEmpty { body["id"] = item.storedId }

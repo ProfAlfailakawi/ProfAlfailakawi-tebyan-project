@@ -26,7 +26,7 @@ enum TebyanConfig {
             surface: ("#FFFFFF", "#172142"), surfaceRaised: ("#E9EEF8", "#1C284E"),
             separator: ("#D3DAEA", "#2B3864"),
             textPrimary: ("#1B2A52", "#E8ECF7"), textSecondary: ("#465568", "#A9B4D0"),
-            success: ("#2F7D55", "#7CCBA0"), warning: ("#7A5710", "#E6C27A"),
+            success: ("#2A7450", "#7CCBA0"), warning: ("#7A5710", "#E6C27A"),
             danger: ("#B3261E", "#F0867F"), info: ("#35539A", "#8FA8E0"))
     }
 }

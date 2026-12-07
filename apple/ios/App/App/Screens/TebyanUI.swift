@@ -30,7 +30,7 @@ enum TTheme {
     static func tone(_ i: Int) -> Color {
         let pairs: [(String, String)] = [
             ("#6E5F8E", "#B7A6F0"), ("#3F6E94", "#8FC1E6"), ("#A6603F", "#F0A184"), ("#35539A", "#8FA8E0"),
-            ("#4F5B70", "#AAB4C6"), ("#2F7D55", "#7CCBA0"), ("#7A5710", "#E6C27A"), ("#7A6A3C", "#D9C58A")]
+            ("#4F5B70", "#AAB4C6"), ("#2A7450", "#7CCBA0"), ("#7A5710", "#E6C27A"), ("#7A6A3C", "#D9C58A")]
         let p = pairs[((i % pairs.count) + pairs.count) % pairs.count]
         return .kitDynamic(light: p.0, dark: p.1)
     }

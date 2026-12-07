@@ -40,6 +40,8 @@ struct QuestionDetailScreen: View {
     @State private var thanks = false
     @State private var toast: String?
     @State private var feedbackSent = false
+    @State private var savingBusy = false
+    @State private var feedbackBusy = false
     @State private var feedbackError: String?
     @StateObject private var voice = AnswerVoice()
     @StateObject private var shadow = ShadowModel()
@@ -132,6 +134,8 @@ struct QuestionDetailScreen: View {
     }
 
     private func toggleSave() async {
+        guard !savingBusy else { return }
+        savingBusy = true; defer { savingBusy = false }
         if saved {
             if await library.remove(qawl: question.id) { toast = en ? "Removed from your library" : "أُزيل من مكتبتك" }
         } else if await library.addQawl(question.id) {
@@ -346,6 +350,8 @@ struct QuestionDetailScreen: View {
     }
 
     private func sendFeedback(_ type: String) async {
+        guard !feedbackBusy, !feedbackSent else { return }
+        feedbackBusy = true; defer { feedbackBusy = false }
         do { try await data.feedback(id: question.id, type: type); feedbackSent = true; KitHaptics.success() }
         catch let e as KitError { feedbackError = e.message } catch {}
     }
