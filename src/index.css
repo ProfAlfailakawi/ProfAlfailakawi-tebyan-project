@@ -6330,7 +6330,9 @@ html[data-device="duo"] header.fixed.tebyan-app-header {
   padding-right: calc(var(--duo-sa-r) + 0.75rem) !important;
 }
 html[data-device="duo"] body main.tebyan-route-shell[class*="tebyan-route-"] {
-  padding-top: calc(var(--duo-sa-t) + var(--duo-widget-h)) !important;
+  /* the native shell publishes --duo-widget-h = 0 when the clock column is outside the web view: the page must
+     still clear the fixed top bar (4.25rem) and not slide under it */
+  padding-top: calc(var(--duo-sa-t) + max(var(--duo-widget-h), 4.25rem)) !important;
   scroll-padding-bottom: calc(var(--duo-sa-b) + 1rem);
 }
 /* App, clock column (outer screen): the page and its bottom controls stop before the column. */
