@@ -109,7 +109,7 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
     ];
     publishNativeNav(
       { items: nativeItems.map((i) => ({ id: i.id, label: i.label, symbol: sym[i.id] ?? "circle", tab: i.tab, group: ar ? "تبيان" : "Tebyan" })), active: activeTab, themePref: themePref === "system" ? "auto" : themePref, search: true },
-      { open: (id) => navRef.current.onNavigate(id), search: () => navRef.current.onSearch(), account: () => setSheet(true), theme: (p) => themeRef.current(p === "auto" ? "system" : p) },
+      { open: (id) => navRef.current.onNavigate(id), search: () => navRef.current.onSearch(), account: () => setSheet(true), theme: (p) => { if (p === "auto") themeRef.current("system"); else if (p === "light" || p === "dark") themeRef.current(p); } },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, themePref, ar]);

@@ -752,7 +752,7 @@ export const LabTab = React.memo(({ language, initialValue, onValueUsed, handleT
                              <audio
                                ref={labPodcastAudioRef}
                                src={labPodcastAudioUrl}
-                               autoPlay
+                               preload="none"
                                onPlay={() => setIsLabPodcastPlaying(true)}
                                onPause={() => setIsLabPodcastPlaying(false)}
                                onEnded={() => setIsLabPodcastPlaying(false)}
