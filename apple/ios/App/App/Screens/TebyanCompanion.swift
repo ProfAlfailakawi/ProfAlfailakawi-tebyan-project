@@ -8,6 +8,7 @@ import WidgetKit
 final class TebyanCompanion {
     static let shared = TebyanCompanion()
     private var lastBriefing: TebyanBriefing?
+    private var launchedClean = false
     private var indexed: [KitSpotlight.Entry] = []
     private static let domain = "tebyan.answers"
     /// A Spotlight id is «question#<id>» or a bare destination.
@@ -16,6 +17,8 @@ final class TebyanCompanion {
     // MARK: A new reading of the library
 
     func update(questions: [QawlQuestion], english: Bool) {
+        // A Live Activity left by a run that was killed while an answer was read aloud: nothing plays after a launch, so it goes.
+        if !launchedClean { launchedClean = true; TebyanLive.shared.end() }
         guard let b = TebyanBriefing.make(from: questions, english: english) else { return }
         var previous = lastBriefing
         previous?.updatedAt = b.updatedAt

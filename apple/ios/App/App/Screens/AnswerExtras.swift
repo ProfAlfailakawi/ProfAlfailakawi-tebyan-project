@@ -1,5 +1,8 @@
 import SwiftUI
 import AVFoundation
+#if canImport(ActivityKit) && os(iOS)
+import ActivityKit
+#endif
 
 // MARK: - The AI consent, asked from any screen (Apple 5.1.1(i)); the words are the page's own
 
@@ -68,10 +71,11 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
     private var prepared: Data?
     private var task: Task<Void, Never>?
     private var pressedAt = Date.distantPast
+    private var interruptionTokens: [NSObjectProtocol] = []
     private var native: TebyanNative { TebyanNative.shared }
 
     /// The one press: prepare the audio (the page asks the same service the web's button does), then play it. A second press stops it.
-    func toggle(questionID: String, gate: ConsentGate) {
+    func toggle(questionID: String, gate: ConsentGate, category: String = "", highRisk: Bool = false) {
         switch phase {
         case .playing: stop(); return
         case .preparing:
@@ -83,7 +87,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
         pressedAt = Date()
         guard QawlData.validID(questionID) else { return }
         KitHaptics.tap()
-        if let data = prepared { play(data); return }
+        if let data = prepared { play(data, category: category, highRisk: highRisk); return }
         phase = .preparing
         task = Task {
             do {
@@ -96,7 +100,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
                 guard !Task.isCancelled else { return }
                 guard let data = Data(base64Encoded: a.audioData), !data.isEmpty else { throw KitError.server(502, nil) }
                 prepared = data
-                play(data)
+                play(data, category: category, highRisk: highRisk)
             } catch let e as KitError {
                 guard e != .cancelled, !Task.isCancelled else { return }
                 phase = .failed(e.message); KitHaptics.error()
@@ -104,7 +108,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
     }
 
-    private func play(_ data: Data) {
+    private func play(_ data: Data, category: String, highRisk: Bool) {
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .spokenAudio, options: [])
@@ -114,6 +118,9 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
             guard p.play() else { throw KitError.server(0, nil) }
             player = p
             phase = .playing
+            watchInterruptions()
+            TebyanLive.shared.start(TebyanListenState.make(category: category, highRisk: highRisk, english: KitConfig.english,
+                                                           start: Date().addingTimeInterval(-p.currentTime), duration: p.duration))
         } catch {
             prepared = nil   // a clip the device cannot play is not kept
             phase = .failed(KitConfig.say("تعذّر تشغيل الصوت على هذا الجهاز. أعد المحاولة.", "The audio could not be played on this device. Try again."))
@@ -121,9 +128,25 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
     }
 
+    /// A call, another app, or unplugged headphones stops the clip: the button and the Live Activity must not go on saying it plays.
+    private func watchInterruptions() {
+        guard interruptionTokens.isEmpty else { return }
+        let nc = NotificationCenter.default
+        interruptionTokens.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+            let began = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.began.rawValue
+            Task { @MainActor in if began { self?.stop() } }
+        })
+        interruptionTokens.append(nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] n in
+            let reason = (n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt) == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+            Task { @MainActor in if reason { self?.stop() } }
+        })
+    }
+
     func stop() {
         task?.cancel(); task = nil
+        interruptionTokens.forEach { NotificationCenter.default.removeObserver($0) }; interruptionTokens = []
         player?.stop(); player = nil
+        TebyanLive.shared.end()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         phase = .idle
     }
@@ -131,6 +154,38 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Task { @MainActor in self.stop() }
     }
+}
+
+// MARK: - Live Activity (Lock Screen and Dynamic Island) while an answer is read aloud
+
+/// Starts and ends the one Live Activity of the read-aloud button, locally (no push, no server, no App Group). It exists only
+/// while the audio plays: stopping, finishing, leaving the answer or a failure ends it at once.
+@MainActor
+final class TebyanLive {
+    static let shared = TebyanLive()
+
+    #if canImport(ActivityKit)
+    func start(_ state: TebyanListenState) {
+        guard #available(iOS 16.2, *) else { return }
+        guard state.isLive(), ActivityAuthorizationInfo().areActivitiesEnabled else { end(); return }
+        let content = ActivityContent(state: state, staleDate: state.staleDate)
+        let running = Activity<TebyanLiveAttributes>.activities
+        if let current = running.first(where: { $0.activityState == .active }) {
+            for extra in running where extra.id != current.id { Task { await extra.end(nil, dismissalPolicy: .immediate) } }
+            Task { await current.update(content) }
+        } else {
+            _ = try? Activity.request(attributes: TebyanLiveAttributes(), content: content, pushType: nil)
+        }
+    }
+
+    func end() {
+        guard #available(iOS 16.2, *) else { return }
+        for a in Activity<TebyanLiveAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+    }
+    #else
+    func start(_ state: TebyanListenState) {}
+    func end() {}
+    #endif
 }
 
 // MARK: - «اسمع الرأي المخالف» (القرين الفلسفي)

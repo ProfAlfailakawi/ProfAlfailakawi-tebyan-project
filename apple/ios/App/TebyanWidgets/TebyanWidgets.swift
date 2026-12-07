@@ -1,9 +1,15 @@
 import WidgetKit
 import SwiftUI
+#if canImport(ActivityKit) && os(iOS)
+import ActivityKit
+#endif
 
 @main
 struct TebyanWidgetsBundle: WidgetBundle {
-    var body: some Widget { TebyanDailyWidget() }
+    var body: some Widget {
+        TebyanDailyWidget()
+        if #available(iOS 16.2, *) { TebyanListenLiveActivity() }
+    }
 }
 
 struct TebyanEntry: TimelineEntry {
@@ -114,3 +120,135 @@ struct TebyanDailyView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
+
+// MARK: - Live Activity: an answer being read aloud
+
+#if canImport(ActivityKit) && os(iOS)
+/// Contrast: white (and white at 80 %) on the lapis-to-night ground is >= 5.6:1; the gold is the site's own and reads at >= 7:1
+/// on that ground. The card is always on its own dark ground, so it is the same in light and dark. Digits are Latin.
+private enum LiveInk {
+    static let secondary = Color.white.opacity(0.80)
+    static let track = Color.white.opacity(0.22)
+}
+
+private extension View {
+    /// The system's clock follows the device's numerals; the site uses Latin digits everywhere, so the card does too.
+    func latinDigits() -> some View { environment(\.locale, Locale(identifier: "en_US_POSIX")) }
+}
+
+private enum TebyanLiveText {
+    static func title(_ s: TebyanListenState) -> String { s.english ? "Qawl Fasl" : "قول فصل" }
+    static func line(_ s: TebyanListenState) -> String { s.english ? "The answer is being read" : "يُقرأ الجواب" }
+    static func detail(_ s: TebyanListenState) -> String {
+        [s.category, s.english ? "Tebyan" : "تبيان"].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+@available(iOS 16.2, *)
+struct TebyanListenLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: TebyanLiveAttributes.self) { context in
+            TebyanLiveCard(state: context.state)
+                .padding(16)
+                .background(TebyanPalette.field)
+                .activityBackgroundTint(TebyanPalette.night)
+                .activitySystemActionForegroundColor(TebyanPalette.gold)
+                .widgetURL(TebyanLink.url(destination: "qawlfasl"))
+        } dynamicIsland: { context in
+            let s = context.state
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { TebyanLiveGlyph().frame(width: 34, height: 34) }
+                DynamicIslandExpandedRegion(.trailing) {
+                    TebyanLiveClock(state: s).font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(.white)
+                        .frame(maxWidth: 84, alignment: .trailing)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    Text(TebyanLiveText.line(s)).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(spacing: 6) {
+                        TebyanLiveBar(state: s).frame(height: 6)
+                        Text(TebyanLiveText.detail(s)).font(.caption).foregroundStyle(LiveInk.secondary).lineLimit(1)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "waveform").foregroundStyle(TebyanPalette.gold)
+            } compactTrailing: {
+                TebyanLiveClock(state: s).font(.caption.weight(.semibold).monospacedDigit()).frame(maxWidth: 48)
+            } minimal: {
+                Image(systemName: "waveform").foregroundStyle(TebyanPalette.gold)
+            }
+            .keylineTint(TebyanPalette.gold)
+            .widgetURL(TebyanLink.url(destination: "qawlfasl"))
+        }
+    }
+}
+
+/// Counts down by itself to the end of the clip; shows nothing odd if the moment has just passed.
+@available(iOS 16.2, *)
+private struct TebyanLiveClock: View {
+    let state: TebyanListenState
+    var body: some View {
+        let now = Date()   // one reading of the clock: a range whose start has passed its end would trap
+        if state.end > now {
+            Text(timerInterval: now...state.end, pauseTime: nil, countsDown: true, showsHours: state.duration >= 3600)
+                .monospacedDigit().multilineTextAlignment(.trailing).latinDigits()
+        } else {
+            Text("0:00").monospacedDigit()
+        }
+    }
+}
+
+@available(iOS 16.2, *)
+private struct TebyanLiveBar: View {
+    let state: TebyanListenState
+    var body: some View {
+        let now = Date()
+        return Group {
+            if state.end > state.start, state.end > now {
+                ProgressView(timerInterval: state.start...state.end, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+            } else {
+                ProgressView(value: 1)
+            }
+        }
+        .progressViewStyle(.linear)
+        .tint(TebyanPalette.gold)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
+@available(iOS 16.2, *)
+private struct TebyanLiveGlyph: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(Color.white.opacity(0.14))
+            Image(systemName: "waveform").font(.system(size: 15, weight: .bold)).foregroundStyle(TebyanPalette.gold)
+        }
+    }
+}
+
+@available(iOS 16.2, *)
+private struct TebyanLiveCard: View {
+    let state: TebyanListenState
+    @Environment(\.dynamicTypeSize) private var type
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                TebyanLiveGlyph().frame(width: 40, height: 40)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(TebyanLiveText.title(state)).font(.caption.weight(.semibold)).foregroundStyle(TebyanPalette.gold)
+                    Text(TebyanLiveText.line(state)).font(.headline).foregroundStyle(.white)
+                        .lineLimit(type.isAccessibilitySize ? 3 : 2).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                TebyanLiveClock(state: state).font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(.white)
+                    .frame(minWidth: 52, alignment: .trailing)
+            }
+            TebyanLiveBar(state: state).frame(height: 6)
+            Text(TebyanLiveText.detail(state)).font(.caption).foregroundStyle(LiveInk.secondary).lineLimit(1)
+        }
+        .environment(\.layoutDirection, state.english ? .leftToRight : .rightToLeft)
+    }
+}
+#endif

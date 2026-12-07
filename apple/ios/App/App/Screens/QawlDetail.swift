@@ -120,11 +120,11 @@ struct QuestionDetailScreen: View {
     @ViewBuilder private var readAloud: some View {
         switch voice.phase {
         case .preparing:
-            TSecondaryButton(title: en ? "Preparing…" : "جارٍ التجهيز", symbol: "hourglass", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate) }
+            TSecondaryButton(title: en ? "Preparing…" : "جارٍ التجهيز", symbol: "hourglass", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate, category: question.category, highRisk: question.isHighRisk) }
         case .playing:
-            TSecondaryButton(title: en ? "Stop" : "إيقاف", symbol: "stop.circle", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate) }
+            TSecondaryButton(title: en ? "Stop" : "إيقاف", symbol: "stop.circle", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate, category: question.category, highRisk: question.isHighRisk) }
         default:
-            TSecondaryButton(title: en ? "Listen to the answer" : "استمع للجواب", symbol: "speaker.wave.2", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate) }
+            TSecondaryButton(title: en ? "Listen to the answer" : "استمع للجواب", symbol: "speaker.wave.2", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate, category: question.category, highRisk: question.isHighRisk) }
         }
     }
 
