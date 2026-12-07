@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import AppIntents
 #if canImport(ActivityKit) && os(iOS)
 import ActivityKit
 #endif
@@ -8,7 +9,22 @@ import ActivityKit
 struct TebyanWidgetsBundle: WidgetBundle {
     var body: some Widget {
         TebyanDailyWidget()
+        if #available(iOSApplicationExtension 18.0, *) { AskTebyanControl() }
         if #available(iOS 16.2, *) { TebyanListenLiveActivity() }
+    }
+}
+
+/// Opens the Ask screen; the person still chooses whether to send a question.
+@available(iOSApplicationExtension 18.0, *)
+struct AskTebyanControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "TebyanAsk") {
+            ControlWidgetButton(action: OpenURLIntent(TebyanLink.url(destination: "ask"))) {
+                Label("اسأل تبيان", systemImage: "questionmark.bubble")
+            }
+        }
+        .displayName("اسأل تبيان")
+        .description("افتح شاشة السؤال في تبيان.")
     }
 }
 
