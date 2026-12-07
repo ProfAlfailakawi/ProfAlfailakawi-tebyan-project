@@ -189,8 +189,9 @@ struct TebyanListenLiveActivity: Widget {
 private struct TebyanLiveClock: View {
     let state: TebyanListenState
     var body: some View {
-        if state.end > Date() {
-            Text(timerInterval: Date()...state.end, pauseTime: nil, countsDown: true, showsHours: state.duration >= 3600)
+        let now = Date()   // one reading of the clock: a range whose start has passed its end would trap
+        if state.end > now {
+            Text(timerInterval: now...state.end, pauseTime: nil, countsDown: true, showsHours: state.duration >= 3600)
                 .monospacedDigit().multilineTextAlignment(.trailing).latinDigits()
         } else {
             Text("0:00").monospacedDigit()
@@ -202,8 +203,9 @@ private struct TebyanLiveClock: View {
 private struct TebyanLiveBar: View {
     let state: TebyanListenState
     var body: some View {
-        Group {
-            if state.end > state.start, state.end > Date() {
+        let now = Date()
+        return Group {
+            if state.end > state.start, state.end > now {
                 ProgressView(timerInterval: state.start...state.end, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
             } else {
                 ProgressView(value: 1)

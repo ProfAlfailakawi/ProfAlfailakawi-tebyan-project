@@ -71,6 +71,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
     private var prepared: Data?
     private var task: Task<Void, Never>?
     private var pressedAt = Date.distantPast
+    private var interruptionTokens: [NSObjectProtocol] = []
     private var native: TebyanNative { TebyanNative.shared }
 
     /// The one press: prepare the audio (the page asks the same service the web's button does), then play it. A second press stops it.
@@ -117,6 +118,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
             guard p.play() else { throw KitError.server(0, nil) }
             player = p
             phase = .playing
+            watchInterruptions()
             TebyanLive.shared.start(TebyanListenState.make(category: category, highRisk: highRisk, english: KitConfig.english,
                                                            start: Date().addingTimeInterval(-p.currentTime), duration: p.duration))
         } catch {
@@ -126,8 +128,23 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
     }
 
+    /// A call, another app, or unplugged headphones stops the clip: the button and the Live Activity must not go on saying it plays.
+    private func watchInterruptions() {
+        guard interruptionTokens.isEmpty else { return }
+        let nc = NotificationCenter.default
+        interruptionTokens.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+            let began = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.began.rawValue
+            Task { @MainActor in if began { self?.stop() } }
+        })
+        interruptionTokens.append(nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] n in
+            let reason = (n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt) == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+            Task { @MainActor in if reason { self?.stop() } }
+        })
+    }
+
     func stop() {
         task?.cancel(); task = nil
+        interruptionTokens.forEach { NotificationCenter.default.removeObserver($0) }; interruptionTokens = []
         player?.stop(); player = nil
         TebyanLive.shared.end()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
