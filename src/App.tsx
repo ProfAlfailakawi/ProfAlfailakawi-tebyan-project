@@ -56,7 +56,6 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "motion/react";
 import { TebyanMark } from "./components/TebyanMark";
-import GalleryOfGates from "./components/GalleryOfGates";
 import { useNavigate } from "react-router-dom";
 import MobileTabBar, { ThemeToggleButton, useThemePref } from "./components/MobileTabBar";
 import { getServiceIdentity } from "./constants/serviceIdentity";
@@ -1666,7 +1665,6 @@ const AppContent: React.FC = () => {
                 switch (activeTab) {
                   case "home":
                     return (
-                      <>
                       <SmartGateway
                         language={language}
                         handleTabChange={handleTabChange}
@@ -1676,8 +1674,6 @@ const AppContent: React.FC = () => {
                         onShowLogin={() => setShowLogin(true)}
                         isHome
                       />
-                      <GalleryOfGates language={language} handleTabChange={handleTabChange} />
-                      </>
                     );
                   case "discover":
                     return (
