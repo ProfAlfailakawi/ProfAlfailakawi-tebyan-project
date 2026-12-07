@@ -231,6 +231,16 @@ html[data-duo-native-regions="true"] {
 }
 
 
+/* Foldable (Duo) home: the footer and the tab-bar padding made the home taller
+   than the screen, so the whole page slid up under the header when touched.
+   Inside the app, on short windows, drop both so the home fits without scrolling.
+   Results that make the page longer still scroll normally. */
+@media (max-height: 760px) {
+  html[data-duo-native-regions="true"] main.tebyan-route-home .tebyan-book-footer { display: none !important; }
+  html[data-duo-native-regions="true"] main.tebyan-route-home { padding-bottom: 0 !important; }
+}
+
+
 @theme {
   --font-sans: "Alexandria", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Amiri", ui-serif, Georgia, serif;
