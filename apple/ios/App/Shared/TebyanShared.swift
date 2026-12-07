@@ -52,6 +52,16 @@ enum TebyanShared {
     static func clear() { SecItemDelete(query() as CFDictionary) }
 }
 
+#if canImport(ActivityKit) && os(iOS)
+import ActivityKit
+
+/// Shared by the app (which starts it) and the widget extension (which draws it).
+@available(iOS 16.1, *)
+struct TebyanLiveAttributes: ActivityAttributes {
+    typealias ContentState = TebyanListenState
+}
+#endif
+
 /// The app's own colours (the site's lapis and gold; the dark pair of serviceIdentity), not new ones.
 enum TebyanPalette {
     static let lapis = Color(red: 53 / 255, green: 83 / 255, blue: 154 / 255)

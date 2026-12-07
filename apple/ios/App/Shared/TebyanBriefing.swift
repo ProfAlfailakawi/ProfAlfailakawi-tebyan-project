@@ -47,3 +47,36 @@ enum TebyanLink {
         !id.isEmpty && id.count <= 128 && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_" || $0 == "-") }
     }
 }
+
+// MARK: - Live Activity: the answer being read aloud (started only by the person's own button)
+
+/// What the Lock Screen and the Dynamic Island show while an answer is read aloud: the kind of question (its public category),
+/// never the question's words, and nothing of the person. A child's question can be a private matter, so the Lock Screen
+/// does not carry it; a high-risk question carries not even its category. Foundation only, so tests run it.
+struct TebyanListenState: Codable, Hashable {
+    /// The question's public category («السلوك»); empty when none is shown.
+    var category: String
+    var english: Bool
+    /// When the audio started, and how long it is (seconds). The system counts down on its own in between.
+    var start: Date
+    var duration: Double
+
+    /// The category is shown only for an ordinary question, and only up to a short line.
+    static func make(category: String, highRisk: Bool, english: Bool, start: Date, duration: Double) -> TebyanListenState {
+        let c = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        return TebyanListenState(category: highRisk ? "" : String(c.prefix(40)), english: english, start: start, duration: duration)
+    }
+
+    var end: Date { start.addingTimeInterval(max(0, duration)) }
+
+    /// Only audio of a known length that has not run out starts a card.
+    func isLive(at now: Date = Date()) -> Bool { duration > 0 && duration.isFinite && now < end }
+
+    /// The system dims the card shortly after the clip ends (the app ends it at once when playback stops).
+    var staleDate: Date { end.addingTimeInterval(15) }
+
+    func fraction(at now: Date = Date()) -> Double {
+        guard duration > 0 else { return 0 }
+        return min(1, max(0, now.timeIntervalSince(start) / duration))
+    }
+}
