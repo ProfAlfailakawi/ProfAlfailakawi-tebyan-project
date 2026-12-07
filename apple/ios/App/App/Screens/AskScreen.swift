@@ -260,8 +260,8 @@ private struct ThinkingView: View {
 
 // MARK: - The consent sheet (Apple 5.1.1(i)); the words are the page's own
 
-struct ConsentSheet: View {
-    @ObservedObject var model: AskModel
+struct ConsentSheet<Host: ConsentHost>: View {
+    @ObservedObject var model: Host
     @Environment(\.tbEnglish) private var en
     var body: some View {
         let t = model.consent?.text ?? TConsentText()

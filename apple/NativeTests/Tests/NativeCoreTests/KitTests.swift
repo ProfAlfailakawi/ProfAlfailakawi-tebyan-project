@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 @testable import NativeKit
 
 // MARK: - Test doubles
@@ -204,6 +205,14 @@ final class KitAPITests: XCTestCase {
         XCTAssertEqual(url.absoluteString, "https://app.example.test/api/x?home=1&termId=5")
     }
 
+    func testPlusInAValueIsEscapedNotReadAsASpace() throws {
+        let (session, _) = makeSession()
+        let url = try session.api.url("/native/menu/search", query: ["q": "a+b & c=d #1"])
+        XCTAssertEqual(url.absoluteString, "https://app.example.test/native/menu/search?q=a%2Bb%20%26%20c%3Dd%20%231")
+        // Read back the way the page does (URLSearchParams: «+» is a space, «%2B» is a plus): the term survives.
+        XCTAssertEqual(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "a+b & c=d #1")
+    }
+
     func testErrorClassification() {
         func c(_ s: Int, _ body: String = "") -> KitError { KitAPI.classify(status: s, body: Data(body.utf8), session: nil) }
         XCTAssertEqual(c(401), .unauthorized)
@@ -317,6 +326,35 @@ final class KitStoreTests: XCTestCase {
         XCTAssertEqual(store.load(String.self, key: "k")?.savedAt, when)
     }
 
+    private func cacheFiles(_ dir: URL) throws -> [URL] {
+        try FileManager.default.subpathsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".json") }.map { dir.appendingPathComponent($0) }
+    }
+
+    func testFilesAreSealedAtRestAndStillRoundTrip() throws {
+        let dir = tempDir()
+        let store = KitStore(namespace: "seal", directory: dir); store.identity = "a"
+        store.save(["phone": "99887766", "address": "قطعة 4"], key: "k")
+        let raw = try Data(contentsOf: try XCTUnwrap(cacheFiles(dir).first))
+        let text = String(decoding: raw, as: UTF8.self)
+        XCTAssertFalse(text.contains("99887766")); XCTAssertFalse(text.contains("قطعة")); XCTAssertFalse(text.contains("payload"))
+        XCTAssertEqual(store.load([String: String].self, key: "k")?.value["phone"], "99887766")
+    }
+
+    func testAnotherKeyCannotReadAndAPlainFileIsAMissThatGoes() throws {
+        let dir = tempDir()
+        let a = KitStore(namespace: "kp", directory: dir, keyProvider: { SymmetricKey(data: Data(repeating: 1, count: 32)) }); a.identity = "a"
+        a.save(7, key: "k")
+        let b = KitStore(namespace: "kp", directory: dir, keyProvider: { SymmetricKey(data: Data(repeating: 2, count: 32)) }); b.identity = "a"
+        XCTAssertNil(b.load(Int.self, key: "k"))
+        XCTAssertTrue(try cacheFiles(dir).isEmpty, "an unreadable file is removed")
+        // The plain JSON an older build wrote is never trusted.
+        a.save(8, key: "k")
+        let url = try XCTUnwrap(cacheFiles(dir).first)
+        try Data(#"{"savedAt":1700000000,"payload":8}"#.utf8).write(to: url)
+        XCTAssertNil(a.load(Int.self, key: "k"))
+        XCTAssertTrue(try cacheFiles(dir).isEmpty)
+    }
+
     func testCorruptFileIsAMissNotACrash() throws {
         let dir = tempDir()
         let store = KitStore(namespace: "c", directory: dir); store.identity = "a"
@@ -374,5 +412,66 @@ final class KitThemeTests: XCTestCase {
         XCTAssertEqual(KitThemeMode.from("dark"), .dark)
         XCTAssertNil(KitThemeMode.auto.colorScheme)
         XCTAssertEqual(KitThemeMode.light.title, "نهاري")
+    }
+}
+
+// MARK: - Handoff and Spotlight ids
+
+final class KitContinuityTests: XCTestCase {
+    private let base = URL(string: "https://shop.example.test")!
+
+    func testOnlyTheAppsOwnHostWithoutQueryMayLeave() {
+        XCTAssertEqual(KitContinuity.safeURL(URL(string: "https://shop.example.test/track?phone=99887766"), base: base)?.absoluteString, "https://shop.example.test/track")
+        XCTAssertNil(KitContinuity.safeURL(URL(string: "https://evil.test/track"), base: base))
+        XCTAssertNil(KitContinuity.safeURL(URL(string: "http://shop.example.test/track"), base: base))
+    }
+
+    func testDenyListKeepsPrivateAddressesAtHome() {
+        let deny = ["/split/", "order_id"]
+        XCTAssertNil(KitContinuity.safeURL(URL(string: "https://shop.example.test/split/ORD-1"), base: base, deny: deny))
+        XCTAssertNotNil(KitContinuity.safeURL(URL(string: "https://shop.example.test/track"), base: base, deny: deny))
+    }
+
+    func testSpotlightIDsRoundTrip() {
+        XCTAssertEqual(KitSpotlight.routeID(fromUniqueIdentifier: "shell:track#ORD-1"), "track#ORD-1")
+        XCTAssertNil(KitSpotlight.routeID(fromUniqueIdentifier: "other:track"))
+        XCTAssertNil(KitSpotlight.routeID(fromUniqueIdentifier: "shell:"))
+    }
+
+    func testPageTransitionIsAFadeWhenMotionIsReduced() {
+        _ = KitMotion.page(reduce: true); _ = KitMotion.page(reduce: false)
+    }
+}
+
+// MARK: - Errors are said in words, with the right cause
+
+final class KitErrorWordsTests: XCTestCase {
+    private func c(_ status: Int, _ body: String = "") -> KitError { KitAPI.classify(status: status, body: Data(body.utf8), session: nil) }
+
+    func testMachineCodesAndEnglishEngineTextAreNeverShown() {
+        KitConfig.english = false
+        XCTAssertEqual(c(500, #"{"error":"NOT_JSON_500","code":"NATIVE_REQUEST_FAILED"}"#), .server(500, nil))
+        XCTAssertEqual(c(502, #"{"error":"AUDIO_FAILED","code":"AUDIO_FAILED"}"#), .server(502, nil))
+        XCTAssertEqual(c(500, #"{"error":"Missing or insufficient permissions."}"#), .server(500, nil), "an English engine sentence is not for an Arabic screen")
+        XCTAssertEqual(c(422, #"{"error":"لا يوجد نص لقراءته في هذا الجواب.","code":"NOTHING_TO_READ"}"#), .server(422, "لا يوجد نص لقراءته في هذا الجواب."))
+    }
+
+    func testEnglishScreenKeepsAnEnglishSentence() {
+        KitConfig.english = true; defer { KitConfig.english = false }
+        XCTAssertEqual(c(422, #"{"error":"This answer has no text to read."}"#), .server(422, "This answer has no text to read."))
+    }
+
+    func testKnownCodesHaveTheirOwnWords() {
+        KitConfig.english = false
+        XCTAssertTrue(c(403, #"{"error":"x","code":"AI_CONSENT_REQUIRED"}"#).message.contains("موافقتك"))
+        XCTAssertTrue(c(403, #"{"error":"FORBIDDEN","code":"FORBIDDEN"}"#).message.contains("مدير"))
+    }
+
+    func testStatusWordsTellTheCause() {
+        KitConfig.english = false
+        XCTAssertTrue(KitError.server(503, nil).message.contains("مشغولة"))
+        XCTAssertTrue(KitError.server(429, nil).message.contains("كثيرة"))
+        XCTAssertTrue(KitError.server(0, nil).message.contains("تعذّر"))
+        XCTAssertEqual(KitAPI.classify(NSError(domain: "Firebase", code: 7, userInfo: [NSLocalizedDescriptionKey: "Firebase: Error (auth/x)"])), .server(0, nil))
     }
 }

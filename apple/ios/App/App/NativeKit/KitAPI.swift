@@ -27,7 +27,11 @@ enum KitError: Error, Equatable, LocalizedError {
         case .forbidden(let m): return m ?? say("ليست لديك صلاحية لهذا الإجراء.", "You do not have permission for this action.")
         case .notFound: return say("لم يُعثر على المطلوب.", "Not found.")
         case .conflict(let m, _): return m ?? say("تغيّر شيء أثناء عملك. حدّث الشاشة وأعد المحاولة.", "Something changed while you worked. Refresh and try again.")
-        case .server(_, let m): return m ?? say("تعذّر على الخادم إكمال الطلب.", "The server could not complete the request.")
+        case .server(let status, let m):
+            if let m { return m }
+            if status == 429 { return say("طلبات كثيرة في وقت قصير. انتظر لحظات ثم أعد المحاولة.", "Too many requests in a short time. Wait a moment and try again.") }
+            if (500...599).contains(status) { return say("الخدمة مشغولة الآن. أعد المحاولة بعد قليل.", "The service is busy right now. Try again shortly.") }
+            return say("تعذّر إكمال الطلب. أعد المحاولة.", "The request could not be completed. Try again.")
         case .decoding: return say("وصلت بيانات لا يفهمها التطبيق.", "The app received data it does not understand.")
         case .cancelled: return say("أُلغي الطلب.", "The request was cancelled.")
         case .invalidURL: return say("عنوان غير صالح.", "Invalid address.")
@@ -60,6 +64,15 @@ final class KitAPI {
 
     // MARK: URL building
 
+    /// Unreserved characters only (RFC 3986): «+», «&», «=», «#», «?» and spaces are all escaped inside a value.
+    static func encode(_ text: String) -> String {
+        text.addingPercentEncoding(withAllowedCharacters: unreserved) ?? ""
+    }
+    private static let unreserved: CharacterSet = {
+        var c = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+        c.insert(charactersIn: "-._~"); return c
+    }()
+
     func url(_ path: String, query: [String: String] = [:]) throws -> URL {
         var comps = URLComponents(url: session.config.baseURL, resolvingAgainstBaseURL: false)
         let p = path.hasPrefix("/") ? path : "/" + path
@@ -71,18 +84,19 @@ final class KitAPI {
             comps?.path = p
         }
         if !query.isEmpty {
-            var items = comps?.queryItems ?? []
-            for (k, v) in query.sorted(by: { $0.key < $1.key }) { items.append(URLQueryItem(name: k, value: v)) }
-            comps?.queryItems = items
+            // Encoded by hand: `URLQueryItem` leaves «+» as it is, and a server reads a bare «+» as a space («a+b» became «a b»).
+            let extra = query.sorted(by: { $0.key < $1.key }).map { Self.encode($0.key) + "=" + Self.encode($0.value) }.joined(separator: "&")
+            let kept = comps?.percentEncodedQuery.flatMap { $0.isEmpty ? nil : $0 }
+            comps?.percentEncodedQuery = [kept, extra].compactMap { $0 }.joined(separator: "&")
         }
         guard let url = comps?.url else { throw KitError.invalidURL }
         return url
     }
 
-    func request(_ method: String, _ path: String, query: [String: String] = [:], body: Data? = nil) throws -> URLRequest {
+    func request(_ method: String, _ path: String, query: [String: String] = [:], body: Data? = nil, timeout: TimeInterval = 25) throws -> URLRequest {
         var req = URLRequest(url: try url(path, query: query))
         req.httpMethod = method
-        req.timeoutInterval = 25
+        req.timeoutInterval = timeout
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         req.setValue("ar", forHTTPHeaderField: "Accept-Language")
         if let body {
@@ -101,9 +115,10 @@ final class KitAPI {
         return try Self.decode(type, from: data)
     }
 
-    func send<T: Decodable>(_ method: String, _ path: String, json: [String: Any]? = nil, as type: T.Type = T.self) async throws -> T {
+    /// `timeout` is for the few writes that really take long (a spoken answer being prepared).
+    func send<T: Decodable>(_ method: String, _ path: String, json: [String: Any]? = nil, timeout: TimeInterval = 25, as type: T.Type = T.self) async throws -> T {
         let body = try json.map { try JSONSerialization.data(withJSONObject: $0) }
-        let (data, _) = try await perform(method, path, query: [:], body: body, retries: 0)
+        let (data, _) = try await perform(method, path, query: [:], body: body, retries: 0, timeout: timeout)
         return try Self.decode(type, from: data)
     }
 
@@ -123,12 +138,12 @@ final class KitAPI {
         catch { throw KitError.decoding(String(describing: error)) }
     }
 
-    private func perform(_ method: String, _ path: String, query: [String: String], body: Data?, retries: Int) async throws -> (Data, HTTPURLResponse) {
+    private func perform(_ method: String, _ path: String, query: [String: String], body: Data?, retries: Int, timeout: TimeInterval = 25) async throws -> (Data, HTTPURLResponse) {
         var attempt = 0
         while true {
             do {
                 try Task.checkCancellation()
-                return try await once(method, path, query: query, body: body)
+                return try await once(method, path, query: query, body: body, timeout: timeout)
             } catch let error as KitError {
                 guard method == "GET", error.isTransient, attempt < retries else { throw error }
                 attempt += 1
@@ -139,8 +154,8 @@ final class KitAPI {
         }
     }
 
-    private func once(_ method: String, _ path: String, query: [String: String], body: Data?) async throws -> (Data, HTTPURLResponse) {
-        let req = try request(method, path, query: query, body: body)
+    private func once(_ method: String, _ path: String, query: [String: String], body: Data?, timeout: TimeInterval = 25) async throws -> (Data, HTTPURLResponse) {
+        let req = try request(method, path, query: query, body: body, timeout: timeout)
         let data: Data, response: URLResponse
         do { (data, response) = try await session.urlSession.data(for: req) }
         catch { throw Self.classify(error) }
@@ -155,7 +170,8 @@ final class KitAPI {
         if let kit = error as? KitError { return kit }
         if error is CancellationError { return .cancelled }
         let ns = error as NSError
-        guard ns.domain == NSURLErrorDomain else { return .server(0, error.localizedDescription) }
+        // The system's description of an unknown error is English technical text: not shown.
+        guard ns.domain == NSURLErrorDomain else { return .server(0, nil) }
         switch ns.code {
         case NSURLErrorCancelled: return .cancelled
         case NSURLErrorTimedOut: return .timeout
@@ -167,11 +183,35 @@ final class KitAPI {
         }
     }
 
+    /// Not a bare identifier such as `NOT_FOUND`, and (in an Arabic screen) not an engine's English sentence.
+    static func isSentence(_ text: String) -> Bool {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, !t.allSatisfy({ $0.isASCII && ($0.isUppercase || $0.isNumber || $0 == "_") }) else { return false }
+        if !KitConfig.english, t.unicodeScalars.contains(where: { $0.isASCII && $0.properties.isAlphabetic }),
+           !t.unicodeScalars.contains(where: { (0x0600...0x06FF).contains($0.value) }) { return false }
+        return true
+    }
+
+    /// The codes the page's own bridge answers with, said in words, with the true cause.
+    static func friendly(code: String) -> String? {
+        switch code {
+        case "AI_CONSENT_REQUIRED": return KitConfig.say("هذه الخدمة تحتاج موافقتك على مشاركة النص مع الذكاء الاصطناعي. يمكنك الموافقة من شاشة «اسأل تبيان».", "This needs your agreement to share the text with the AI. You can agree from the Ask Tebyan screen.")
+        case "FORBIDDEN": return KitConfig.say("هذا الإجراء متاح لمدير المكتبة فقط.", "Only the library admin can do this.")
+        case "NATIVE_REQUEST_NOT_ALLOWED": return KitConfig.say("لا يمكن إكمال هذا الطلب من التطبيق.", "This request cannot be completed from the app.")
+        case "NATIVE_REQUEST_FAILED", "ORACLE_FAILED", "AUDIO_FAILED", "SHADOW_FAILED":
+            return nil
+        default: return nil
+        }
+    }
+
     /// The server answers errors as `{"error": "نص", "code": "..."}`.
     static func classify(status: Int, body: Data, session: KitSession?) -> KitError {
         let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
-        let message = (object?["error"] as? String) ?? (object?["message"] as? String)
+        // A machine code («NOT_JSON_500») or an engine's English sentence is for logs, never for a person:
+        // a sentence in the person's language is kept, a known code gets its own words, anything else gets the status's words.
+        let raw = (object?["error"] as? String) ?? (object?["message"] as? String)
         let code = object?["code"] as? String
+        let message = code.flatMap { friendly(code: $0) } ?? raw.flatMap { isSentence($0) ? $0 : nil }
         switch status {
         case 401:
             Task { @MainActor in session?.sessionExpired() }

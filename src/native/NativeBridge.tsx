@@ -7,6 +7,9 @@ import { isAdminIdentity } from '../lib/adminAccess';
 import { isAppleNativeShell } from '../lib/appleNativeShell';
 import { declineAiConsent, grantAiConsent, hasAiConsent, AI_CONSENT_CHANGED_EVENT } from '../lib/aiConsent';
 import { runOracle } from '../lib/oracleRun';
+import { proxyGenerateAudio } from '../lib/aiProxy';
+import { buildQuickAnswerSpeechText } from '../lib/qawlSpeech';
+import { buildShadowPrompt } from '../lib/qawlShadow';
 import { qawlFaslService } from '../services/qawlFaslService';
 import { getGenderWord } from '../utils/genderHelper';
 import { localizeDemoLibrary } from '../data/demoFixtures';
@@ -128,6 +131,32 @@ export async function routeNativeRequest(input: NativeRequestInput, ctx: Ctx): P
           ? getGenderWord(ctx.userGender, 'المستشار يتأمل بعمق في سؤالك.. عاود الضغط ليصيغ لك حكمة.', 'المستشارة تتأمل بعمق في سؤالكِ.. عاودي الضغط لتصيغ لكِ حكمة.', 'المستشار يتأمل بعمق في سؤالك.. عاود الضغط ليصيغ لك حكمة.')
           : 'The counselor is deeply reflecting.. please click again for wisdom.';
         return json(502, { error: message, code: 'ORACLE_FAILED' });
+      }
+    }
+    if (path === '/native/qawl/audio' || path === '/native/qawl/shadow') {
+      // «استمع للجواب» و«اسمع الرأي المخالف»: زر يضغطه المستخدم، بالموافقة نفسها وبنفس منطق الويب، ولا شيء يُشغَّل من تلقاء نفسه.
+      const id = clip(body.id, 128);
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return json(400, { error: 'BAD_ID', code: 'BAD_ID' });
+      let q = ctx.questions.find((x) => x.id === id);
+      if (!q) { ctx.questions = (await loadQawlLibrary()).questions; q = ctx.questions.find((x) => x.id === id); }
+      if (!q) return json(404, { error: 'NOT_FOUND', code: 'NOT_FOUND' });
+      if (!IS_DEMO_MODE && !hasAiConsent()) return json(403, { error: AI_CONSENT_TEXT[ctx.language === 'en' ? 'en' : 'ar'].declinedNote, code: 'AI_CONSENT_REQUIRED' });
+      const isAudio = path === '/native/qawl/audio';
+      try {
+        if (isAudio) {
+          const text = buildQuickAnswerSpeechText(q);
+          if (!text) return json(422, { error: ctx.language === 'ar' ? 'لا يوجد نص لقراءته في هذا الجواب.' : 'This answer has no text to read.', code: 'NOTHING_TO_READ' });
+          const audio: any = await proxyGenerateAudio({ text, style: 'quick-answer' });
+          if (!audio?.audioData) return json(502, { error: 'AUDIO_FAILED', code: 'AUDIO_FAILED' });
+          return json(200, { audioData: String(audio.audioData), mimeType: clip(audio.mimeType || 'audio/wav', 60) });
+        }
+        const { universalOracle } = await import('../services/gemini');
+        const text = await universalOracle(buildShadowPrompt(q.question, q.quickSummary), 'Philosophical Shadow', 'ar');
+        if (!String(text || '').trim()) return json(502, { error: 'SHADOW_FAILED', code: 'SHADOW_FAILED' });
+        return json(200, { text: String(text) });
+      } catch (e: any) {
+        if (e?.code === 'AI_CONSENT_REQUIRED' || e?.name === 'AiConsentRequiredError') return json(403, { error: AI_CONSENT_TEXT[ctx.language === 'en' ? 'en' : 'ar'].declinedNote, code: 'AI_CONSENT_REQUIRED' });
+        return json(502, { error: isAudio ? 'AUDIO_FAILED' : 'SHADOW_FAILED', code: isAudio ? 'AUDIO_FAILED' : 'SHADOW_FAILED' });
       }
     }
     if (path === '/native/library/add-qawl') {

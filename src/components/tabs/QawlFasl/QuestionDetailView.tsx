@@ -9,6 +9,8 @@ import { qawlFaslService } from '../../../services/qawlFaslService';
 import { BreathingText } from '../../BreathingText';
 import { KnowledgeSignature } from '../../common/KnowledgeSignature';
 import { proxyGenerateAudio } from '../../../lib/aiProxy';
+import { buildQuickAnswerSpeechText } from '../../../lib/qawlSpeech';
+import { buildShadowPrompt } from '../../../lib/qawlShadow';
 import AnswerTrustPanel from './AnswerTrustPanel';
 import { DnaStatusHeader, DnaStepper, DnaHubMap, DnaTimeline } from '../../dna/DnaKit';
 import type { DnaStepState } from '../../dna/DnaKit';
@@ -86,57 +88,6 @@ export default function QuestionDetailView({ questions, onBack, questionId, onQu
   }
 
 
-  const stringifyAnswerPart = (value: any): string => {
-    if (!value) return '';
-    if (typeof value === 'string') return value;
-    if (Array.isArray(value)) return value.map(stringifyAnswerPart).filter(Boolean).join('، ');
-    if (typeof value === 'object') {
-      return [value.sayThis, value.dontSayThis, value.doThisNow, value.text, value.summary, value.answer]
-        .map(stringifyAnswerPart)
-        .filter(Boolean)
-        .join('، ');
-    }
-    return String(value);
-  };
-
-  const cleanTextForSpeech = (text: string): string => {
-    if (!text) return '';
-    let cleaned = text
-      .replace(/ZhaDataSourceResponse[\s\S]*$/g, ' ')
-      .replace(/DataSourceResponse[\s\S]*$/g, ' ')
-      .replace(/with no thought process explanation[\s\S]*$/gi, ' ')
-      .replace(/Follow the[\s\S]*$/gi, ' ')
-      .replace(/[\uFE0E\uFE0F\u200D]/g, '')
-      .replace(/[✨🎙️🎧🔊▶︎★⭐🌟💫]+/g, ' ')
-      .replace(/[\u{1F300}-\u{1FAFF}]/gu, ' ')
-      .replace(/[-ـ]{3,}/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    const sentences = cleaned.split(/(?<=[.!؟؛])\s+|\n+/).map(s => s.trim()).filter(Boolean);
-    const unique: string[] = [];
-    const seen = new Set<string>();
-    for (const sentence of sentences) {
-      const key = sentence.replace(/[\s:：،.؟!؛]+/g, '').slice(0, 120);
-      if (!seen.has(key)) {
-        seen.add(key);
-        unique.push(sentence);
-      }
-    }
-    return unique.join(' ').slice(0, 1400).trim();
-  };
-
-  const buildQuickAnswerSpeechText = () => {
-    const parts = [
-      question.question || question.title,
-      question.quickSummary,
-      question.quickAnswer?.sayThis ? `قل بهدوء: ${question.quickAnswer.sayThis}` : '',
-      question.quickAnswer?.doThisNow ? `والخطوة الآن: ${question.quickAnswer.doThisNow}` : '',
-      question.closingThought,
-    ].map(stringifyAnswerPart).filter(Boolean);
-    return cleanTextForSpeech(parts.join('. '));
-  };
-
   const handleQuickAudio = async () => {
     if (isQuickAudioLoading) return;
     setQuickAudioError(null);
@@ -149,7 +100,7 @@ export default function QuestionDetailView({ questions, onBack, questionId, onQu
       return;
     }
 
-    const text = buildQuickAnswerSpeechText();
+    const text = buildQuickAnswerSpeechText(question);
     if (!text) return;
 
     setIsQuickAudioLoading(true);
@@ -388,10 +339,7 @@ export default function QuestionDetailView({ questions, onBack, questionId, onQu
                             try {
                                 const { universalOracle } = await import('../../../services/gemini');
                                 const res = await universalOracle(
-                                    `أنت "القرين الفلسفي" (Devil's Advocate Shadow). 
-                                     المستخدم يقرأ إجابة على هذا السؤال الذي يطرحه الأطفال عادة: "${question.question}".
-                                     وملخص الإجابة هو: "${question.quickSummary}".
-                                     مهمتك: الظهور فجأة للهجوم الفكري الناقد. قم بتحدي ومهاجمة الافتراضات الموجودة في الإجابة أو السؤال نفسه من زاوية مختلفة تماماً (ربما علمية بحتة، عدمية، أو فلسفية صادمة لكن راقية). اجعل المستخدم يعيد التفكير في كل شيء. لا تكن وقحاً، بل تكن حاد الذكاء ومستفزاً فكرياً. لا تستخدم مقدمات، تحدث مباشرة كأنك قرينه الذي ظهر من العدم.`,
+                                    buildShadowPrompt(question.question, question.quickSummary),
                                     'Philosophical Shadow',
                                     'ar'
                                 );
