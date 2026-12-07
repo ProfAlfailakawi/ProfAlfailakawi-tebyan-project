@@ -17,7 +17,7 @@ test('top safe-area insets use --tb-safe-top', () => {
 });
 
 test('native shell inset feeds --tb-safe-top', () => {
-  assert.match(read('src/index.css'), /--tb-safe-top:\s*max\(env\(safe-area-inset-top, 0px\), var\(--duo-native-safe-top, 0px\), var\(--tb-native-top-floor, 14px\)\)/);
+  assert.match(read('src/index.css'), /--tb-safe-top:\s*max\(env\(safe-area-inset-top, 0px\), var\(--duo-native-safe-top, 0px\), var\(--tb-native-top-floor, 28px\)\)/);
 });
 
 test('narrow-screen header.fixed rule keeps the top safe area', () => {
