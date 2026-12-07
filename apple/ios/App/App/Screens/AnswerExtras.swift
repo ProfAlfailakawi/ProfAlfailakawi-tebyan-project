@@ -67,15 +67,20 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
     private var player: AVAudioPlayer?
     private var prepared: Data?
     private var task: Task<Void, Never>?
+    private var pressedAt = Date.distantPast
     private var native: TebyanNative { TebyanNative.shared }
 
     /// The one press: prepare the audio (the page asks the same service the web's button does), then play it. A second press stops it.
     func toggle(questionID: String, gate: ConsentGate) {
         switch phase {
         case .playing: stop(); return
-        case .preparing: stop(); return
+        case .preparing:
+            // A double tap must not cancel what the first tap just started.
+            if Date().timeIntervalSince(pressedAt) > 0.8 { stop() }
+            return
         default: break
         }
+        pressedAt = Date()
         guard QawlData.validID(questionID) else { return }
         KitHaptics.tap()
         if let data = prepared { play(data); return }
