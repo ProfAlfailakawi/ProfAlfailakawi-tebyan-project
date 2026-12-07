@@ -222,10 +222,12 @@
 /* Top safe area. Inside the iOS app the CSS top inset can read 0 in the
    WebView, so the header sat under the clock and the Dynamic Island and its
    buttons could not be tapped. The native shell publishes the real inset as
-   --duo-native-safe-top; take whichever is larger. Browsers are unchanged. */
+   --duo-native-safe-top; take whichever is larger. On a foldable the inset is 0
+   (the clock lives in the side column) so the header used to touch the top edge:
+   keep a 14px breathing floor inside the app only. Browsers are unchanged. */
 :root { --tb-safe-top: env(safe-area-inset-top, 0px); }
 html[data-duo-native-regions="true"] {
-  --tb-safe-top: max(env(safe-area-inset-top, 0px), var(--duo-native-safe-top, 0px));
+  --tb-safe-top: max(env(safe-area-inset-top, 0px), var(--duo-native-safe-top, 0px), var(--tb-native-top-floor, 14px));
 }
 
 
