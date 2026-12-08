@@ -106,14 +106,22 @@ struct AskScreen: View {
                 }
             }
             .navigationTitle(en ? "Ask Tebyan" : "اسأل تبيان")
-            .navigationBarTitleDisplayMode(.inline)
+            .tInlineTitle()
             .toolbar { TMenu(screen: .ask) {} }
             .tToast($toast)
             .sheet(isPresented: $model.showConsent) { ConsentSheet(model: model) }
         }
         .task { await library.load() }
-        .onAppear { takeSeed() }
+        .onAppear { takeSeed(); takeFocus() }
         .onChange(of: native.askSeed) { _ in takeSeed() }
+        .onChange(of: native.askFocusPending) { _ in takeFocus() }
+    }
+
+    /// Asked for from outside (the Control Center control, the Mac's ask field): the caret goes to the question field.
+    private func takeFocus() {
+        guard native.askFocusPending else { return }
+        native.askFocusPending = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { focused = true }
     }
 
     private func takeSeed() {
@@ -288,7 +296,7 @@ struct ConsentSheet<Host: ConsentHost>: View {
                 .padding(KitTheme.Space.l).tReadable(640)
             }
             .background(KitBackdrop().ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
+            .tInlineTitle()
         }
         .environment(\.layoutDirection, en ? .leftToRight : .rightToLeft)
         .interactiveDismissDisabled()

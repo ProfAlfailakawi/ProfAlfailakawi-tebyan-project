@@ -577,6 +577,7 @@ struct TabsShell: View {
         TabView(selection: Binding(get: { selection }, set: choose)) {
             ForEach(model.tabs) { item in
                 TebyanContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true)
+                    .modifier(AppQuickAccessTipModifier())
                     .tabItem { Label(item.label, systemImage: ShellSymbols.symbol(for: item.id)) }
                     .tag(item.id)
                     .badge(item.badge)
@@ -597,7 +598,6 @@ struct TabsShell: View {
                 morePath = [r.id]
             }
         }
-        .modifier(AppQuickAccessTipModifier())
     }
 
     private func choose(_ new: String) {
@@ -607,6 +607,8 @@ struct TabsShell: View {
         }
         selection = new
         selectionHaptic()
+        // «المزيد» opened: the hint has done its work and never returns.
+        if new == ShellScript.moreID { AppQuickAccessHint.used() }
         if new == ShellScript.moreID { morePath = [] } else { model.openDestination(new) }
     }
 
@@ -941,18 +943,38 @@ enum ShellDebug {
 }
 #endif
 
+// MARK: - First-use hint for «المزيد» (TipKit)
+//
+// An inline card that rests at the bottom of a tab's own content, just above the system tab bar. It is not a popover:
+// nothing is presented, so it can never hold up a `.sheet`, and it is laid out inside the content's safe area, so it
+// never covers or moves the bar. Shown once (MaxDisplayCount), and gone for good once closed or once «المزيد» is opened.
+
 @available(iOS 17.0, *)
 private struct AppQuickAccessTip: Tip {
     var title: Text { Text("أقسام إضافية") }
-    var message: Text? { Text("اسأل تبيان واستكشف المحادثات والمصادر من أقسام التطبيق.") }
+    var message: Text? { Text("كل الخدمات والمظهر والحساب تجدها تحت «المزيد».") }
     var image: Image? { Image(systemName: "ellipsis.circle") }
+    var options: [TipOption] { Tips.MaxDisplayCount(1) }
+}
+
+@MainActor
+enum AppQuickAccessHint {
+    /// The person did what the hint points at.
+    static func used() {
+        if #available(iOS 17.0, *) { AppQuickAccessTip().invalidate(reason: .actionPerformed) }
+    }
 }
 
 private struct AppQuickAccessTipModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *) {
-            content.popoverTip(AppQuickAccessTip(), arrowEdge: .bottom)
+            content.overlay(alignment: .bottom) {
+                TipView(AppQuickAccessTip())
+                    .frame(maxWidth: 420)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 10)
+            }
         } else {
             content
         }

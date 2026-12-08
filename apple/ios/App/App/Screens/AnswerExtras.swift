@@ -110,9 +110,11 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
 
     private func play(_ data: Data, category: String, highRisk: Bool) {
         do {
+            #if os(iOS)
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .spokenAudio, options: [])
             try session.setActive(true)
+            #endif
             let p = try AVAudioPlayer(data: data)
             p.delegate = self
             guard p.play() else { throw KitError.server(0, nil) }
@@ -130,6 +132,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
 
     /// A call, another app, or unplugged headphones stops the clip: the button and the Live Activity must not go on saying it plays.
     private func watchInterruptions() {
+        #if os(iOS)   // the Mac has no audio session to interrupt: the clip simply plays until it ends or is stopped
         guard interruptionTokens.isEmpty else { return }
         let nc = NotificationCenter.default
         interruptionTokens.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
@@ -140,6 +143,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
             let reason = (n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt) == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
             Task { @MainActor in if reason { self?.stop() } }
         })
+        #endif
     }
 
     func stop() {
@@ -147,7 +151,9 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
         interruptionTokens.forEach { NotificationCenter.default.removeObserver($0) }; interruptionTokens = []
         player?.stop(); player = nil
         TebyanLive.shared.end()
+        #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #endif
         phase = .idle
     }
 
@@ -164,7 +170,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
 final class TebyanLive {
     static let shared = TebyanLive()
 
-    #if canImport(ActivityKit)
+    #if canImport(ActivityKit) && os(iOS)
     func start(_ state: TebyanListenState) {
         guard #available(iOS 16.2, *) else { return }
         guard state.isLive(), ActivityAuthorizationInfo().areActivitiesEnabled else { end(); return }

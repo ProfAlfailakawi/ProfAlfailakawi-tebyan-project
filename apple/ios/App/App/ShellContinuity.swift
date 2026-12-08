@@ -1,4 +1,6 @@
+#if canImport(UIKit)
 import UIKit
+#endif
 import WebKit
 
 /// Handoff: the page the person is on can be continued on their other device (or in Safari on the Mac).

@@ -75,7 +75,7 @@ private struct QawlHome: View {
             .refreshable { await data.load(force: true); await data.loadTrends(force: true) }
         }
         .navigationTitle(en ? "Qawl Fasl" : "قول فصل")
-        .navigationBarTitleDisplayMode(.inline)
+        .tInlineTitle()
         .toolbar { TMenu(screen: .qawl) { Task { await data.load(force: true); await data.loadTrends(force: true) } } }
         .background(Color.clear)
     }
@@ -339,7 +339,7 @@ struct QawlCategoryScreen: View {
             .padding(KitTheme.Space.l).tReadable()
         }
         .navigationTitle(cat?.title ?? categoryId)
-        .navigationBarTitleDisplayMode(.inline)
+        .tInlineTitle()
         .background(KitBackdrop().ignoresSafeArea())
     }
 }
@@ -379,7 +379,7 @@ struct QawlEmergencyScreen: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(en ? "Emergency guide" : "دليل الطوارئ")
-        .navigationBarTitleDisplayMode(.inline)
+        .tInlineTitle()
         .background(KitBackdrop().ignoresSafeArea())
     }
 }

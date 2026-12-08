@@ -10,6 +10,8 @@ let package = Package(
     targets: [
         .target(name: "NativeKit", path: "Sources/NativeKit"),
         .target(name: "TebyanLogic", path: "Sources/TebyanLogic"),
-        .testTarget(name: "NativeCoreTests", dependencies: ["NativeKit", "TebyanLogic"], path: "Tests/NativeCoreTests"),
+        // The Mac app's navigation rule (apple/macos/MacNavigationPolicy.swift), Foundation only.
+        .target(name: "TebyanMac", path: "Sources/TebyanMac"),
+        .testTarget(name: "NativeCoreTests", dependencies: ["NativeKit", "TebyanLogic", "TebyanMac"], path: "Tests/NativeCoreTests"),
     ]
 )

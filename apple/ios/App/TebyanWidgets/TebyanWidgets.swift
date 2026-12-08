@@ -14,12 +14,13 @@ struct TebyanWidgetsBundle: WidgetBundle {
     }
 }
 
-/// Opens the Ask screen; the person still chooses whether to send a question.
+/// Opens the app on the Ask screen with the question field focused (OpenAskTebyanIntent, Shared/TebyanAskIntent.swift);
+/// the person still chooses whether to send a question.
 @available(iOSApplicationExtension 18.0, *)
 struct AskTebyanControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "TebyanAsk") {
-            ControlWidgetButton(action: OpenURLIntent(TebyanLink.url(destination: "ask"))) {
+            ControlWidgetButton(action: OpenAskTebyanIntent()) {
                 Label("اسأل تبيان", systemImage: "questionmark.bubble")
             }
         }

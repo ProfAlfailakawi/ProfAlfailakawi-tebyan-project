@@ -1,5 +1,9 @@
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 // MARK: - Language, direction, numbers
 
@@ -60,6 +64,7 @@ struct TebyanContent: View {
                 .ignoresSafeArea(edges: ignoredEdges)
                 .accessibilityHidden(screen != nil)
                 .allowsHitTesting(screen == nil)
+                .tWebCovered(screen != nil)
                 // A destination that stays web has no navigation bar of its own in the split view (the sidebar button is the shell's);
                 // a native screen brings its own, so the bar is hidden only while the page is the one on screen.
                 .modifier(HideSplitBar(hidden: placement == .split && screen == nil))
@@ -86,7 +91,11 @@ struct TebyanContent: View {
 struct HideSplitBar: ViewModifier {
     let hidden: Bool
     func body(content: Content) -> some View {
+        #if os(iOS)
         if hidden { content.toolbar(.hidden, for: .navigationBar) } else { content }
+        #else
+        content   // the Mac window keeps its one toolbar
+        #endif
     }
 }
 
@@ -526,5 +535,42 @@ struct TLoading: View {
 /// Opens a link only if it is a plain web address.
 func tOpen(_ url: URL?) {
     guard let url, ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return }
+    #if canImport(UIKit)
     UIApplication.shared.open(url)
+    #else
+    NSWorkspace.shared.open(url)
+    #endif
+}
+
+// MARK: - The few modifiers that exist on iOS only (the same screens are compiled into the Mac app)
+
+extension View {
+    /// A compact title in the navigation bar; the Mac window's title bar is already that.
+    @ViewBuilder func tInlineTitle() -> some View {
+        #if os(iOS)
+        navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
+    }
+
+    /// The page while a native screen is drawn above it. On the Mac the web view is an AppKit view inside the SwiftUI
+    /// window, so it is also made fully transparent there: it stays in the window (the page keeps serving the native
+    /// screens) but can never show through or take a click. iOS keeps its layering exactly as it was.
+    @ViewBuilder func tWebCovered(_ covered: Bool) -> some View {
+        #if os(macOS)
+        opacity(covered ? 0 : 1)
+        #else
+        self
+        #endif
+    }
+
+    /// An email-or-phone field: the email keyboard and no capitals where there is an on-screen keyboard.
+    @ViewBuilder func tContactField() -> some View {
+        #if os(iOS)
+        textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+        #else
+        self
+        #endif
+    }
 }
