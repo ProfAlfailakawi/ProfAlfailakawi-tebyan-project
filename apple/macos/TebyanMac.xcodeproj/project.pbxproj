@@ -1,0 +1,23 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 60; objects = {
+703DE86829A88A7A75343350 = {isa = PBXBuildFile; fileRef = 03AE1422F4AFE696A75E4AFB; };
+A3F52A872EE50C01A07FF93B = {isa = PBXBuildFile; fileRef = 462DE0FE1DCBE9FF211F3DE4; };
+03AE1422F4AFE696A75E4AFB = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanMacApp.swift; sourceTree = "<group>"; };
+80A2617BB858868F6D86C3DB = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TebyanMac.entitlements; sourceTree = "<group>"; };
+462DE0FE1DCBE9FF211F3DE4 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+150FE4ED7DF330D05CFAD6F0 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = TebyanMac-Info.plist; sourceTree = "<group>"; };
+6C5104D9764C5C21079E867D = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TebyanMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+C0DA4F9C1A1FB5C7B29D2E4F = {isa = PBXGroup; children = (03AE1422F4AFE696A75E4AFB, 80A2617BB858868F6D86C3DB, 462DE0FE1DCBE9FF211F3DE4, 150FE4ED7DF330D05CFAD6F0, 035D7E47D238C9B2A42C64F6, ); sourceTree = "<group>"; };
+035D7E47D238C9B2A42C64F6 = {isa = PBXGroup; name = Products; children = (6C5104D9764C5C21079E867D, ); sourceTree = "<group>"; };
+5C39110BB5E63DDF717840B7 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (703DE86829A88A7A75343350, ); runOnlyForDeploymentPostprocessing = 0; };
+4D81FC6148161A0399F21D4A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+A7AFD24EF07ADE56F73BF6DB = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A3F52A872EE50C01A07FF93B, ); runOnlyForDeploymentPostprocessing = 0; };
+C1C20BEDF065A5192C561436 = {isa = PBXNativeTarget; buildConfigurationList = AD1AD9969C8A81C17E8DD86D; buildPhases = (5C39110BB5E63DDF717840B7, 4D81FC6148161A0399F21D4A, A7AFD24EF07ADE56F73BF6DB, ); buildRules = (); dependencies = (); name = TebyanMac; productName = TebyanMac; productReference = 6C5104D9764C5C21079E867D; productType = "com.apple.product-type.application"; };
+CBF6C29A94689487E7D1E7ED = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; TargetAttributes = {C1C20BEDF065A5192C561436 = {CreatedOnToolsVersion = 27.0; }; }; }; buildConfigurationList = C9C7757AE6F281F39AC46FE4; compatibilityVersion = "Xcode 15.0"; developmentRegion = ar; hasScannedForEncodings = 0; knownRegions = (ar, en, Base, ); mainGroup = C0DA4F9C1A1FB5C7B29D2E4F; productRefGroup = 035D7E47D238C9B2A42C64F6; projectDirPath = ""; projectRoot = ""; targets = (C1C20BEDF065A5192C561436, ); };
+A7467DD824262291036394A2 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
+F7C3B90475E4E5D9A1DC25C7 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+D730D5A668DC00B12918EA2A = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = TebyanMac.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = TebyanMac-Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 1.0.3; PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios; PRODUCT_NAME = TebyanMac; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
+C58CD7237E33D6F343596FF4 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = TebyanMac.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = TebyanMac-Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 1.0.3; PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios; PRODUCT_NAME = TebyanMac; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+C9C7757AE6F281F39AC46FE4 = {isa = XCConfigurationList; buildConfigurations = (A7467DD824262291036394A2, F7C3B90475E4E5D9A1DC25C7, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+AD1AD9969C8A81C17E8DD86D = {isa = XCConfigurationList; buildConfigurations = (D730D5A668DC00B12918EA2A, C58CD7237E33D6F343596FF4, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+}; rootObject = CBF6C29A94689487E7D1E7ED; }
