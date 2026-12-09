@@ -15,6 +15,7 @@ const {
     createRippleReplyPushHandler,
     createAdminPushHandler,
 } = require("./nativePush");
+const { xffCount, guestKey, bearerUid, createRateLimiter, createDailyQuota } = require("./aiGuard");
 
 const app = express();
 
@@ -84,30 +85,37 @@ const hashString = (str) => crypto.createHash("sha256").update(str).digest("hex"
 
 // Lightweight per-instance rate limiter (fixed window) to curb abuse and
 // runaway Gemini cost from automated floods. Generous for real users.
-const rateBuckets = new Map();
 const toPositiveInt = (value, fallback) => {
     const parsed = Number.parseInt(String(value ?? ""), 10);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 };
 const RATE_WINDOW_MS = toPositiveInt(process.env.TEBYAN_AI_RATE_WINDOW_MS, 60 * 1000);
-const RATE_MAX = toPositiveInt(process.env.TEBYAN_AI_RATE_MAX, 30); // per IP per window per instance
-function rateLimited(req) {
-    const ip = String(req.headers["x-forwarded-for"] || req.ip || "unknown")
-        .split(",")[0]
-        .trim();
-    const now = Date.now();
-    const bucket = rateBuckets.get(ip);
-    if (!bucket || now - bucket.start >= RATE_WINDOW_MS) {
-        rateBuckets.set(ip, { start: now, count: 1 });
-        if (rateBuckets.size > 5000) {
-            for (const [k, v] of rateBuckets) {
-                if (now - v.start >= RATE_WINDOW_MS) rateBuckets.delete(k);
-            }
-        }
-        return false;
-    }
-    bucket.count += 1;
-    return bucket.count > RATE_MAX;
+const RATE_MAX = toPositiveInt(process.env.TEBYAN_AI_RATE_MAX, 30); // per caller per window per instance
+// Proxies in front of the function that append to X-Forwarded-For (Google's front end = 1). The key is taken
+// from the right end of the chain, never from the first, client-written value (functions/aiGuard.js).
+const TRUSTED_PROXY_HOPS = toPositiveInt(process.env.TEBYAN_TRUSTED_PROXY_HOPS, 1);
+app.set("trust proxy", TRUSTED_PROXY_HOPS);
+// Guests: trusted entry + first entry until the hop count is measured (functions/aiGuard.js guestKey).
+const callerIp = (req) => guestKey(req, TRUSTED_PROXY_HOPS);
+const aiLimiter = createRateLimiter({ windowMs: RATE_WINDOW_MS, max: RATE_MAX });
+// A signed-in caller (verified ID token) is limited as that person, wherever they connect from.
+function rateLimited(req, uid) {
+    return aiLimiter(uid ? `uid:${uid}` : `ip:${callerIp(req)}`);
+}
+// A modest daily allowance per signed-in person (generate + audio together), on top of the per-minute limit.
+const DAILY_PER_USER = toPositiveInt(process.env.TEBYAN_AI_DAILY_PER_USER, 150);
+const overDailyQuota = createDailyQuota({ max: DAILY_PER_USER });
+
+const verifyIdToken = (token) => {
+    const { getApps, initializeApp } = require("firebase-admin/app");
+    const { getAuth } = require("firebase-admin/auth");
+    if (!getApps().length) initializeApp();
+    return getAuth().verifyIdToken(token);
+};
+/** The verified uid of `Authorization: Bearer <ID token>`, or null. Verified once per request. */
+async function callerUid(req) {
+    if (req._tebyanUid === undefined) req._tebyanUid = await bearerUid(req, verifyIdToken);
+    return req._tebyanUid;
 }
 
 // ---------------------------------------------------------------------------
@@ -163,19 +171,8 @@ async function appCheckOk(req) {
 
     const token = req.header("X-Firebase-AppCheck");
     let verified = false;
-    // A signed-in user's Firebase ID token is accepted as an alternative proof.
-    const authz = String(req.header("Authorization") || "");
-    if (authz.startsWith("Bearer ")) {
-        try {
-            const { getApps, initializeApp } = require("firebase-admin/app");
-            const { getAuth } = require("firebase-admin/auth");
-            if (!getApps().length) initializeApp();
-            await getAuth().verifyIdToken(authz.slice(7).trim());
-            return true;
-        } catch (err) {
-            console.warn("ID token verification failed:", err && err.code ? err.code : err);
-        }
-    }
+    // A signed-in user's Firebase ID token is accepted as an alternative proof, also under APP_CHECK_ENFORCE=true.
+    if (await callerUid(req)) return true;
     if (token) {
         try {
             if (!_adminAppCheck) {
@@ -218,6 +215,12 @@ const getGenAI = () => {
 };
 
 // Health check
+// Diagnostic for the proxy hop count: the number of X-Forwarded-For entries only (no addresses, no values).
+app.get(["/_xff", "/api/_xff"], (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json({ count: xffCount(req), hops: TRUSTED_PROXY_HOPS });
+});
+
 app.get(["/health", "/api/health"], (req, res) => {
     // Key status is intentionally not exposed publicly.
     res.json({ status: "ok" });
@@ -230,8 +233,8 @@ const accountRateLimit = rateLimit({
     max: 10,
     standardHeaders: true,
     legacyHeaders: false,
-    // Behind Hosting/Cloud Run req.ip is the proxy; key on the client address like rateLimited().
-    keyGenerator: (req) => String(req.headers["x-forwarded-for"] || req.ip || "unknown").split(",")[0].trim(),
+    // The client address from the trusted (right) end of X-Forwarded-For, like rateLimited().
+    keyGenerator: (req) => callerIp(req),
     validate: false,
     message: { error: "RATE_LIMITED" },
 });
@@ -257,7 +260,7 @@ const rippleReportRateLimit = rateLimit({
     max: 20,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req) => String(req.headers["x-forwarded-for"] || req.ip || "unknown").split(",")[0].trim(),
+    keyGenerator: (req) => callerIp(req),
     validate: false,
     message: { error: "RATE_LIMITED" },
 });
@@ -282,7 +285,7 @@ const pushRateLimit = rateLimit({
     max: 60,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req) => String(req.headers["x-forwarded-for"] || req.ip || "unknown").split(",")[0].trim(),
+    keyGenerator: (req) => callerIp(req),
     validate: false,
     message: { error: "RATE_LIMITED" },
 });
@@ -544,8 +547,12 @@ const generateWithRetry = async (operation, label = "Gemini request") => {
 
 // AI Audio / Podcast Speech
 app.post(["/audio", "/api/ai/audio", "/api/audio"], async (req, res) => {
-    if (rateLimited(req)) {
+    const uid = await callerUid(req);
+    if (rateLimited(req, uid)) {
         return res.status(429).json({ error: "طلبات كثيرة على المحرك الصوتي، جرّب بعد قليل." });
+    }
+    if (uid && overDailyQuota(uid)) {
+        return res.status(429).json({ error: "DAILY_QUOTA", message: "بلغت حدّ الاستخدام اليومي، جرّب غداً." });
     }
     if (!(await appCheckOk(req))) {
         return res.status(401).json({ error: "App Check verification required." });
@@ -581,8 +588,12 @@ app.post(["/audio", "/api/ai/audio", "/api/audio"], async (req, res) => {
 
 // AI Generation
 app.post(["/generate", "/api/ai/generate", "/api/generate"], async (req, res) => {
-    if (rateLimited(req)) {
+    const uid = await callerUid(req);
+    if (rateLimited(req, uid)) {
         return res.status(429).json({ error: "طلبات كثيرة، يرجى المحاولة بعد قليل." });
+    }
+    if (uid && overDailyQuota(uid)) {
+        return res.status(429).json({ error: "DAILY_QUOTA", message: "بلغت حدّ الاستخدام اليومي، جرّب غداً." });
     }
     if (!(await appCheckOk(req))) {
         return res.status(401).json({ error: "App Check verification required." });

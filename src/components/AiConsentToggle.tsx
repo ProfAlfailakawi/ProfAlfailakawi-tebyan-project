@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { AI_CONSENT_CHANGED_EVENT, hasAiConsent, openAiConsentDialog, revokeAiConsent } from '../lib/aiConsent';
-import { PRIVACY_POLICY_URL } from './AiConsentDialog';
+import { PRIVACY_POLICY_URL, TERMS_URL } from './AiConsentDialog';
 
 /** سحب الموافقة على مشاركة الأسئلة مع Google Gemini أو منحها من الإعدادات. */
 export default function AiConsentToggle({ language = 'ar' }: { language?: 'ar' | 'en' }) {
@@ -25,7 +25,8 @@ export default function AiConsentToggle({ language = 'ar' }: { language?: 'ar' |
         {ar
           ? 'عند التفعيل يُرسَل نص سؤالك (والنص المطلوب قراءته صوتيًا) إلى Google — واجهة Gemini API لتوليد الإجابة. '
           : 'When on, the text of your question (and text to be read aloud) is sent to Google — the Gemini API — to generate the answer. '}
-        <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener" className="underline">{ar ? 'سياسة الخصوصية' : 'Privacy Policy'}</a>
+        <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener" className="underline">{ar ? 'سياسة الخصوصية' : 'Privacy Policy'}</a>{' · '}
+        <a href={TERMS_URL} target="_blank" rel="noopener" className="underline">{ar ? 'شروط الاستخدام' : 'Terms of Use'}</a>
       </p>
       <button
         type="button"

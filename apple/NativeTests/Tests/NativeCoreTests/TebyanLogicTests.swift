@@ -215,6 +215,24 @@ final class LibraryTests: XCTestCase {
         XCTAssertNil(TebyanLink.target(from: URL(string: "https://x.test/open/qawlfasl")!))
         XCTAssertNil(TebyanLink.target(from: URL(string: "tebyan://elsewhere/qawlfasl")!))
     }
+
+    /// Universal links (the AASA's «/», «/qawl», «/qawl/<id>/») land on the same place in the app.
+    func testUniversalLinksNameTheSamePlace() {
+        let host = "tebyan.dr-alfailakawi.com"
+        func t(_ s: String) -> TebyanLink.Target? { TebyanLink.target(webURL: URL(string: s)!, host: host) }
+        XCTAssertEqual(t("https://tebyan.dr-alfailakawi.com/qawl/q-12/"), .question("q-12"))
+        XCTAssertEqual(t("https://tebyan.dr-alfailakawi.com/qawl/q-12"), .question("q-12"))
+        XCTAssertEqual(t("https://TEBYAN.dr-alfailakawi.com/qawl/"), .destination("qawlfasl"))
+        XCTAssertEqual(t("https://tebyan.dr-alfailakawi.com/?tab=qawlfasl&q=q-3"), .question("q-3"))
+        XCTAssertEqual(t("https://tebyan.dr-alfailakawi.com/?tab=mylibrary"), .destination("mylibrary"))
+        XCTAssertNil(t("https://tebyan.dr-alfailakawi.com/"))
+        XCTAssertNil(t("https://tebyan.dr-alfailakawi.com/qawl/q-1/extra"))
+        XCTAssertNil(t("https://tebyan.dr-alfailakawi.com/qawl/a%20b/"))
+        XCTAssertNil(t("https://tebyan.dr-alfailakawi.com/?tab=a%20b"))
+        XCTAssertNil(t("https://evil.example/qawl/q-1/"))
+        XCTAssertNil(t("http://tebyan.dr-alfailakawi.com/qawl/q-1/"))
+        XCTAssertNil(TebyanLink.target(webURL: URL(string: "https://tebyan.dr-alfailakawi.com/qawl/q-1/")!, host: ""))
+    }
 }
 
 /// The Mac ask field: native «اسأل» when it can show, else the web «اسأل» filled (never sent).
@@ -289,5 +307,83 @@ final class ParityLogicTests: XCTestCase {
         XCTAssertEqual(TServices.categorySymbol("decide"), "scalemass")
         XCTAssertEqual(TServices.categorySymbol(nil), "square.grid.3x3")
         XCTAssertEqual(TServices.categorySymbol("other"), "square.grid.2x2")
+    }
+}
+
+/// «اشرح لي في تبيان» (Share extension): the pass in the shared keychain, and the one request it may make.
+final class SharePassTests: XCTestCase {
+    func testPassOnlyForARealSignedInPersonWithAFreshToken() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertTrue(TebyanShareKeychain.wanted(authenticated: true, demo: false))
+        XCTAssertFalse(TebyanShareKeychain.wanted(authenticated: false, demo: false))
+        XCTAssertFalse(TebyanShareKeychain.wanted(authenticated: true, demo: true))
+        let page: [String: Any] = ["idToken": "tok", "exp": NSNumber(value: 1_800_003_600)]
+        let p = try? XCTUnwrap(TebyanShareKeychain.pass(fromPage: page, english: true, now: now))
+        XCTAssertEqual(p?.idToken, "tok")
+        XCTAssertEqual(p?.exp, Date(timeIntervalSince1970: 1_800_003_600))
+        XCTAssertEqual(p?.english, true)
+        XCTAssertNil(TebyanShareKeychain.pass(fromPage: nil, english: false, now: now))
+        XCTAssertNil(TebyanShareKeychain.pass(fromPage: ["idToken": "", "exp": NSNumber(value: 1_800_003_600)], english: false, now: now))
+        XCTAssertNil(TebyanShareKeychain.pass(fromPage: ["idToken": "tok", "exp": NSNumber(value: 1_800_000_030)], english: false, now: now))
+    }
+
+    func testPassExpiryAndRefresh() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let pass = { (left: TimeInterval) in TebyanSharePass(english: false, idToken: "tok", exp: now.addingTimeInterval(left), at: now) }
+        XCTAssertTrue(pass(3600).usable(now: now))
+        XCTAssertFalse(pass(3600).needsRefresh(now: now))
+        XCTAssertTrue(pass(5 * 60).needsRefresh(now: now))
+        XCTAssertTrue(pass(5 * 60).usable(now: now))
+        XCTAssertFalse(pass(30).usable(now: now))
+        XCTAssertFalse(pass(-1).usable(now: now))
+        XCTAssertFalse(TebyanSharePass(english: false, idToken: "", exp: now.addingTimeInterval(3600), at: now).usable(now: now))
+    }
+
+    func testPassRoundTripsRefusesOtherVersionsAndNeverPrintsTheToken() {
+        let p = TebyanSharePass(english: false, idToken: "secret-token", exp: Date(timeIntervalSince1970: 1_800_003_600), at: Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(TebyanShareKeychain.decode(TebyanShareKeychain.encode(p)!), p)
+        XCTAssertNil(TebyanShareKeychain.decode(Data(#"{"v":1,"english":false,"at":1}"#.utf8)))
+        XCTAssertNil(TebyanShareKeychain.decode(Data("not json".utf8)))
+        let keys = try? JSONSerialization.jsonObject(with: TebyanShareKeychain.encode(p)!) as? [String: Any]
+        XCTAssertEqual(Set(keys?.keys.map { $0 } ?? []), ["v", "english", "idToken", "exp", "at"])
+        XCTAssertFalse(String(describing: p).contains("secret-token"))
+        XCTAssertFalse(String(reflecting: p).contains("secret-token"))
+    }
+
+    func testClipCutsFirstThenFolds() {
+        XCTAssertEqual(TebyanExplain.clip("  نص\n\n\n\nثانٍ  ").text, "نص\n\nثانٍ")
+        let long = String(repeating: "ب", count: TebyanExplain.maxCharacters + 50)
+        let c = TebyanExplain.clip(long)
+        XCTAssertEqual(c.text.count, TebyanExplain.maxCharacters)
+        XCTAssertTrue(c.clipped)
+        XCTAssertFalse(TebyanExplain.clip("قصير").clipped)
+        // The cut comes first: text past 4000 characters is never sent, even when folding would have made room.
+        let blanky = String(repeating: "\n", count: TebyanExplain.maxCharacters) + "ذيل"
+        let b = TebyanExplain.clip(blanky)
+        XCTAssertTrue(b.clipped)
+        XCTAssertFalse(b.text.contains("ذيل"))
+    }
+
+    func testRequestGoesToTheSitesOwnEndpointWithOnlyTheText() throws {
+        XCTAssertNil(TebyanExplain.request(text: "   ", english: false, idToken: "tok"))
+        XCTAssertNil(TebyanExplain.request(text: "التعلّم النشط", english: false, idToken: ""))
+        let r = try XCTUnwrap(TebyanExplain.request(text: "التعلّم النشط", english: false, idToken: "tok"))
+        XCTAssertEqual(r.httpMethod, "POST")
+        XCTAssertEqual(r.url?.absoluteString, "https://tebyan.dr-alfailakawi.com/api/ai/generate")
+        XCTAssertEqual(r.value(forHTTPHeaderField: "Authorization"), "Bearer tok")
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(r.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["model"] as? String, "gemini-2.5-flash")
+        let contents = try XCTUnwrap(body["contents"] as? [[String: Any]])
+        let text = try XCTUnwrap(((contents.first?["parts"] as? [[String: Any]])?.first?["text"]) as? String)
+        XCTAssertTrue(text.hasSuffix("التعلّم النشط"))
+        XCTAssertNotNil((body["config"] as? [String: Any])?["systemInstruction"] as? String)
+    }
+
+    func testOutcome() {
+        XCTAssertEqual(TebyanExplain.outcome(status: 200, data: Data(#"{"text":" شرح "}"#.utf8)), .answer("شرح"))
+        XCTAssertEqual(TebyanExplain.outcome(status: 200, data: Data(#"{"text":""}"#.utf8)), .failed)
+        XCTAssertEqual(TebyanExplain.outcome(status: 429, data: Data()), .busy)
+        XCTAssertEqual(TebyanExplain.outcome(status: 401, data: Data()), .expired)
+        XCTAssertEqual(TebyanExplain.outcome(status: 500, data: Data(#"{"text":"x"}"#.utf8)), .failed)
     }
 }

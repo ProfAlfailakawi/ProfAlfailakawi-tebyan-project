@@ -163,13 +163,14 @@ struct TMenu: ToolbarContent {
                 Button { TebyanNative.shared.forceWeb(screen.destination) } label: { Label(en ? "Open this screen on the web" : "افتح هذه الشاشة في الويب", systemImage: "safari") }
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel(en ? "More options" : "المزيد من الخيارات")
-        }
 #if canImport(UIKit) // Duo rail: the shell that defines these buttons is iPhone/iPad only
-        ShellRailSpacer()
-        ToolbarItemGroup(placement: .primaryAction) {
-            ShellRailButtons()
-        }
+            // One group, in الجدول's order (⋯, search, «؟», bell): one glass capsule atop the side bar on Duo closed.
+            ShellRailButtons(guide: {
+                TebyanNative.shared.forceWeb(screen.destination)
+                ShellRailButtons.openGuide()
+            })
 #endif
+        }
     }
 }
 
@@ -526,15 +527,6 @@ struct TBlocksView: View {
     private func inline(_ s: String) -> Text {
         if let a = try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) { return Text(a) }
         return Text(verbatim: s)
-    }
-}
-
-// MARK: - Skeleton shaped like a card list, with the screen's own label
-
-struct TLoading: View {
-    var label: String
-    var body: some View {
-        KitSkeletonList(rows: 4).accessibilityLabel(label)
     }
 }
 

@@ -15,7 +15,7 @@ import { getGenderWord } from '../utils/genderHelper';
 import { localizeDemoLibrary } from '../data/demoFixtures';
 import { SERVICE_CATEGORIES, TEBYAN_SERVICES } from '../constants/serviceRegistry';
 import { getServiceIdentity } from '../constants/serviceIdentity';
-import { buildNativeData, clearNativeData, json, publishNativeData, registerNativeRequest, type NativeRequestInput, type NativeRequestResult } from './nativeData';
+import { buildNativeData, clearNativeData, json, publishNativeData, registerNativeRequest, registerShareToken, type NativeRequestInput, type NativeRequestResult } from './nativeData';
 import { loadQawlLibrary } from './qawlLibrary';
 import { plain } from './qawlMerge';
 
@@ -247,6 +247,19 @@ export function NativeBridge({ language, activeTab, handleTabChange }: { languag
   useEffect(() => {
     if (!enabled) return;
     return registerNativeRequest((input) => routeNativeRequest(input, ctx.current));
+  }, [enabled]);
+
+  // The Share extension's pass: a fresh ID token for the signed-in person (Firebase refreshes it when near expiry).
+  useEffect(() => {
+    if (!enabled) return;
+    return registerShareToken(async (force) => {
+      if (IS_DEMO_MODE) return null;
+      const { auth } = await import('../lib/firebase');
+      const current = auth.currentUser;
+      if (!current) return null;
+      const r = await current.getIdTokenResult(force);
+      return { idToken: r.token, exp: Math.floor(Date.parse(r.expirationTime) / 1000) };
+    });
   }, [enabled]);
 
   useEffect(() => {

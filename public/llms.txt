@@ -1,0 +1,18 @@
+# تبيان (Tebyan)
+
+> منصّة عربية للإرشاد التربوي: مكتبة «قول فصل» لأجوبة تربوية مراجَعة عن أسئلة الأبناء والمواقف اليومية، ومساعد ذكي يجيب بعد موافقة المستخدم، وأدوات للفهم والتفكير. يقدّمها د. أحمد الفيلكاوي وشركة سكاي جيت للاستشارات التربوية.
+
+Tebyan is an Arabic-first (RTL) parenting and educational guidance platform. Its public, citable content is the «Qawl Fasl» library of reviewed answers; each answer has its own static page.
+
+## الصفحات العامة / Public pages
+
+- [قول فصل — فهرس الأجوبة](https://tebyan.dr-alfailakawi.com/qawl/): every reviewed answer, one page each (`/qawl/<id>/`).
+- [خريطة الموقع / Sitemap](https://tebyan.dr-alfailakawi.com/sitemap.xml)
+- [سياسة الخصوصية / Privacy Policy](https://tebyan.dr-alfailakawi.com/privacy-policy.html)
+- [شروط الاستخدام / Terms of Use](https://tebyan.dr-alfailakawi.com/terms.html)
+
+## ملاحظات / Notes
+
+- The guidance is general and does not replace a qualified professional in medical, psychological or legal matters.
+- The rest of the site is a signed-in web app; `/api/` and `/admin` are not for crawling.
+- Apps: iPhone, iPad and Mac (App Store id 6834582951) and Android (`kw.edu.tebyan.app`).

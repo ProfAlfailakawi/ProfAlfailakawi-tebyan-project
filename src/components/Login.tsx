@@ -95,7 +95,7 @@ export default function Login() {
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center p-6 w-full h-full overflow-hidden bg-[#F7F5F2]">
+    <div className="tebyan-login relative flex flex-col items-center justify-center p-6 w-full h-full overflow-hidden bg-[#F7F5F2]">
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_10%,rgba(142,122,174,0.12),transparent_30%),radial-gradient(circle_at_10%_90%,rgba(143,169,199,0.14),transparent_30%)]" />
       <div className="absolute top-10 right-10 w-40 h-40 rounded-full bg-[#8E7AAE]/10 blur-3xl tebyan-breathe" />
       <motion.div 

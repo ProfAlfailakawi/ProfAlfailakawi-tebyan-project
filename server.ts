@@ -9,6 +9,7 @@ import cors from "cors";
 import fs from "fs";
 import { createDeleteAccountHandler } from "./functions/accountDeletion.js";
 import { createReportRippleHandler, createListRippleReportsHandler, isAdminToken, OWNER_UID } from "./functions/rippleModeration.js";
+import { bearerUid, createDailyQuota, guestKey, xffCount } from "./functions/aiGuard.js";
 import http2 from "node:http2";
 import {
     createApnsSender,
@@ -938,6 +939,8 @@ async function startServer() {
         max: 10,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => guestKey(req, 1), // same key as functions/index.js
+        validate: false,
         message: { error: "RATE_LIMITED" }
     });
     app.delete("/api/account", accountRateLimit, createDeleteAccountHandler({
@@ -956,6 +959,8 @@ async function startServer() {
         max: 20,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => guestKey(req, 1), // same key as functions/index.js
+        validate: false,
         message: { error: "RATE_LIMITED" }
     });
     const getModerationServices = async () => {
@@ -972,6 +977,8 @@ async function startServer() {
         max: 60,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => guestKey(req, 1), // same key as functions/index.js
+        validate: false,
         message: { error: "RATE_LIMITED" }
     });
     app.post("/api/push/subscribe-native", pushRateLimit, createSubscribeNativeHandler({ push: nativePush, getServices: getModerationServices }));
@@ -997,6 +1004,12 @@ async function startServer() {
     });
 
     // Health Endpoint
+    // Diagnostic for the proxy hop count: the number of X-Forwarded-For entries only (no addresses, no values).
+    app.get("/api/_xff", (req, res) => {
+        res.set("Cache-Control", "no-store");
+        res.json({ count: xffCount(req), hops: 1 });
+    });
+
     app.get("/api/health", (req, res) => {
         // Key presence/status is logged server-side only; never exposed publicly.
         res.json({
@@ -1017,12 +1030,24 @@ async function startServer() {
         max: toPositiveInt(process.env.TEBYAN_AI_RATE_MAX, 300),
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => guestKey(req, 1), // same key as functions/index.js
+        validate: false,
         message: { error: "RATE_LIMITED", message: "عدد الطلبات كبير حالياً، يرجى المحاولة بعد قليل." }
     });
+    // Same per-user daily allowance as functions/index.js, for callers with a verified ID token.
+    const overDailyQuota = createDailyQuota({ max: toPositiveInt(process.env.TEBYAN_AI_DAILY_PER_USER, 150) });
+    const aiDailyQuota = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+        const admin = await getAdmin();
+        const uid = admin ? await bearerUid(req, (t: string) => admin.auth.verifyIdToken(t)) : null;
+        if (uid && overDailyQuota(uid)) {
+            return res.status(429).json({ error: "DAILY_QUOTA", message: "بلغت حدّ الاستخدام اليومي، جرّب غداً." });
+        }
+        next();
+    };
 
     // AI Proxy Route — the audio route hits the same paid Gemini key as
     // /api/ai/generate, so it gets the same per-IP budget.
-    app.post("/api/ai/audio", aiRateLimit, requireAiCaller, async (req, res) => {
+    app.post("/api/ai/audio", aiRateLimit, aiDailyQuota, requireAiCaller, async (req, res) => {
         try {
             const audio = await generateTtsAudio(req.body || {});
             return res.json(audio);
@@ -1044,7 +1069,7 @@ async function startServer() {
         }
     });
 
-    app.post("/api/ai/generate", aiRateLimit, requireAiCaller, async (req, res) => {
+    app.post("/api/ai/generate", aiRateLimit, aiDailyQuota, requireAiCaller, async (req, res) => {
         const { model: requestedModel, contents } = req.body || {};
         const config = sanitizeAiConfig(req.body?.config);
         const modelName = resolveAllowedModel(requestedModel);

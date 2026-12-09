@@ -8,6 +8,7 @@ import {
 } from '../lib/aiConsent';
 
 export const PRIVACY_POLICY_URL = '/privacy-policy.html';
+export const TERMS_URL = '/terms.html';
 
 /** النص المعروض حرفيًا في الحوار (يُختبر في tests/ai-consent.test.ts). */
 export const AI_CONSENT_TEXT = {

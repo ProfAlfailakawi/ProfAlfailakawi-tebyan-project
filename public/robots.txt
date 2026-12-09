@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+Disallow: /__/
 
 Sitemap: https://tebyan.dr-alfailakawi.com/sitemap.xml
