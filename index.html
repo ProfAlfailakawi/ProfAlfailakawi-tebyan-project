@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="app-version" content="4.0.0.Release" />
     <meta name="last-updated" content="2026-05-10T18:54:00Z" />
-    <meta name="theme-color" content="#f5f6f9" />
+    <meta name="theme-color" content="#f5f6f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1630" media="(prefers-color-scheme: dark)" />
     <script>
       /* «المظهر» قبل أول رسم: تلقائي (الأصل، يتبع الجهاز) أو نهاري أو ليلي.
          المفتاح نفسه الذي يكتبه useThemePref في src/components/MobileTabBar.tsx. */
@@ -20,7 +21,9 @@
           /* زجاج شريط التنقل (glisse) يقرأ الوضع المحسوم من data-theme؛ والانكسار مكلف على Android. */
           root.setAttribute("data-theme", dark ? "dark" : "light");
           if (/Android/i.test(navigator.userAgent)) root.setAttribute("data-glisse-refraction", "off");
-          if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0f1630");
+          /* لون الشريط للوضعين؛ الاختيار اليدوي (نهاري/ليلي) يغلب وضع الجهاز في الاثنين. */
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", dark ? "#0f1630" : "#f5f6f9");
         } catch (e) {}
       })();
     </script>
@@ -28,6 +31,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="تبيان" />
+    <meta name="apple-itunes-app" content="app-id=6834582951" />
     <!-- Type is served from our own origin: no third-party DNS lookup, TLS handshake
          and redirect before the first paint, and the installed app keeps its
          typography offline. Regenerate public/fonts with the same css2 URLs if a

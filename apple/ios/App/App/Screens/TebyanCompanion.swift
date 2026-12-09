@@ -103,6 +103,26 @@ final class TebyanCompanion {
 
     // MARK: Links
 
+    /// A universal link to the site (https://<site>/qawl/<id>/, /?tab=…): the same place in the app. An answer or one of
+    /// the native destinations opens natively; any other page of the site loads in the web view under the Handoff rule
+    /// (same host, no secrets, only «tab» kept). False for another host, so the system's own handling goes on.
+    func handle(webURL url: URL) -> Bool {
+        let base = KitConfig.current.baseURL
+        guard let host = base.host, url.host?.lowercased() == host.lowercased(), url.scheme?.lowercased() == "https" else { return false }
+        switch TebyanLink.target(webURL: url, host: host) {
+        case .question(let id)?: return openAnswer(id)
+        case .destination(let d)? where Self.destinations.contains(d):
+            ShellModel.shared.open(d)
+            return true
+        default: break
+        }
+        guard url.path != "/" || url.query != nil, let page = KitContinuity.safeURL(url, base: base, keepQuery: ["tab"]) else { return true }
+        ShellModel.shared.whenSignedIn {
+            ShellModel.shared.runPage("window.location.assign(\(ShellModel.quote(page.absoluteString)))")
+        }
+        return true
+    }
+
     /// `tebyan://open/<destination>` and `tebyan://open/question/<id>` (widgets). Anything else is ignored.
     func handle(url: URL) -> Bool {
         guard url.scheme == TebyanLink.scheme else { return false }

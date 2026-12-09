@@ -117,6 +117,9 @@ struct MacCommands: Commands {
             Button(say("سياسة الخصوصية", "Privacy Policy")) {
                 NSWorkspace.shared.open(KitConfig.current.baseURL.appendingPathComponent("privacy-policy.html"))
             }
+            Button(say("شروط الاستخدام", "Terms of Use")) {
+                NSWorkspace.shared.open(KitConfig.current.baseURL.appendingPathComponent("terms.html"))
+            }
         }
     }
 }

@@ -89,7 +89,7 @@ motion: { tbm-ease: "cubic-bezier(.2, .7, .2, 1)", tbm-d1: "120ms", tbm-d2: "180
 | `--tb-muted` | `#a9b4d0` | الثانوي (`--color-ink-mute`؛ `--color-ink-soft` = `#c3cce2`) |
 | `--tb-line` | `rgba(201, 211, 239, .14)` | الحدود |
 
-الليل مكتوبٌ كلّه في `refine.css:313-490`: رموز ثم قواعد `!important` تعيد طلاء أصناف Tailwind
+الليل مكتوبٌ كلّه في `refine.css:313-514` (وآخره بطاقة الترحيب `.tebyan-tour` وبطاقة الدخول `.tebyan-login`، وهما خارج `<main>`): رموز ثم قواعد `!important` تعيد طلاء أصناف Tailwind
 (`[class*="bg-white"]` ← `#172142`…)، ومنها خريطةٌ لكل رمز `--tb-c-*` نصّي (`:438` وما بعده).
 
 **مزاجان فوق المظهر (ليسا رموز واجهة):** `html.theme-evening` يُضاف بالساعة من 17:00 إلى 06:00

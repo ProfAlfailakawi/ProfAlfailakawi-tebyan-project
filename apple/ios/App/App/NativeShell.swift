@@ -172,6 +172,9 @@ final class ShellModel: ObservableObject {
     /// A Spotlight result (a destination or an answer), or a page continued from another device (Handoff).
     static func handle(activity: NSUserActivity) -> Bool {
         if let id = KitSpotlight.routeID(from: activity) { return TebyanCompanion.shared.route(spotlightID: id) }
+        // A universal link (Associated Domains «applinks:», see public/.well-known/apple-app-site-association).
+        if activity.activityType == NSUserActivityTypeBrowsingWeb, let url = activity.webpageURL,
+           TebyanCompanion.shared.handle(webURL: url) { return true }
         return ShellContinuity.shared.continueActivity(activity)
     }
 
@@ -669,6 +672,12 @@ struct MoreView: View {
                 TebyanContent(model: model, id: id, placement: .stack, stopsAtBottomBar: true, embedded: true)
                     .navigationTitle(model.label(for: id))
                     .navigationBarTitleDisplayMode(.inline)
+                    // A page that stays web gets الجدول's search / «؟» / bell group; a native screen brings its own (TMenu).
+                    .toolbar {
+                        ToolbarItemGroup(placement: .primaryAction) {
+                            if native.showsNative(for: id) == nil { ShellRailButtons() }
+                        }
+                    }
                     .onAppear {
                         selectionHaptic()
                         // A section of «المزيد» opened: the hint has done its work and never returns.
@@ -981,14 +990,22 @@ private struct AppQuickAccessTipRow: View {
 
 // MARK: - The side bar's top capsule (iPhone Duo closed), as in الجدول
 
-/// Search and notifications next to a screen's «المزيد» menu, the way الجدول lays out its
-/// toolbar. On iPhone Duo closed the system sets the tab bar down the trailing side and stacks
-/// this group in its own glass capsule at the top, above the tabs. A button shows only when the
-/// page offers it, and the bell never repeats a tab that is already in the tab bar.
+/// Search, «؟» (the getting-started guide) and notifications, after a screen's «المزيد» menu, in one group:
+/// the order and the single glass capsule of الجدول's toolbar. On iPhone Duo closed the system sets the tab bar
+/// down the trailing side and stacks this group in its own capsule at the top, above the tabs. A button shows
+/// only when the page offers it, and the bell never repeats a tab that is already in the tab bar.
 struct ShellRailButtons: View {
     /// Off where the screen already has its own bell (مجال).
     var bell = true
+    /// «؟»: «دليل البداية», the site's own guide (OnboardingTour). A native screen first hands its place to the web
+    /// page underneath, where the guide is drawn; a web page opens it in place.
+    var guide: () -> Void = { ShellRailButtons.openGuide() }
     @ObservedObject private var shell = ShellModel.shared
+    @ObservedObject private var native = TebyanNative.shared
+
+    static func openGuide() {
+        ShellModel.shared.runPage("window.dispatchEvent(new Event('tebyan_open_onboarding'))")
+    }
 
     private var alerts: ShellNavItem? {
         let keys = ["notification", "alert", "inbox", "bell", "إشعار", "تنبيه"]
@@ -1004,7 +1021,14 @@ struct ShellRailButtons: View {
                 UISelectionFeedbackGenerator().selectionChanged()
                 shell.openSearch()
             } label: { Image(systemName: "magnifyingglass") }
-            .accessibilityLabel("بحث")
+            .accessibilityLabel(native.english ? "Search" : "بحث")
+        }
+        if shell.signedIn {
+            Button {
+                UISelectionFeedbackGenerator().selectionChanged()
+                guide()
+            } label: { Image(systemName: "questionmark.circle") }
+            .accessibilityLabel(native.english ? "Getting started guide" : "دليل البداية")
         }
         if bell, let alerts {
             Button {
@@ -1012,16 +1036,6 @@ struct ShellRailButtons: View {
                 shell.open(alerts.id)
             } label: { Image(systemName: alerts.badge > 0 ? "bell.badge" : "bell") }
             .accessibilityLabel(alerts.badge > 0 ? "\(alerts.label)، \(alerts.badge) جديدة" : alerts.label)
-        }
-    }
-}
-
-/// On iOS 26 and later: the options button stands in its own glass circle at the top of the side
-/// bar, with search and alerts in a capsule beneath it, then the tabs. Earlier systems keep one group.
-struct ShellRailSpacer: ToolbarContent {
-    var body: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .primaryAction)
         }
     }
 }

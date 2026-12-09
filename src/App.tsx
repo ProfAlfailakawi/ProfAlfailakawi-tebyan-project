@@ -1915,6 +1915,15 @@ const AppContent: React.FC = () => {
             <p className="text-[13px] font-medium">
               نظامك لفهم العالم &copy; {new Date().getFullYear()}
             </p>
+            <p className="mt-2 text-[13px] font-medium">
+              <a href="/privacy-policy.html" target="_blank" rel="noopener" className="underline-offset-4 hover:underline">
+                {language === "ar" ? "سياسة الخصوصية" : "Privacy Policy"}
+              </a>
+              <span aria-hidden="true"> · </span>
+              <a href="/terms.html" target="_blank" rel="noopener" className="underline-offset-4 hover:underline">
+                {language === "ar" ? "شروط الاستخدام" : "Terms of Use"}
+              </a>
+            </p>
           </footer>
         </div>
       </main>

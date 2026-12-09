@@ -183,7 +183,7 @@ const head = (title, description, url) => `<!doctype html>
   <a class="app" href="/">افتح تبيان ←</a>
 </div></div>`;
 
-const footer = `<footer>قول فصل — مكتبة الأجوبة التربوية الموثوقة · جزء من منظومة <a href="/">تبيان</a></footer></body></html>`;
+const footer = `<footer>قول فصل — مكتبة الأجوبة التربوية الموثوقة · جزء من منظومة <a href="/">تبيان</a> · <a href="/privacy-policy.html">الخصوصية</a> · <a href="/terms.html">الشروط</a></footer></body></html>`;
 
 const questionPage = (q) => {
   // With the trailing slash: Hosting 301-redirects /qawl/<id> to /qawl/<id>/ (the page is a

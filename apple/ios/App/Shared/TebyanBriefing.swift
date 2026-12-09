@@ -67,6 +67,23 @@ enum TebyanLink {
         return nil
     }
 
+    /// A universal link on the site's own host (public/.well-known/apple-app-site-association lists «/», «/qawl» and
+    /// «/qawl/<id>/»): `/qawl/<id>` and `/?tab=qawlfasl&q=<id>` name an answer, `/qawl` and `/?tab=<id>` a destination.
+    /// nil for the home page, another host, or anything malformed: the app then simply opens.
+    static func target(webURL url: URL, host: String) -> Target? {
+        guard url.scheme?.lowercased() == "https", let h = url.host?.lowercased(), !host.isEmpty, h == host.lowercased() else { return nil }
+        let parts = url.path.split(separator: "/").map(String.init)
+        if parts.first == "qawl" {
+            if parts.count == 2, validID(parts[1]) { return .question(parts[1]) }
+            return parts.count == 1 ? .destination("qawlfasl") : nil
+        }
+        guard parts.isEmpty, let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return nil }
+        let tab = items.first { $0.name == "tab" }?.value ?? ""
+        let q = items.first { $0.name == "q" }?.value ?? ""
+        if tab == "qawlfasl", validID(q) { return .question(q) }
+        return validID(tab) ? .destination(tab) : nil
+    }
+
     static func validID(_ id: String) -> Bool {
         !id.isEmpty && id.count <= 128 && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_" || $0 == "-") }
     }

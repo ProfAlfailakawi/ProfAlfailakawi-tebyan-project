@@ -11,15 +11,12 @@
 		199948381591B6D62012F3DE /* KitMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94ACC52F4CAB44228AE55D7B /* KitMotion.swift */; };
 		23B08EF9848FD80C7ECA84ED /* TebyanCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB082E9CB94DB9D275E43D27 /* TebyanCompanion.swift */; };
 		26CE28933AEC8326BE15CC60 /* TebyanBriefingBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAEFFA23738C0885293705D1 /* TebyanBriefingBuild.swift */; };
-		7A11C0DE5A5B1E0000000012 /* TebyanAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000011 /* TebyanAppIntents.swift */; };
-		7A11C0DE5A5B1E0000000014 /* TebyanSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000013 /* TebyanSystem.swift */; };
-		7A11C0DE5A5B1E0000000016 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000017 /* AppShortcuts.strings */; };
 		2ECA25DEBD214891E19D524A /* TebyanNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = B61CA48E5515A9D72911F931 /* TebyanNative.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
+		32BF06881463E4FFD8D972CB /* TebyanShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2C703980BF1621F694BB0C30 /* TebyanShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		361149B763C4A2E1828D2D5C /* TebyanModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92B0D8C600B8B7B652AD65A /* TebyanModels.swift */; };
 		3D70E5BE04BC77AB2FBB12D3 /* KitContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D8B5791F751196C989CEB28 /* KitContinuity.swift */; };
 		44DDB0F590FFD1B81045FE13 /* ShellContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEC298977756578F3679176 /* ShellContinuity.swift */; };
-		C8B2D1E5F6071829304A5B6D /* ShellNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A1C0D4E5F60718293A4B5C /* ShellNotifications.swift */; };
 		4994B0DD59A7E602BF3AE48E /* KitStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 337251884543A19A095C2EE5 /* KitStates.swift */; };
 		4B142CFC731742232102F4B3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9C721CE7A18865376F53614F /* Foundation.framework */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -30,20 +27,25 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		52291BD97167DCE56A902628 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 85CCDB3732489B8EDB267EF7 /* PrivacyInfo.xcprivacy */; };
+		58C4CD2AA9894D1138C29AA8 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7223CE84E63F5AF3D035FE /* ShareViewController.swift */; };
 		59A8D816C2EC7F7D3CE5A0F7 /* TebyanUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FDC7C220F3652990364AE45 /* TebyanUI.swift */; };
 		65262ABECE1B11DF38863FE4 /* KitSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64D7F2E861EA1615F34101E /* KitSession.swift */; };
 		66970D0902F466AF04B45B56 /* NetworkWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */; };
-		7A11C0DE5A5B1E0000000002 /* TebyanAskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */; };
-		7A11C0DE5A5B1E0000000003 /* TebyanAskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */; };
 		67E2518DE6D624DC0833229D /* TebyanBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */; };
 		6CA183D59E46AD669B8E7186 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2047B674A9A0E164288AD79D /* MainViewController.swift */; };
 		7803254EA2F36CD8DD60488F /* KitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFCDDA58F07BD28491C89DDC /* KitStore.swift */; };
+		7A11C0DE5A5B1E0000000002 /* TebyanAskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */; };
+		7A11C0DE5A5B1E0000000003 /* TebyanAskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */; };
+		7A11C0DE5A5B1E0000000012 /* TebyanAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000011 /* TebyanAppIntents.swift */; };
+		7A11C0DE5A5B1E0000000014 /* TebyanSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000013 /* TebyanSystem.swift */; };
+		7A11C0DE5A5B1E0000000016 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000017 /* AppShortcuts.strings */; };
 		7EE4C89829B90B79FFA40916 /* TebyanText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C046AFA69D7873F7845421 /* TebyanText.swift */; };
 		81BA1EACDE89AD60F6BFE19C /* KitConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB5B093A73ECA4CD724168A /* KitConfig.swift */; };
 		83CA2AB978D74E4E47E347B6 /* TebyanData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A378BEC43F5B9DCF80E651BD /* TebyanData.swift */; };
 		8455493765198869272595B3 /* TebyanBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */; };
 		84941A4996060C2C5409D303 /* QawlDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43DB1EDE97213E1F424A41E6 /* QawlDetail.swift */; };
 		84DA826C63D423C25A7F3167 /* KitTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4CD13E3F6DFE12DE6CFCBA /* KitTheme.swift */; };
+		86D30DF76E7B668470880263 /* TebyanSharePass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77BFDC3002C40953A9C31B4 /* TebyanSharePass.swift */; };
 		8CC2BA6255D3F39113A02EBD /* TebyanWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5C5FEBF910B533EC65826E4D /* TebyanWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		A64097370B9A5F7F820DDCFF /* TebyanLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E1809B42F742304B9AA6FBF /* TebyanLogic.swift */; };
@@ -55,6 +57,8 @@
 		BED86A6F05E4EA98FF599AC8 /* OfflineBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEE3A01CC0DC2267B3D9593 /* OfflineBanner.swift */; };
 		C05271D1294F73D216ABD439 /* AskScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 078A8BD6B7D068A763E20B36 /* AskScreen.swift */; };
 		C6CBF0E39A8A7BF0439212DE /* ServicesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01AB55D372401B1B86D01817 /* ServicesScreen.swift */; };
+		C8B2D1E5F6071829304A5B6D /* ShellNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A1C0D4E5F60718293A4B5C /* ShellNotifications.swift */; };
+		D0DF5BBDEF61505087AE054F /* TebyanSharePass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77BFDC3002C40953A9C31B4 /* TebyanSharePass.swift */; };
 		D570AAE1DECE476C827A2378 /* NativeShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48F48DC2E1FF4E46BE5478BA /* NativeShell.swift */; };
 		D5DE0FDDE026CF057387D4DB /* QawlScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC3060CA635A18269828503 /* QawlScreens.swift */; };
 		F3985E4B15628680F0CBF859 /* AnswerExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1FBBECAE08032F1AA4FE87B /* AnswerExtras.swift */; };
@@ -62,6 +66,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		982CDFA6B47854AD6B84924B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 97B67B82343FA281AC176619;
+			remoteInfo = TebyanShare;
+		};
 		D137E480403E7A6F0744FDB6 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
@@ -79,6 +90,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				8CC2BA6255D3F39113A02EBD /* TebyanWidgets.appex in Embed Foundation Extensions */,
+				32BF06881463E4FFD8D972CB /* TebyanShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -95,6 +107,7 @@
 		2047B674A9A0E164288AD79D /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		25C046AFA69D7873F7845421 /* TebyanText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanText.swift; sourceTree = "<group>"; };
 		299D0A65931980E63F2D1C2C /* LibraryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryScreen.swift; sourceTree = "<group>"; };
+		2C703980BF1621F694BB0C30 /* TebyanShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TebyanShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		337251884543A19A095C2EE5 /* KitStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitStates.swift; sourceTree = "<group>"; };
 		3502FAE1285534B5FA857294 /* TebyanWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = TebyanWidgets.entitlements; sourceTree = "<group>"; };
@@ -111,25 +124,28 @@
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		5C5FEBF910B533EC65826E4D /* TebyanWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TebyanWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanAskIntent.swift; sourceTree = "<group>"; };
+		7A11C0DE5A5B1E0000000011 /* TebyanAppIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanAppIntents.swift; sourceTree = "<group>"; };
+		7A11C0DE5A5B1E0000000013 /* TebyanSystem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanSystem.swift; sourceTree = "<group>"; };
+		7A11C0DE5A5B1E0000000015 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		85CCDB3732489B8EDB267EF7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		8D5B586CBBCDEEA968394809 /* TebyanShare.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = TebyanShare.entitlements; sourceTree = "<group>"; };
 		8DC3060CA635A18269828503 /* QawlScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QawlScreens.swift; sourceTree = "<group>"; };
 		94ACC52F4CAB44228AE55D7B /* KitMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitMotion.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
-		7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanAskIntent.swift; sourceTree = "<group>"; };
 		99AB34188F2C055080DCFBB5 /* TebyanShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanShared.swift; sourceTree = "<group>"; };
+		9B31D6BDDFAF4C831371F315 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9C721CE7A18865376F53614F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		9D8B5791F751196C989CEB28 /* KitContinuity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KitContinuity.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5C /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		A378BEC43F5B9DCF80E651BD /* TebyanData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanData.swift; sourceTree = "<group>"; };
 		AAEC298977756578F3679176 /* ShellContinuity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShellContinuity.swift; sourceTree = "<group>"; };
-		B7A1C0D4E5F60718293A4B5C /* ShellNotifications.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShellNotifications.swift; sourceTree = "<group>"; };
 		B61CA48E5515A9D72911F931 /* TebyanNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanNative.swift; sourceTree = "<group>"; };
+		B7A1C0D4E5F60718293A4B5C /* ShellNotifications.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShellNotifications.swift; sourceTree = "<group>"; };
 		BB082E9CB94DB9D275E43D27 /* TebyanCompanion.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanCompanion.swift; sourceTree = "<group>"; };
+		C77BFDC3002C40953A9C31B4 /* TebyanSharePass.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanSharePass.swift; sourceTree = "<group>"; };
 		CAEFFA23738C0885293705D1 /* TebyanBriefingBuild.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanBriefingBuild.swift; sourceTree = "<group>"; };
-		7A11C0DE5A5B1E0000000011 /* TebyanAppIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanAppIntents.swift; sourceTree = "<group>"; };
-		7A11C0DE5A5B1E0000000013 /* TebyanSystem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanSystem.swift; sourceTree = "<group>"; };
-		7A11C0DE5A5B1E0000000015 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		CCB5B093A73ECA4CD724168A /* KitConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitConfig.swift; sourceTree = "<group>"; };
 		CFCDDA58F07BD28491C89DDC /* KitStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitStore.swift; sourceTree = "<group>"; };
 		D1FBBECAE08032F1AA4FE87B /* AnswerExtras.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AnswerExtras.swift; sourceTree = "<group>"; };
@@ -139,6 +155,7 @@
 		E92B0D8C600B8B7B652AD65A /* TebyanModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanModels.swift; sourceTree = "<group>"; };
 		F044F950E2FA1178312B0240 /* TebyanWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanWidgets.swift; sourceTree = "<group>"; };
 		F64D7F2E861EA1615F34101E /* KitSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitSession.swift; sourceTree = "<group>"; };
+		FD7223CE84E63F5AF3D035FE /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		FFC33C5344D1AE6D7F09EC6E /* NativeBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBridge.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -148,6 +165,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		50E3CF7EDD9F7BB7368C6095 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -190,6 +214,7 @@
 				B6C403552D0B9E4BA6669027 /* Shared */,
 				C2D24D3B8A0AA4F218A5081D /* Frameworks */,
 				0B496AC5DA878153BA3D1BAF /* TebyanWidgets */,
+				E6A23F40FE53673AB18CEC34 /* TebyanShare */,
 			);
 			sourceTree = "<group>";
 		};
@@ -198,6 +223,7 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				5C5FEBF910B533EC65826E4D /* TebyanWidgets.appex */,
+				2C703980BF1621F694BB0C30 /* TebyanShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -255,6 +281,7 @@
 				DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */,
 				99AB34188F2C055080DCFBB5 /* TebyanShared.swift */,
 				7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */,
+				C77BFDC3002C40953A9C31B4 /* TebyanSharePass.swift */,
 			);
 			name = Shared;
 			path = Shared;
@@ -266,6 +293,17 @@
 				46540DEAC4DC5A92174D8865 /* iOS */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		E6A23F40FE53673AB18CEC34 /* TebyanShare */ = {
+			isa = PBXGroup;
+			children = (
+				FD7223CE84E63F5AF3D035FE /* ShareViewController.swift */,
+				9B31D6BDDFAF4C831371F315 /* Info.plist */,
+				8D5B586CBBCDEEA968394809 /* TebyanShare.entitlements */,
+			);
+			name = TebyanShare;
+			path = TebyanShare;
 			sourceTree = "<group>";
 		};
 		E7C5680726776FA707CCD802 /* Logic */ = {
@@ -312,6 +350,7 @@
 			);
 			dependencies = (
 				DD2CFCC7E7F9553B1FC64DC9 /* PBXTargetDependency */,
+				5B3D8CB7BA3B46C201A32679 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -320,6 +359,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		97B67B82343FA281AC176619 /* TebyanShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 03733BCF6378792AB7C3648C /* Build configuration list for PBXNativeTarget "TebyanShare" */;
+			buildPhases = (
+				F8C9D3632EB0080C4EF9A49A /* Sources */,
+				50E3CF7EDD9F7BB7368C6095 /* Frameworks */,
+				007ED457FFEF115B4F3E46A9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TebyanShare;
+			productName = TebyanShare;
+			productReference = 2C703980BF1621F694BB0C30 /* TebyanShare.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		F465C77BB801CB4E27A8717F /* TebyanWidgets */ = {
 			isa = PBXNativeTarget;
@@ -373,11 +429,19 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				F465C77BB801CB4E27A8717F /* TebyanWidgets */,
+				97B67B82343FA281AC176619 /* TebyanShare */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		007ED457FFEF115B4F3E46A9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -444,6 +508,7 @@
 				67E2518DE6D624DC0833229D /* TebyanBriefing.swift in Sources */,
 				B05E5C1E386BC02A3E3C2A94 /* TebyanShared.swift in Sources */,
 				7A11C0DE5A5B1E0000000002 /* TebyanAskIntent.swift in Sources */,
+				86D30DF76E7B668470880263 /* TebyanSharePass.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -458,9 +523,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F8C9D3632EB0080C4EF9A49A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				58C4CD2AA9894D1138C29AA8 /* ShareViewController.swift in Sources */,
+				D0DF5BBDEF61505087AE054F /* TebyanSharePass.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		5B3D8CB7BA3B46C201A32679 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = TebyanShare;
+			target = 97B67B82343FA281AC176619 /* TebyanShare */;
+			targetProxy = 982CDFA6B47854AD6B84924B /* PBXContainerItemProxy */;
+		};
 		DD2CFCC7E7F9553B1FC64DC9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TebyanWidgets;
@@ -470,14 +550,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		7A11C0DE5A5B1E0000000017 /* AppShortcuts.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				7A11C0DE5A5B1E0000000015 /* ar */,
-			);
-			name = AppShortcuts.strings;
-			sourceTree = "<group>";
-		};
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -492,6 +564,14 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		7A11C0DE5A5B1E0000000017 /* AppShortcuts.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				7A11C0DE5A5B1E0000000015 /* ar */,
+			);
+			name = AppShortcuts.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -677,14 +757,71 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.widgets;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) TEBYAN_WIDGETS_EXTENSION";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) TEBYAN_WIDGETS_EXTENSION";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		AC102BBFDE3C1D86B0D913D4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = TebyanShare/TebyanShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TebyanShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) TEBYAN_SHARE_EXTENSION";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B855CA151F029C59F380BD4F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = TebyanShare/TebyanShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TebyanShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) TEBYAN_SHARE_EXTENSION";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
 		};
 		F5F91675CA0DE6E56DCE742F /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -705,10 +842,10 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.widgets;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) TEBYAN_WIDGETS_EXTENSION";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) TEBYAN_WIDGETS_EXTENSION";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
@@ -718,6 +855,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		03733BCF6378792AB7C3648C /* Build configuration list for PBXNativeTarget "TebyanShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B855CA151F029C59F380BD4F /* Release */,
+				AC102BBFDE3C1D86B0D913D4 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

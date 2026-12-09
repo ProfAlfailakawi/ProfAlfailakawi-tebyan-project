@@ -482,3 +482,33 @@ html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
   /* the library mood chips carry a light inline tint; at night the tint comes from their own ink */
   html.theme-dark .tebyan-moodcloud__chips > * { background: color-mix(in srgb, currentColor 14%, #172142) !important; }
 }
+
+/* بطاقة الترحيب (OnboardingTour) وبطاقة الدخول خارج <main>، فلم تبلغهما قواعد الليل أعلاه وبقيتا فاتحتين.
+   القيم من لوحة الليل نفسها (DESIGN.md «الليل»). */
+@layer base {
+  html.theme-dark .tebyan-tour { background: #0f1630 !important; color: #e8ecf7; }
+  html.theme-dark .tebyan-tour > [aria-hidden]:first-child > div { opacity: .12 !important; }
+  html.theme-dark .tebyan-tour :is(.tebyan-tour-card, .tebyan-tour-float) {
+    background: rgba(23, 33, 66, .92) !important; border-color: rgba(201, 211, 239, .14) !important; box-shadow: var(--tb-shadow-1) !important;
+  }
+  html.theme-dark .tebyan-tour :is([class*="text-[#1c2333]"], .tebyan-tour-title, .tebyan-tour-float b) { color: #e8ecf7 !important; }
+  html.theme-dark .tebyan-tour :is([class*="text-[#5a6276]"], [class*="text-[#6a7184]"], [class*="text-[#4a5164]"], [class*="text-[#a0a6b5]"]) { color: #a9b4d0 !important; }
+  html.theme-dark .tebyan-tour [class*="text-[#9a7a3a]"] { color: #e6c27a !important; }
+  html.theme-dark .tebyan-tour :is([class*="bg-white"], [class*="bg-[#f6f2ea]"], [class*="bg-[#e5ebf6]"]):not(.tebyan-tour-card):not(.tebyan-tour-float) {
+    background: #1f2b52 !important; border-color: rgba(201, 211, 239, .14) !important; color: #e8ecf7;
+  }
+  html.theme-dark .tebyan-tour .tebyan-tour-ask { background: #131c3b !important; border-color: rgba(201, 211, 239, .14) !important; }
+  html.theme-dark .tebyan-tour :is([class*="bg-[#33508f]"], [class*="bg-[#1c2333]"]) { background: #6f8fd6 !important; color: #0b1124 !important; }
+  html.theme-dark .tebyan-tour [class*="hover:bg-[#f3eee6]"]:hover { background: #1f2b52 !important; }
+  html.theme-dark .tebyan-tour svg g[stroke] { stroke: rgba(201, 211, 239, .3); }
+
+  html.theme-dark .tebyan-login { background: #0f1630 !important; }
+  html.theme-dark .tebyan-login > .relative.z-10 { background: rgba(23, 33, 66, .92) !important; border-color: rgba(201, 211, 239, .14) !important; box-shadow: var(--tb-shadow-1) !important; }
+  html.theme-dark .tebyan-login :is(h1, .text-navy) { color: #e8ecf7 !important; }
+  html.theme-dark .tebyan-login :is(.text-ink-soft, .text-ink-mute) { color: #a9b4d0 !important; }
+  html.theme-dark .tebyan-login input { background-color: #131c3b !important; color: #e8ecf7 !important; border-color: rgba(201, 211, 239, .14) !important; }
+  html.theme-dark .tebyan-login button[class*="bg-white"] { background: #1f2b52 !important; border-color: rgba(201, 211, 239, .14) !important; }
+  html.theme-dark .tebyan-login button[type="submit"] { background: #6f8fd6 !important; color: #0b1124 !important; }
+  html.theme-dark .tebyan-login .bg-zinc-100 { background: rgba(201, 211, 239, .14) !important; }
+  html.theme-dark .tebyan-login [class*="bg-rose-50"] { background: rgba(253, 164, 175, .12) !important; color: #fda4af !important; border-color: rgba(253, 164, 175, .25) !important; }
+}

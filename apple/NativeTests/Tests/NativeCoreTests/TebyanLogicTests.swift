@@ -215,6 +215,24 @@ final class LibraryTests: XCTestCase {
         XCTAssertNil(TebyanLink.target(from: URL(string: "https://x.test/open/qawlfasl")!))
         XCTAssertNil(TebyanLink.target(from: URL(string: "tebyan://elsewhere/qawlfasl")!))
     }
+
+    /// Universal links (the AASA's «/», «/qawl», «/qawl/<id>/») land on the same place in the app.
+    func testUniversalLinksNameTheSamePlace() {
+        let host = "tebyan.dr-alfailakawi.com"
+        func t(_ s: String) -> TebyanLink.Target? { TebyanLink.target(webURL: URL(string: s)!, host: host) }
+        XCTAssertEqual(t("https://tebyan.dr-alfailakawi.com/qawl/q-12/"), .question("q-12"))
+        XCTAssertEqual(t("https://tebyan.dr-alfailakawi.com/qawl/q-12"), .question("q-12"))
+        XCTAssertEqual(t("https://TEBYAN.dr-alfailakawi.com/qawl/"), .destination("qawlfasl"))
+        XCTAssertEqual(t("https://tebyan.dr-alfailakawi.com/?tab=qawlfasl&q=q-3"), .question("q-3"))
+        XCTAssertEqual(t("https://tebyan.dr-alfailakawi.com/?tab=mylibrary"), .destination("mylibrary"))
+        XCTAssertNil(t("https://tebyan.dr-alfailakawi.com/"))
+        XCTAssertNil(t("https://tebyan.dr-alfailakawi.com/qawl/q-1/extra"))
+        XCTAssertNil(t("https://tebyan.dr-alfailakawi.com/qawl/a%20b/"))
+        XCTAssertNil(t("https://tebyan.dr-alfailakawi.com/?tab=a%20b"))
+        XCTAssertNil(t("https://evil.example/qawl/q-1/"))
+        XCTAssertNil(t("http://tebyan.dr-alfailakawi.com/qawl/q-1/"))
+        XCTAssertNil(TebyanLink.target(webURL: URL(string: "https://tebyan.dr-alfailakawi.com/qawl/q-1/")!, host: ""))
+    }
 }
 
 /// The Mac ask field: native «اسأل» when it can show, else the web «اسأل» filled (never sent).
@@ -289,5 +307,55 @@ final class ParityLogicTests: XCTestCase {
         XCTAssertEqual(TServices.categorySymbol("decide"), "scalemass")
         XCTAssertEqual(TServices.categorySymbol(nil), "square.grid.3x3")
         XCTAssertEqual(TServices.categorySymbol("other"), "square.grid.2x2")
+    }
+}
+
+/// «اشرح لي في تبيان» (Share extension): the pass in the shared keychain, and the one request it may make.
+final class SharePassTests: XCTestCase {
+    func testPassOnlyForARealSignedInPerson() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertEqual(TebyanShareKeychain.pass(authenticated: true, demo: false, english: true, now: now), TebyanSharePass(english: true, at: now))
+        XCTAssertNil(TebyanShareKeychain.pass(authenticated: false, demo: false, english: false, now: now))
+        XCTAssertNil(TebyanShareKeychain.pass(authenticated: true, demo: true, english: false, now: now))
+    }
+
+    func testPassRoundTripsAndRefusesOtherVersions() {
+        let p = TebyanSharePass(english: false, at: Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(TebyanShareKeychain.decode(TebyanShareKeychain.encode(p)!), p)
+        XCTAssertNil(TebyanShareKeychain.decode(Data(#"{"v":2,"english":false,"at":1}"#.utf8)))
+        XCTAssertNil(TebyanShareKeychain.decode(Data("not json".utf8)))
+        // No credential travels: the pass holds only these three keys.
+        let keys = try? JSONSerialization.jsonObject(with: TebyanShareKeychain.encode(p)!) as? [String: Any]
+        XCTAssertEqual(Set(keys?.keys.map { $0 } ?? []), ["v", "english", "at"])
+    }
+
+    func testClipTrimsFoldsAndCaps() {
+        XCTAssertEqual(TebyanExplain.clip("  نص\n\n\n\nثانٍ  ").text, "نص\n\nثانٍ")
+        let long = String(repeating: "ب", count: TebyanExplain.maxCharacters + 50)
+        let c = TebyanExplain.clip(long)
+        XCTAssertEqual(c.text.count, TebyanExplain.maxCharacters)
+        XCTAssertTrue(c.clipped)
+        XCTAssertFalse(TebyanExplain.clip("قصير").clipped)
+    }
+
+    func testRequestGoesToTheSitesOwnEndpointWithOnlyTheText() throws {
+        XCTAssertNil(TebyanExplain.request(text: "   ", english: false))
+        let r = try XCTUnwrap(TebyanExplain.request(text: "التعلّم النشط", english: false))
+        XCTAssertEqual(r.httpMethod, "POST")
+        XCTAssertEqual(r.url?.absoluteString, "https://tebyan.dr-alfailakawi.com/api/ai/generate")
+        XCTAssertNil(r.value(forHTTPHeaderField: "Authorization"))
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(r.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["model"] as? String, "gemini-2.5-flash")
+        let contents = try XCTUnwrap(body["contents"] as? [[String: Any]])
+        let text = try XCTUnwrap(((contents.first?["parts"] as? [[String: Any]])?.first?["text"]) as? String)
+        XCTAssertTrue(text.hasSuffix("التعلّم النشط"))
+        XCTAssertNotNil((body["config"] as? [String: Any])?["systemInstruction"] as? String)
+    }
+
+    func testOutcome() {
+        XCTAssertEqual(TebyanExplain.outcome(status: 200, data: Data(#"{"text":" شرح "}"#.utf8)), .answer("شرح"))
+        XCTAssertEqual(TebyanExplain.outcome(status: 200, data: Data(#"{"text":""}"#.utf8)), .failed)
+        XCTAssertEqual(TebyanExplain.outcome(status: 429, data: Data()), .busy)
+        XCTAssertEqual(TebyanExplain.outcome(status: 500, data: Data(#"{"text":"x"}"#.utf8)), .failed)
     }
 }

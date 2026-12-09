@@ -190,7 +190,22 @@ final class TebyanNative: ObservableObject {
         adopt(identity: data.account ?? "guest")
         if libraryRev != data.libraryRev { libraryRev = data.libraryRev }
         if !settled { settled = true }
+        #if os(iOS)
+        syncSharePass(TebyanShareKeychain.pass(authenticated: data.authenticated, demo: data.demo, english: TLang.isEnglish(data.locale)))
+        #endif
     }
+
+    #if os(iOS)
+    /// «اشرح لي في تبيان» (the Share extension) reads this from the shared keychain group: present only while someone is
+    /// signed in here, with the page's language. Written only when it changes, so the keychain is not touched on every publish.
+    private var sharedPass: (signedIn: Bool, english: Bool)?
+    private func syncSharePass(_ pass: TebyanSharePass?) {
+        let next = (signedIn: pass != nil, english: pass?.english ?? false)
+        if let sharedPass, sharedPass == next { return }
+        sharedPass = next
+        if let pass { TebyanShareKeychain.write(pass) } else { TebyanShareKeychain.clear() }
+    }
+    #endif
 
     /// A different person than the last one never sees the last one's readings: that folder is erased at once.
     private func adopt(identity next: String) {

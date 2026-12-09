@@ -1,0 +1,51 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "55V8UB9X3H.com.dralfailakawi.tebyan.ios"
+        ],
+        "components": [
+          {
+            "/": "/api/*",
+            "exclude": true
+          },
+          {
+            "/": "/__/*",
+            "exclude": true,
+            "comment": "Firebase Auth handler stays in the browser"
+          },
+          {
+            "/": "/admin*",
+            "exclude": true
+          },
+          {
+            "/": "/*.*",
+            "exclude": true,
+            "comment": "Files (privacy-policy.html, terms.html, sitemap.xml, images) open as they are"
+          },
+          {
+            "/": "/",
+            "comment": "Home, and /?tab=<destination>&q=<answer id>"
+          },
+          {
+            "/": "/qawl",
+            "comment": "Qawl Fasl library"
+          },
+          {
+            "/": "/qawl/"
+          },
+          {
+            "/": "/qawl/*",
+            "comment": "One answer: /qawl/<id>/"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "55V8UB9X3H.com.dralfailakawi.tebyan.ios"
+    ]
+  }
+}

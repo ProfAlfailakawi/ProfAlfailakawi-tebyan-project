@@ -40,8 +40,8 @@ function applyTheme(pref: ThemePref) {
   root.style.colorScheme = dark ? "dark" : "light";
   // زجاج شريط التنقل (glisse) يقرأ الوضع المحسوم من data-theme لا من الجهاز.
   root.setAttribute("data-theme", dark ? "dark" : "light");
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#0f1630" : "#f5f6f9");
+  // index.html has one theme-color per system scheme; the person's choice sets both.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", dark ? "#0f1630" : "#f5f6f9"));
 }
 
 export function useThemePref(): [ThemePref, (p: ThemePref) => void] {

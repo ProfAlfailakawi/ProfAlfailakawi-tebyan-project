@@ -185,7 +185,7 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="tebyan-book-overlay fixed inset-0 z-[100000] flex items-center justify-center overflow-hidden bg-[#f3eee6] p-4"
+          className="tebyan-book-overlay tebyan-tour fixed inset-0 z-[100000] flex items-center justify-center overflow-hidden bg-[#f3eee6] p-4"
           dir={isAr ? "rtl" : "ltr"}
         >
           {/* Soft colour blobs — clipped by overflow:hidden on the overlay */}
