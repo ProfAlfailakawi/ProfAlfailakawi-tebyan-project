@@ -49,7 +49,7 @@
     أي service account json
 
 11. بعد أي تعديل، يجب نشر الاثنين إذا تغيرت ملفات الواجهة أو السيرفر:
-    - Firebase Hosting (تلقائي عند الدمج في main عبر `.github/workflows/ci.yml`)
+    - Firebase Hosting (يدوي فقط: `gh workflow run deploy-hosting.yml --ref main`؛ الدمج في main لا ينشر)
     - الدالة `api` إذا تغيّر `functions/` (يدوي فقط: `npm run deploy`؛ خطوة CI تنبّه إن تأخرت)
 
 12. لا ترفع ملفات:
@@ -69,6 +69,7 @@
 - Secret name: GEMINI_API_KEY (في Secret Manager / بيئة الدالة)
 - App Check: جاهز للتفعيل — ضع VITE_RECAPTCHA_SITE_KEY في الواجهة و APP_CHECK_ENFORCE=true في الدالة
 - النشر: `npm run deploy` (يبني وينشر hosting + functions:api + firestore:rules)
+- Deploy (manual): `gh workflow run deploy-hosting.yml --repo ProfAlfailakawi/ProfAlfailakawi-tebyan-project --ref main` (الواجهة وحدها)
 - لا توجد مفاتيح مكشوفة داخل ملفات المشروع
 
 ملاحظة على البندين 3 و4 أعلاه: صُحّحا في 2026-11-13 ليطابقا `firebase.json` (كانا يذكران Cloud Run tebyan-api). عند أي تعديل، حافظ على ربط /api/** بالدالة "api"، وأبقِ server.ts متطابقاً كنسخة احتياطية.

@@ -131,7 +131,7 @@ npm run dev   # http://localhost:3000 عبر server.ts
 ## الاختبارات وبوابات الجودة / Tests & quality gates
 
 - الاختبارات في [tests/](tests/) (Node test runner عبر `tsx`)، منها: [tests/ai-request-integrity.test.ts](tests/ai-request-integrity.test.ts)، [tests/no-fake-analysis.test.ts](tests/no-fake-analysis.test.ts)، [tests/qawl-trust.test.ts](tests/qawl-trust.test.ts)، [tests/qawl-search.test.ts](tests/qawl-search.test.ts)، [tests/navigation-integrity.test.ts](tests/navigation-integrity.test.ts)، [tests/demo-mode.test.ts](tests/demo-mode.test.ts)، [tests/contact-request.test.ts](tests/contact-request.test.ts)، [tests/sw-static-pages.test.ts](tests/sw-static-pages.test.ts)، [tests/updating-page.test.ts](tests/updating-page.test.ts)، [tests/duo-layout.test.ts](tests/duo-layout.test.ts).
-- [.github/workflows/ci.yml](.github/workflows/ci.yml) يشغّل على كل push و PR إلى `main`: `npm ci` ثم `npm run lint` ثم `npm run build`. (لا يشغّل `npm test` حالياً.)
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) يشغّل على كل push و PR إلى `main`: `npm ci` ثم `npm run lint` ثم `npm run build` ثم `npm test`. لا ينشر شيئاً.
 - مراجعات سابقة: [SECURITY-TODO.md](SECURITY-TODO.md)، [TEBYAN-REVIEW-NOTES.md](TEBYAN-REVIEW-NOTES.md)، [docs/QUALITY-SCORECARD.md](docs/QUALITY-SCORECARD.md)، [docs/VISUAL-POLISH-AUDIT.md](docs/VISUAL-POLISH-AUDIT.md).
 
 ---
@@ -142,10 +142,12 @@ npm run dev   # http://localhost:3000 عبر server.ts
 
 | ما يُنشر | كيف | متى |
 |---|---|---|
-| Firebase Hosting (الواجهة) | مهمة `deploy` في [.github/workflows/ci.yml](.github/workflows/ci.yml)، ثم تتحقق أن الموقع الحيّ يقدّم `build-id.json` لهذا الالتزام | تلقائياً عند كل push إلى `main` بعد نجاح الفحص |
+| Firebase Hosting (الواجهة) | [.github/workflows/deploy-hosting.yml](.github/workflows/deploy-hosting.yml): فحص ثم نشر، ثم تتحقق أن الموقع الحيّ يقدّم `build-id.json` لهذا الالتزام | يدوياً فقط (workflow_dispatch) |
 | قواعد Firestore | [.github/workflows/deploy-firestore-rules.yml](.github/workflows/deploy-firestore-rules.yml) | يدوياً فقط (workflow_dispatch) |
 | دالة `api` (Cloud Functions) | `npm run deploy` من جهاز المالك | يدوياً — **لا** يوجد workflow ينشرها |
-| مراقبة النشر | [.github/workflows/deploy-watchdog.yml](.github/workflows/deploy-watchdog.yml) يقارن التزام الموقع الحيّ بـ `main` | كل ساعة (cron) أو يدوياً |
+| مراقبة النشر | [.github/workflows/deploy-watchdog.yml](.github/workflows/deploy-watchdog.yml) يقارن التزام الموقع الحيّ بـ `main` | يدوياً فقط |
+
+**Deploy (manual):** `gh workflow run deploy-hosting.yml --repo ProfAlfailakawi/ProfAlfailakawi-tebyan-project --ref main`
 
 تطبيق Apple يُبنى ويُرفع بسكربت [apple/apple-release.sh](apple/apple-release.sh) على Mac (قائمة الإصدار: [apple-release/checklists/release.md](apple-release/checklists/release.md)).
 
