@@ -71,4 +71,10 @@ function createDailyQuota({ max, now = Date.now }) {
     };
 }
 
-module.exports = { clientIp, bearerUid, createRateLimiter, createDailyQuota, toPositiveInt };
+/** How many X-Forwarded-For entries arrived: a number only, never an address (for GET /api/_xff). */
+function xffCount(req) {
+    const raw = String((req && req.headers && req.headers["x-forwarded-for"]) || "");
+    return raw.split(",").map((s) => s.trim()).filter(Boolean).length;
+}
+
+module.exports = { xffCount, clientIp, bearerUid, createRateLimiter, createDailyQuota, toPositiveInt };

@@ -9,7 +9,7 @@ import cors from "cors";
 import fs from "fs";
 import { createDeleteAccountHandler } from "./functions/accountDeletion.js";
 import { createReportRippleHandler, createListRippleReportsHandler, isAdminToken, OWNER_UID } from "./functions/rippleModeration.js";
-import { bearerUid, createDailyQuota } from "./functions/aiGuard.js";
+import { bearerUid, createDailyQuota, xffCount } from "./functions/aiGuard.js";
 import http2 from "node:http2";
 import {
     createApnsSender,
@@ -998,6 +998,12 @@ async function startServer() {
     });
 
     // Health Endpoint
+    // Diagnostic for the proxy hop count: the number of X-Forwarded-For entries only (no addresses, no values).
+    app.get("/api/_xff", (req, res) => {
+        res.set("Cache-Control", "no-store");
+        res.json({ count: xffCount(req), hops: 1 });
+    });
+
     app.get("/api/health", (req, res) => {
         // Key presence/status is logged server-side only; never exposed publicly.
         res.json({

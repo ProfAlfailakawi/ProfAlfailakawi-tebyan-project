@@ -15,7 +15,7 @@ const {
     createRippleReplyPushHandler,
     createAdminPushHandler,
 } = require("./nativePush");
-const { clientIp, bearerUid, createRateLimiter, createDailyQuota } = require("./aiGuard");
+const { xffCount, clientIp, bearerUid, createRateLimiter, createDailyQuota } = require("./aiGuard");
 
 const app = express();
 
@@ -214,6 +214,12 @@ const getGenAI = () => {
 };
 
 // Health check
+// Diagnostic for the proxy hop count: the number of X-Forwarded-For entries only (no addresses, no values).
+app.get(["/_xff", "/api/_xff"], (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json({ count: xffCount(req), hops: TRUSTED_PROXY_HOPS });
+});
+
 app.get(["/health", "/api/health"], (req, res) => {
     // Key status is intentionally not exposed publicly.
     res.json({ status: "ok" });
