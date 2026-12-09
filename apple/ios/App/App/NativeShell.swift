@@ -60,6 +60,8 @@ final class ShellModel: ObservableObject {
     static let shared = ShellModel()
 
     let bridge = MainViewController()
+    /// iPhone Duo closed, as UIKit reports it (MainViewController.publishDuoGeometry → DuoRail.isClosed).
+    @Published var duoSideRail = false
 
     /// Every destination of the teacher's dock, in the web's order, «الرئيسية» first.
     @Published private(set) var destinations: [ShellNavItem] = []
@@ -574,17 +576,14 @@ struct TabsShell: View {
     @ObservedObject var model: ShellModel
     @ObservedObject private var native = TebyanNative.shared
     @State private var selection = ""
-    @State private var sideRail = false
     @State private var morePath: [String] = []
 
     var body: some View {
         TabView(selection: Binding(get: { selection }, set: choose)) {
             ForEach(model.tabs) { item in
                 let web = TScreen.screen(for: item.id) == nil
-                // Duo closed, web tab: the page starts under the bar that carries the rail capsule, never beneath it.
-                TebyanContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true,
-                               ignoredEdges: web && sideRail ? [.bottom] : [.top, .bottom])
-                    .modifier(WebTabRail(on: web, sideRail: sideRail))
+                TebyanContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true)
+                    .modifier(WebTabRail(on: web))
                     .tabItem { Label(item.label, systemImage: ShellSymbols.symbol(for: item.id)) }
                     .tag(item.id)
                     .badge(item.badge)
@@ -594,11 +593,6 @@ struct TabsShell: View {
                 .tag(ShellScript.moreID)
                 .badge(model.moreItems.reduce(0) { $0 + $1.badge })
         }
-        .background(GeometryReader { g in
-            Color.clear
-                .onAppear { sideRail = WebTabRail.isSideRail(g.size) }
-                .onChange(of: g.size) { sideRail = WebTabRail.isSideRail($0) }
-        })
         .onAppear { if selection.isEmpty { selection = model.tabs.first?.id ?? "" }; follow(model.active) }
         .onReceive(model.$active) { follow($0) }
         .onReceive(model.$request) { r in
@@ -1003,25 +997,26 @@ private struct AppQuickAccessTipRow: View {
 /// A native screen brings its own toolbar, and on iPhone Duo closed the system lifts that toolbar into the
 /// glass capsule at the top of the side tab bar. A tab that shows the web page has no toolbar, so its rail
 /// lost the capsule. This gives a web tab a bare navigation stack whose only items are the rail buttons,
-/// and only on Duo closed: on a regular iPhone the page keeps its own header and gets no second bar.
+/// and only on Duo closed (UIKit's occlusion report): everywhere else the page keeps its own header, no second bar.
 struct WebTabRail: ViewModifier {
     let on: Bool
-    let sideRail: Bool
+    /// UIKit's Duo signal, never the window's shape (see DuoRail).
+    @ObservedObject private var shell = ShellModel.shared
 
-    /// Duo closed: a compact, almost square portrait screen (outer screen ≈ 466×678), unlike any iPhone (≈ 0.46).
-    static func isSideRail(_ size: CGSize) -> Bool {
-        guard size.width > 0, size.height > 0, size.width < size.height else { return false }
-        return size.width / size.height > 0.6
-    }
+    /// Duo closed (positive evidence: UIKit's occlusion report) and at least one button to draw.
+    private var bar: Bool { shell.duoSideRail && ShellRailButtons.drawsAny() }
 
     func body(content: Content) -> some View {
         if on {
+            // The page still runs under the (transparent, empty) bar, as before: no band above it and no second
+            // top gap next to the web's --duo-native-safe-top. On Duo closed the system lifts the bar's items into
+            // the rail capsule.
             NavigationStack {
                 content
                     .toolbar {
-                        if sideRail { ToolbarItemGroup(placement: .primaryAction) { ShellRailButtons() } }
+                        if bar { ToolbarItemGroup(placement: .primaryAction) { ShellRailButtons() } }
                     }
-                    .toolbar(sideRail ? .visible : .hidden, for: .navigationBar)
+                    .toolbar(bar ? .visible : .hidden, for: .navigationBar)
                     .toolbarBackground(.hidden, for: .navigationBar)
             }
         } else {
@@ -1055,6 +1050,13 @@ struct ShellRailButtons: View {
             !shell.tabs.contains(where: { $0.id == item.id })
                 && keys.contains { item.id.lowercased().contains($0) || item.label.contains($0) }
         }
+    }
+
+    /// Whether this rail draws any button at all (DuoRail.showsBar keeps an empty bar off the page).
+    static func drawsAny(bell: Bool = true) -> Bool {
+        let shell = ShellModel.shared
+        return DuoRail.showsBar(closed: true, search: shell.canSearch, guide: ShellModel.shared.signedIn,
+                                alerts: bell && ShellRailButtons(bell: bell).alerts != nil)
     }
 
     var body: some View {
