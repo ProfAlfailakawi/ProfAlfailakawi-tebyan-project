@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 //
 // Nothing leaves the device until the person turns on the consent switch and presses «اشرح». The containing app is
 // never opened (no responder-chain tricks; `extensionContext.open` does not work in a Share extension anyway).
-// Text only; no web view; one small ephemeral request. Signed out of تبيان on this device → «سجّل الدخول في تبيان أولاً».
+// Text only; no web view; one small ephemeral request. No usable pass from the app (signed out, or its token expired) → «افتح تبيان مرة ثم أعد المحاولة».
 
 final class ShareViewController: UIViewController {
     private var model: ShareModel?
@@ -50,21 +50,24 @@ final class ShareModel: ObservableObject {
     @Published private(set) var clipped = false
 
     let english: Bool
-    private let signedIn: Bool
     private let items: [NSExtensionItem]
     private var task: Task<Void, Never>?
 
     init(items: [NSExtensionItem]) {
         self.items = items
-        let pass = TebyanShareKeychain.read()
-        signedIn = pass != nil
-        english = pass?.english ?? false
+        english = TebyanShareKeychain.read()?.english ?? false
+    }
+
+    /// The app's pass, read again each time (the app may have renewed it meanwhile); nil when missing or expired.
+    private func usablePass() -> TebyanSharePass? {
+        guard let pass = TebyanShareKeychain.read(), pass.usable() else { return nil }
+        return pass
     }
 
     func say(_ ar: String, _ en: String) -> String { english ? en : ar }
 
     func load() {
-        guard signedIn else { phase = .signedOut; return }
+        guard usablePass() != nil else { phase = .signedOut; return }
         Task {
             let raw = await Self.sharedText(items)
             let c = TebyanExplain.clip(raw ?? "")
@@ -97,7 +100,9 @@ final class ShareModel: ObservableObject {
 
     /// Only after the switch is on and «اشرح» is pressed.
     func explain() {
-        guard consent, phase == .ready || isFailed, let request = TebyanExplain.request(text: text, english: english) else { return }
+        guard consent, phase == .ready || isFailed else { return }
+        guard let pass = usablePass() else { phase = .signedOut; return }
+        guard let request = TebyanExplain.request(text: text, english: english, idToken: pass.idToken) else { return }
         phase = .sending
         task = Task {
             let session = URLSession(configuration: .ephemeral)
@@ -108,6 +113,7 @@ final class ShareModel: ObservableObject {
                 switch TebyanExplain.outcome(status: status, data: data) {
                 case .answer(let a): phase = .answer(a)
                 case .busy: phase = .failed(say("تبيان مشغول الآن. حاول بعد قليل.", "Tebyan is busy right now. Try again shortly."))
+                case .expired: phase = .signedOut
                 case .failed: phase = .failed(say("تعذّر الشرح الآن. حاول مرة أخرى.", "Could not explain it right now. Please try again."))
                 }
             } catch is CancellationError {
@@ -152,8 +158,8 @@ struct ShareSheet: View {
             ProgressView().frame(maxWidth: .infinity, minHeight: 160)
         case .signedOut:
             notice(symbol: "person.crop.circle.badge.exclamationmark",
-                   title: model.say("سجّل الدخول في تبيان أولاً", "Sign in to Tebyan first"),
-                   detail: model.say("افتح تطبيق تبيان وسجّل دخولك، ثم شارك النص من جديد.", "Open the Tebyan app and sign in, then share the text again."))
+                   title: model.say("افتح تبيان مرة ثم أعد المحاولة", "Open Tebyan once, then try again"),
+                   detail: model.say("افتح تطبيق تبيان وأنت مسجّل الدخول، ثم شارك النص من جديد.", "Open the Tebyan app while signed in, then share the text again."))
         case .noText:
             notice(symbol: "text.badge.xmark",
                    title: model.say("لا يوجد نص", "No text"),

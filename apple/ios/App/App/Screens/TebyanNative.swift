@@ -191,19 +191,71 @@ final class TebyanNative: ObservableObject {
         if libraryRev != data.libraryRev { libraryRev = data.libraryRev }
         if !settled { settled = true }
         #if os(iOS)
-        syncSharePass(TebyanShareKeychain.pass(authenticated: data.authenticated, demo: data.demo, english: TLang.isEnglish(data.locale)))
+        syncSharePass(account: TebyanShareKeychain.wanted(authenticated: data.authenticated, demo: data.demo) ? data.account : nil,
+                      english: TLang.isEnglish(data.locale))
         #endif
     }
 
     #if os(iOS)
-    /// «اشرح لي في تبيان» (the Share extension) reads this from the shared keychain group: present only while someone is
-    /// signed in here, with the page's language. Written only when it changes, so the keychain is not touched on every publish.
-    private var sharedPass: (signedIn: Bool, english: Bool)?
-    private func syncSharePass(_ pass: TebyanSharePass?) {
-        let next = (signedIn: pass != nil, english: pass?.english ?? false)
-        if let sharedPass, sharedPass == next { return }
-        sharedPass = next
-        if let pass { TebyanShareKeychain.write(pass) } else { TebyanShareKeychain.clear() }
+    /// «اشرح لي في تبيان» (the Share extension) reads a pass from the shared keychain group: the signed-in person's
+    /// Firebase ID token, its expiry and the page's language. The app asks the page for it while in front (on sign-in,
+    /// on becoming active, and every few minutes while open) and renews it before it runs out. Gone on sign-out.
+    /// The token is never logged.
+    private var shareAccount: String?
+    private var shareEnglish = false
+    private var shareExp: Date?
+    private var shareFetching = false
+    private var shareCleared = false
+    private var shareTicker: Task<Void, Never>?
+    private var shareObserver: NSObjectProtocol?
+
+    private func syncSharePass(account: String?, english: Bool) {
+        guard let account else {
+            shareAccount = nil; shareExp = nil
+            shareTicker?.cancel(); shareTicker = nil
+            if !shareCleared { TebyanShareKeychain.clear(); shareCleared = true }
+            return
+        }
+        if let old = shareAccount, old != account { TebyanShareKeychain.clear() }   // never the last person's token
+        if account != shareAccount || english != shareEnglish { shareExp = nil }
+        shareAccount = account; shareEnglish = english
+        if shareObserver == nil {
+            shareObserver = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                Task { @MainActor in TebyanNative.shared.refreshSharePass() }
+            }
+        }
+        if shareTicker == nil {
+            shareTicker = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 5 * 60 * 1_000_000_000)
+                    self?.refreshSharePass()
+                }
+            }
+        }
+        refreshSharePass()
+    }
+
+    /// Asks the page for a token when there is none yet or the one left is near its end.
+    func refreshSharePass() {
+        guard let account = shareAccount, !shareFetching,
+              UIApplication.shared.applicationState == .active,
+              let webView = ShellModel.shared.bridge.webView else { return }
+        let now = Date()
+        if let exp = shareExp, exp.timeIntervalSince(now) > TebyanShareKeychain.refreshMargin { return }
+        let english = shareEnglish
+        let force = shareExp != nil   // the one we left is nearly done: make Firebase mint a new one
+        shareFetching = true
+        Task { @MainActor in
+            let any = try? await webView.callAsyncJavaScript(TebyanShareKeychain.pageScript,
+                                                             arguments: ["host": TebyanExplain.site.host ?? "", "force": force],
+                                                             in: nil, contentWorld: .page)
+            self.shareFetching = false
+            guard self.shareAccount == account, self.shareEnglish == english,
+                  let pass = TebyanShareKeychain.pass(fromPage: any, english: english) else { return }
+            TebyanShareKeychain.write(pass)
+            self.shareExp = pass.exp
+            self.shareCleared = false
+        }
     }
     #endif
 

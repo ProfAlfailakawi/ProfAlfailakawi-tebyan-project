@@ -146,3 +146,27 @@ export function registerNativeRequest(perform: (input: NativeRequestInput) => Pr
     if ((window as any).__nativeRequest === fn) delete (window as any).__nativeRequest;
   };
 }
+
+export type ShareToken = { idToken: string; exp: number };
+
+/**
+ * «اشرح لي في تبيان» (Share extension): the app asks the page, while it is in front, for the signed-in person's
+ * Firebase ID token and its expiry (seconds since 1970), and leaves them in the app's shared keychain group for the
+ * extension's `Authorization: Bearer`. `force` (the app's copy is near its end) mints a new one. `get` returns null when nobody is signed in (or in the demo). The token is
+ * handed to native only, never logged or stored by the page.
+ */
+export function registerShareToken(get: (force: boolean) => Promise<ShareToken | null>) {
+  if (typeof window === 'undefined') return () => {};
+  const fn = async (force?: unknown): Promise<ShareToken | null> => {
+    try {
+      const t = await get(force === true);
+      return t && typeof t.idToken === 'string' && t.idToken && Number.isFinite(t.exp) ? t : null;
+    } catch {
+      return null;
+    }
+  };
+  (window as any).__tebyanShareToken = fn;
+  return () => {
+    if ((window as any).__tebyanShareToken === fn) delete (window as any).__tebyanShareToken;
+  };
+}

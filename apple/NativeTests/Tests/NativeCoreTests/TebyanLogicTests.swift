@@ -312,38 +312,65 @@ final class ParityLogicTests: XCTestCase {
 
 /// «اشرح لي في تبيان» (Share extension): the pass in the shared keychain, and the one request it may make.
 final class SharePassTests: XCTestCase {
-    func testPassOnlyForARealSignedInPerson() {
+    func testPassOnlyForARealSignedInPersonWithAFreshToken() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        XCTAssertEqual(TebyanShareKeychain.pass(authenticated: true, demo: false, english: true, now: now), TebyanSharePass(english: true, at: now))
-        XCTAssertNil(TebyanShareKeychain.pass(authenticated: false, demo: false, english: false, now: now))
-        XCTAssertNil(TebyanShareKeychain.pass(authenticated: true, demo: true, english: false, now: now))
+        XCTAssertTrue(TebyanShareKeychain.wanted(authenticated: true, demo: false))
+        XCTAssertFalse(TebyanShareKeychain.wanted(authenticated: false, demo: false))
+        XCTAssertFalse(TebyanShareKeychain.wanted(authenticated: true, demo: true))
+        let page: [String: Any] = ["idToken": "tok", "exp": NSNumber(value: 1_800_003_600)]
+        let p = try? XCTUnwrap(TebyanShareKeychain.pass(fromPage: page, english: true, now: now))
+        XCTAssertEqual(p?.idToken, "tok")
+        XCTAssertEqual(p?.exp, Date(timeIntervalSince1970: 1_800_003_600))
+        XCTAssertEqual(p?.english, true)
+        XCTAssertNil(TebyanShareKeychain.pass(fromPage: nil, english: false, now: now))
+        XCTAssertNil(TebyanShareKeychain.pass(fromPage: ["idToken": "", "exp": NSNumber(value: 1_800_003_600)], english: false, now: now))
+        XCTAssertNil(TebyanShareKeychain.pass(fromPage: ["idToken": "tok", "exp": NSNumber(value: 1_800_000_030)], english: false, now: now))
     }
 
-    func testPassRoundTripsAndRefusesOtherVersions() {
-        let p = TebyanSharePass(english: false, at: Date(timeIntervalSince1970: 1_800_000_000))
+    func testPassExpiryAndRefresh() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let pass = { (left: TimeInterval) in TebyanSharePass(english: false, idToken: "tok", exp: now.addingTimeInterval(left), at: now) }
+        XCTAssertTrue(pass(3600).usable(now: now))
+        XCTAssertFalse(pass(3600).needsRefresh(now: now))
+        XCTAssertTrue(pass(5 * 60).needsRefresh(now: now))
+        XCTAssertTrue(pass(5 * 60).usable(now: now))
+        XCTAssertFalse(pass(30).usable(now: now))
+        XCTAssertFalse(pass(-1).usable(now: now))
+        XCTAssertFalse(TebyanSharePass(english: false, idToken: "", exp: now.addingTimeInterval(3600), at: now).usable(now: now))
+    }
+
+    func testPassRoundTripsRefusesOtherVersionsAndNeverPrintsTheToken() {
+        let p = TebyanSharePass(english: false, idToken: "secret-token", exp: Date(timeIntervalSince1970: 1_800_003_600), at: Date(timeIntervalSince1970: 1_800_000_000))
         XCTAssertEqual(TebyanShareKeychain.decode(TebyanShareKeychain.encode(p)!), p)
-        XCTAssertNil(TebyanShareKeychain.decode(Data(#"{"v":2,"english":false,"at":1}"#.utf8)))
+        XCTAssertNil(TebyanShareKeychain.decode(Data(#"{"v":1,"english":false,"at":1}"#.utf8)))
         XCTAssertNil(TebyanShareKeychain.decode(Data("not json".utf8)))
-        // No credential travels: the pass holds only these three keys.
         let keys = try? JSONSerialization.jsonObject(with: TebyanShareKeychain.encode(p)!) as? [String: Any]
-        XCTAssertEqual(Set(keys?.keys.map { $0 } ?? []), ["v", "english", "at"])
+        XCTAssertEqual(Set(keys?.keys.map { $0 } ?? []), ["v", "english", "idToken", "exp", "at"])
+        XCTAssertFalse(String(describing: p).contains("secret-token"))
+        XCTAssertFalse(String(reflecting: p).contains("secret-token"))
     }
 
-    func testClipTrimsFoldsAndCaps() {
+    func testClipCutsFirstThenFolds() {
         XCTAssertEqual(TebyanExplain.clip("  نص\n\n\n\nثانٍ  ").text, "نص\n\nثانٍ")
         let long = String(repeating: "ب", count: TebyanExplain.maxCharacters + 50)
         let c = TebyanExplain.clip(long)
         XCTAssertEqual(c.text.count, TebyanExplain.maxCharacters)
         XCTAssertTrue(c.clipped)
         XCTAssertFalse(TebyanExplain.clip("قصير").clipped)
+        // The cut comes first: text past 4000 characters is never sent, even when folding would have made room.
+        let blanky = String(repeating: "\n", count: TebyanExplain.maxCharacters) + "ذيل"
+        let b = TebyanExplain.clip(blanky)
+        XCTAssertTrue(b.clipped)
+        XCTAssertFalse(b.text.contains("ذيل"))
     }
 
     func testRequestGoesToTheSitesOwnEndpointWithOnlyTheText() throws {
-        XCTAssertNil(TebyanExplain.request(text: "   ", english: false))
-        let r = try XCTUnwrap(TebyanExplain.request(text: "التعلّم النشط", english: false))
+        XCTAssertNil(TebyanExplain.request(text: "   ", english: false, idToken: "tok"))
+        XCTAssertNil(TebyanExplain.request(text: "التعلّم النشط", english: false, idToken: ""))
+        let r = try XCTUnwrap(TebyanExplain.request(text: "التعلّم النشط", english: false, idToken: "tok"))
         XCTAssertEqual(r.httpMethod, "POST")
         XCTAssertEqual(r.url?.absoluteString, "https://tebyan.dr-alfailakawi.com/api/ai/generate")
-        XCTAssertNil(r.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertEqual(r.value(forHTTPHeaderField: "Authorization"), "Bearer tok")
         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(r.httpBody)) as? [String: Any])
         XCTAssertEqual(body["model"] as? String, "gemini-2.5-flash")
         let contents = try XCTUnwrap(body["contents"] as? [[String: Any]])
@@ -356,6 +383,7 @@ final class SharePassTests: XCTestCase {
         XCTAssertEqual(TebyanExplain.outcome(status: 200, data: Data(#"{"text":" شرح "}"#.utf8)), .answer("شرح"))
         XCTAssertEqual(TebyanExplain.outcome(status: 200, data: Data(#"{"text":""}"#.utf8)), .failed)
         XCTAssertEqual(TebyanExplain.outcome(status: 429, data: Data()), .busy)
+        XCTAssertEqual(TebyanExplain.outcome(status: 401, data: Data()), .expired)
         XCTAssertEqual(TebyanExplain.outcome(status: 500, data: Data(#"{"text":"x"}"#.utf8)), .failed)
     }
 }

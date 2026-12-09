@@ -9,6 +9,7 @@ import cors from "cors";
 import fs from "fs";
 import { createDeleteAccountHandler } from "./functions/accountDeletion.js";
 import { createReportRippleHandler, createListRippleReportsHandler, isAdminToken, OWNER_UID } from "./functions/rippleModeration.js";
+import { bearerUid, createDailyQuota } from "./functions/aiGuard.js";
 import http2 from "node:http2";
 import {
     createApnsSender,
@@ -1019,10 +1020,20 @@ async function startServer() {
         legacyHeaders: false,
         message: { error: "RATE_LIMITED", message: "عدد الطلبات كبير حالياً، يرجى المحاولة بعد قليل." }
     });
+    // Same per-user daily allowance as functions/index.js, for callers with a verified ID token.
+    const overDailyQuota = createDailyQuota({ max: toPositiveInt(process.env.TEBYAN_AI_DAILY_PER_USER, 150) });
+    const aiDailyQuota = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+        const admin = await getAdmin();
+        const uid = admin ? await bearerUid(req, (t: string) => admin.auth.verifyIdToken(t)) : null;
+        if (uid && overDailyQuota(uid)) {
+            return res.status(429).json({ error: "DAILY_QUOTA", message: "بلغت حدّ الاستخدام اليومي، جرّب غداً." });
+        }
+        next();
+    };
 
     // AI Proxy Route — the audio route hits the same paid Gemini key as
     // /api/ai/generate, so it gets the same per-IP budget.
-    app.post("/api/ai/audio", aiRateLimit, requireAiCaller, async (req, res) => {
+    app.post("/api/ai/audio", aiRateLimit, aiDailyQuota, requireAiCaller, async (req, res) => {
         try {
             const audio = await generateTtsAudio(req.body || {});
             return res.json(audio);
@@ -1044,7 +1055,7 @@ async function startServer() {
         }
     });
 
-    app.post("/api/ai/generate", aiRateLimit, requireAiCaller, async (req, res) => {
+    app.post("/api/ai/generate", aiRateLimit, aiDailyQuota, requireAiCaller, async (req, res) => {
         const { model: requestedModel, contents } = req.body || {};
         const config = sanitizeAiConfig(req.body?.config);
         const modelName = resolveAllowedModel(requestedModel);

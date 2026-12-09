@@ -95,3 +95,28 @@ test('عدّاد المشاهدات من الشاشة الأصلية: POST بم�
   assert.equal(isNativeRequest('GET', '/native/qawl/view'), false);
   assert.equal(isNativeRequest('POST', '/native/qawl/view/x'), false);
 });
+
+test('share token: only a well-formed token reaches native; errors and sign-out give null', async () => {
+  const { registerShareToken } = await import('../src/native/nativeData');
+  const g = globalThis as any;
+  const hadWindow = 'window' in g;
+  if (!hadWindow) g.window = {};
+  try {
+    let forced: boolean | undefined;
+    const off = registerShareToken(async (force) => { forced = force; return { idToken: 'tok', exp: 1_800_003_600 }; });
+    assert.deepEqual(await g.window.__tebyanShareToken(true), { idToken: 'tok', exp: 1_800_003_600 });
+    assert.equal(forced, true);
+    await g.window.__tebyanShareToken('yes');
+    assert.equal(forced, false);
+    off();
+    assert.equal(g.window.__tebyanShareToken, undefined);
+    registerShareToken(async () => null);
+    assert.equal(await g.window.__tebyanShareToken(false), null);
+    registerShareToken(async () => { throw new Error('offline'); });
+    assert.equal(await g.window.__tebyanShareToken(false), null);
+    registerShareToken(async () => ({ idToken: '', exp: 1 }));
+    assert.equal(await g.window.__tebyanShareToken(false), null);
+  } finally {
+    if (!hadWindow) delete g.window; else delete g.window.__tebyanShareToken;
+  }
+});
