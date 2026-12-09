@@ -33,13 +33,52 @@ struct TebyanEntry: TimelineEntry {
     let date: Date
     let item: TebyanDaily?
     let english: Bool
+    /// More than one question to step through: the «التالي» button shows (iOS 17, Home Screen sizes).
+    var canStep = false
+    /// The person stepped past today's question: the header no longer calls it «سؤال اليوم».
+    var stepped = false
+}
+
+// MARK: - «التالي»: another question from the same list, right in the widget (iOS 17)
+//
+// Runs in the widget extension itself: it moves a small cursor kept in the extension's own defaults (no App Group, nothing
+// of the person, only "how many steps past today's question"), and WidgetKit redraws. A new day starts on the day's question.
+
+enum TebyanDailyStore {
+    private static let key = "tebyan.widget.cursor"
+    static func cursor() -> TebyanDailyCursor? {
+        guard let d = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(TebyanDailyCursor.self, from: d)
+    }
+    static func save(_ c: TebyanDailyCursor) {
+        if let d = try? JSONEncoder().encode(c) { UserDefaults.standard.set(d, forKey: key) }
+    }
+    static func offset(on date: Date) -> Int { cursor()?.offset(on: date) ?? 0 }
+}
+
+@available(iOS 17.0, *)
+struct NextDailyQuestionIntent: AppIntent {
+    static var title: LocalizedStringResource = "السؤال التالي"
+    static var description = IntentDescription("يعرض سؤالاً آخر من قول فصل في الودجت.")
+    static var isDiscoverable = false
+
+    func perform() async throws -> some IntentResult {
+        let count = TebyanShared.readBriefing()?.items.count ?? 0
+        guard count > 1 else { return .result() }
+        let now = Date()
+        TebyanDailyStore.save((TebyanDailyStore.cursor() ?? TebyanDailyCursor(day: 0, offset: 0)).advanced(now: now, count: count))
+        return .result()
+    }
 }
 
 struct TebyanProvider: TimelineProvider {
     func placeholder(in context: Context) -> TebyanEntry { TebyanEntry(date: Date(), item: Self.sample, english: false) }
     func getSnapshot(in context: Context, completion: @escaping (TebyanEntry) -> Void) {
         let b = TebyanShared.readBriefing()
-        completion(TebyanEntry(date: Date(), item: b?.item(on: Date()) ?? (context.isPreview ? Self.sample : nil), english: b?.english ?? false))
+        let now = Date()
+        let step = TebyanDailyStore.offset(on: now)
+        completion(TebyanEntry(date: now, item: b?.item(on: now, offset: step) ?? (context.isPreview ? Self.sample : nil),
+                               english: b?.english ?? false, canStep: (b?.items.count ?? 0) > 1, stepped: step != 0))
     }
     /// One entry per coming midnight: the question changes by itself even if the app is not opened.
     func getTimeline(in context: Context, completion: @escaping (Timeline<TebyanEntry>) -> Void) {
@@ -47,9 +86,12 @@ struct TebyanProvider: TimelineProvider {
         let cal = Calendar.current
         let now = Date()
         let start = cal.startOfDay(for: now)
+        let step = TebyanDailyStore.offset(on: now)
         let entries = (0..<7).compactMap { d -> TebyanEntry? in
             guard let day = cal.date(byAdding: .day, value: d, to: start) else { return nil }
-            return TebyanEntry(date: d == 0 ? now : day, item: b?.item(on: day), english: b?.english ?? false)
+            // Today keeps the step the person took with «التالي»; the coming days start on their own question.
+            return TebyanEntry(date: d == 0 ? now : day, item: b?.item(on: day, offset: d == 0 ? step : 0),
+                               english: b?.english ?? false, canStep: (b?.items.count ?? 0) > 1, stepped: d == 0 && step != 0)
         }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
@@ -114,9 +156,30 @@ struct TebyanDailyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The header with «التالي» on its far side (only where the system makes widgets interactive).
+    private var header: some View {
+        HStack(alignment: .center, spacing: 6) {
+            Label(entry.stepped ? (en ? "Qawl Fasl" : "قول فصل") : (en ? "Question of the day" : "سؤال اليوم"), systemImage: "questionmark.bubble")
+                .font(.caption.weight(.semibold)).foregroundStyle(TebyanPalette.gold)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            if #available(iOS 17.0, *), entry.canStep, entry.item != nil {
+                Button(intent: NextDailyQuestionIntent()) {
+                    Image(systemName: "arrow.forward")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(TebyanPalette.night)
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(TebyanPalette.gold))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(en ? "Next question" : "السؤال التالي")
+            }
+        }
+    }
+
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(en ? "Question of the day" : "سؤال اليوم", systemImage: "questionmark.bubble").font(.caption.weight(.semibold)).foregroundStyle(TebyanPalette.gold)
+            header
             Spacer(minLength: 0)
             if let i = entry.item {
                 Text(i.question).font(.subheadline.weight(.bold)).foregroundStyle(.white).lineLimit(5)
@@ -127,7 +190,7 @@ struct TebyanDailyView: View {
 
     private var medium: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(en ? "Question of the day" : "سؤال اليوم", systemImage: "questionmark.bubble").font(.caption.weight(.semibold)).foregroundStyle(TebyanPalette.gold)
+            header
             Spacer(minLength: 0)
             if let i = entry.item {
                 Text(i.question).font(.headline).foregroundStyle(.white).lineLimit(2)

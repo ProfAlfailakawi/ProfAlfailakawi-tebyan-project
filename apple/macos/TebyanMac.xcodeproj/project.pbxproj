@@ -34,6 +34,7 @@
 		EB2A5F196CD1C6C3D1135546 /* TebyanNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73F19ECE30784814FB031F3A /* TebyanNative.swift */; };
 		A45A4C2FEB9475E7E840D99D /* TebyanUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD1CD0C82C3B1A1EC47D02D /* TebyanUI.swift */; };
 		92138013C0E9C831A0EAE567 /* TebyanBriefingBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C86BA904E64C518714C973 /* TebyanBriefingBuild.swift */; };
+		7A11C0DE5A5B1E0000000022 /* TebyanSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000021 /* TebyanSystem.swift */; };
 		DADC0AFE5669315110ED2811 /* TebyanJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52595F615CEBCD6D2D0E5CC /* TebyanJSON.swift */; };
 		C463B6906EF4BD36897948E2 /* TebyanLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2B97C24CA1879ACFAD6A691 /* TebyanLogic.swift */; };
 		672B16B3CDF048235F2BED64 /* TebyanModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0E5DEB63C883C6671ABC0C /* TebyanModels.swift */; };
@@ -69,6 +70,7 @@
 		73F19ECE30784814FB031F3A /* TebyanNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanNative.swift; path = "../ios/App/App/Screens/TebyanNative.swift"; sourceTree = SOURCE_ROOT; };
 		1FD1CD0C82C3B1A1EC47D02D /* TebyanUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanUI.swift; path = "../ios/App/App/Screens/TebyanUI.swift"; sourceTree = SOURCE_ROOT; };
 		D3C86BA904E64C518714C973 /* TebyanBriefingBuild.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanBriefingBuild.swift; path = "../ios/App/App/Screens/Logic/TebyanBriefingBuild.swift"; sourceTree = SOURCE_ROOT; };
+		7A11C0DE5A5B1E0000000021 /* TebyanSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanSystem.swift; path = "../ios/App/App/Screens/Logic/TebyanSystem.swift"; sourceTree = SOURCE_ROOT; };
 		C52595F615CEBCD6D2D0E5CC /* TebyanJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanJSON.swift; path = "../ios/App/App/Screens/Logic/TebyanJSON.swift"; sourceTree = SOURCE_ROOT; };
 		C2B97C24CA1879ACFAD6A691 /* TebyanLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanLogic.swift; path = "../ios/App/App/Screens/Logic/TebyanLogic.swift"; sourceTree = SOURCE_ROOT; };
 		FA0E5DEB63C883C6671ABC0C /* TebyanModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanModels.swift; path = "../ios/App/App/Screens/Logic/TebyanModels.swift"; sourceTree = SOURCE_ROOT; };
@@ -144,6 +146,7 @@
 			isa = PBXGroup;
 			children = (
 				D3C86BA904E64C518714C973 /* TebyanBriefingBuild.swift */,
+				7A11C0DE5A5B1E0000000021 /* TebyanSystem.swift */,
 				C52595F615CEBCD6D2D0E5CC /* TebyanJSON.swift */,
 				C2B97C24CA1879ACFAD6A691 /* TebyanLogic.swift */,
 				FA0E5DEB63C883C6671ABC0C /* TebyanModels.swift */,
@@ -293,6 +296,7 @@
 				EB2A5F196CD1C6C3D1135546 /* TebyanNative.swift in Sources */,
 				A45A4C2FEB9475E7E840D99D /* TebyanUI.swift in Sources */,
 				92138013C0E9C831A0EAE567 /* TebyanBriefingBuild.swift in Sources */,
+				7A11C0DE5A5B1E0000000022 /* TebyanSystem.swift in Sources */,
 				DADC0AFE5669315110ED2811 /* TebyanJSON.swift in Sources */,
 				C463B6906EF4BD36897948E2 /* TebyanLogic.swift in Sources */,
 				672B16B3CDF048235F2BED64 /* TebyanModels.swift in Sources */,

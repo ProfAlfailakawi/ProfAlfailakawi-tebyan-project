@@ -18,11 +18,35 @@ struct TebyanBriefing: Codable, Equatable {
     var items: [TebyanDaily]
     var english: Bool
 
-    /// The question for a given day: the list turns once a day, in order.
-    func item(on date: Date, calendar: Calendar = .current) -> TebyanDaily? {
+    /// The question for a given day: the list turns once a day, in order. `offset` steps further along the same list
+    /// (the widget's «التالي» button).
+    func item(on date: Date, offset: Int = 0, calendar: Calendar = .current) -> TebyanDaily? {
         guard !items.isEmpty else { return nil }
         let day = calendar.ordinality(of: .day, in: .era, for: date) ?? 0
-        return items[((day % items.count) + items.count) % items.count]
+        let i = day + offset
+        return items[((i % items.count) + items.count) % items.count]
+    }
+}
+
+/// The widget's «التالي» steps: how far past the day's own question the person has moved, today only. A new day starts
+/// again on that day's question. Kept by the widget extension in its own defaults (no App Group, nothing of the person).
+struct TebyanDailyCursor: Codable, Equatable {
+    var day: Int
+    var offset: Int
+
+    static func day(of date: Date, calendar: Calendar = .current) -> Int {
+        calendar.ordinality(of: .day, in: .era, for: date) ?? 0
+    }
+
+    /// The offset that applies on that date: zero on any other day than the one it was set.
+    func offset(on date: Date, calendar: Calendar = .current) -> Int {
+        day == Self.day(of: date, calendar: calendar) ? offset : 0
+    }
+
+    /// One step further today, wrapping around a list of `count` questions.
+    func advanced(now: Date, count: Int, calendar: Calendar = .current) -> TebyanDailyCursor {
+        let n = max(count, 1)
+        return TebyanDailyCursor(day: Self.day(of: now, calendar: calendar), offset: (offset(on: now, calendar: calendar) + 1) % n)
     }
 }
 

@@ -1,0 +1,10 @@
+/* Arabic phrases for Siri and Shortcuts (TebyanShortcuts in TebyanAppIntents.swift). */
+"Ask ${applicationName}" = "اسأل ${applicationName}";
+"Prepare a question in ${applicationName}" = "جهّز سؤالاً في ${applicationName}";
+"Search ${applicationName}" = "ابحث في ${applicationName}";
+"Search Qawl Fasl in ${applicationName}" = "ابحث في قول فصل في ${applicationName}";
+"Open ${answer} in ${applicationName}" = "افتح ${answer} في ${applicationName}";
+"Show ${answer} in ${applicationName}" = "اعرض ${answer} في ${applicationName}";
+"Open my library in ${applicationName}" = "افتح مكتبتي في ${applicationName}";
+"Show my saved answers in ${applicationName}" = "اعرض أجوبتي المحفوظة في ${applicationName}";
+"Open ${section} in ${applicationName}" = "افتح ${section} في ${applicationName}";
