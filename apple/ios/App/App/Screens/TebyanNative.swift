@@ -338,6 +338,9 @@ final class TebyanNative: ObservableObject {
     /// the field of «اسأل», never further: the person presses «تشغيل», and the AI consent is asked for first as always.
     /// When the native «اسأل» cannot show (a sign-in, another language, «افتح في الويب»), the web «اسأل» is filled instead,
     /// again only filled (src/lib/askPrefill.ts).
+    /// «اشرح لي»: «اسأل» opens with «اشرح لي ببساطة:» written in the field, ready for the person's own words.
+    func openExplain() { prefillAsk(TText.explainSeed(english: english)) }
+
     func prefillAsk(_ text: String, persona: String? = nil) {
         let t = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
         guard !t.isEmpty else { openAskFocused(); return }

@@ -3,6 +3,10 @@ import Foundation
 // MARK: - Text: Arabic matching exactly as the page does it, bidi isolation, digits
 
 enum TText {
+    /// «اشرح لي» (Control Center, the Mac menu bar): the words written at the start of the «اسأل» field. The person
+    /// completes the question and presses «تشغيل»; nothing is sent from the control. Arabic matches `searchPrefixes`.
+    static func explainSeed(english: Bool) -> String { english ? "Explain simply:" : "اشرح لي ببساطة:" }
+
     // MARK: Matching (src/services/instantSearch.ts normalizeArabic + src/lib/qawlSearch.ts)
 
     /// Fold Arabic into a canonical, diacritic-free, punctuation-free form (the page's `normalizeArabic`).

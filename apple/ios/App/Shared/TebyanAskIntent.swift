@@ -14,10 +14,32 @@ struct OpenAskTebyanIntent: AppIntent {
     static var description = IntentDescription("يفتح شاشة السؤال في تبيان وحقل الكتابة جاهز.")
     static var openAppWhenRun = true
     static var isDiscoverable = false
+    /// iOS 26+: the declaration the system reads (`openAppWhenRun` above serves iOS 18–25).
+    @available(iOS 26.0, macOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     func perform() async throws -> some IntentResult {
         #if !TEBYAN_WIDGETS_EXTENSION
         await MainActor.run { TebyanNative.shared.openAskFocused() }
+        #endif
+        return .result()
+    }
+}
+
+/// «اشرح لي» from Control Center: «اسأل» opens with «اشرح لي ببساطة:» written in the field. The person finishes the
+/// question and presses «تشغيل» (the AI consent is asked first, as always). Nothing is sent from the control.
+@available(iOS 18.0, macOS 15.0, *)
+struct OpenExplainTebyanIntent: AppIntent {
+    static var title: LocalizedStringResource = "اشرح لي في تبيان"
+    static var description = IntentDescription("يفتح «اسأل تبيان» وفي الحقل «اشرح لي ببساطة:» لتكمل سؤالك بنفسك.")
+    static var openAppWhenRun = true
+    static var isDiscoverable = false
+    @available(iOS 26.0, macOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
+
+    func perform() async throws -> some IntentResult {
+        #if !TEBYAN_WIDGETS_EXTENSION
+        await MainActor.run { TebyanNative.shared.openExplain() }
         #endif
         return .result()
     }

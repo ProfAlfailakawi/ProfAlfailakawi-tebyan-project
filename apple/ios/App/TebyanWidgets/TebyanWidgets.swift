@@ -10,6 +10,7 @@ struct TebyanWidgetsBundle: WidgetBundle {
     var body: some Widget {
         TebyanDailyWidget()
         if #available(iOSApplicationExtension 18.0, *) { AskTebyanControl() }
+        if #available(iOSApplicationExtension 18.0, *) { ExplainTebyanControl() }
         if #available(iOS 16.2, *) { TebyanListenLiveActivity() }
     }
 }
@@ -26,6 +27,20 @@ struct AskTebyanControl: ControlWidget {
         }
         .displayName("اسأل تبيان")
         .description("افتح شاشة السؤال في تبيان.")
+    }
+}
+
+/// «اشرح لي»: the Ask screen with «اشرح لي ببساطة:» in the field (OpenExplainTebyanIntent); nothing is sent by itself.
+@available(iOSApplicationExtension 18.0, *)
+struct ExplainTebyanControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "TebyanExplain") {
+            ControlWidgetButton(action: OpenExplainTebyanIntent()) {
+                Label("اشرح لي", systemImage: "lightbulb")
+            }
+        }
+        .displayName("اشرح لي")
+        .description("افتح «اسأل تبيان» على «اشرح لي ببساطة:» لتكمل سؤالك.")
     }
 }
 

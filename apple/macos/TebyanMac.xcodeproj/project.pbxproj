@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		59B893FB73AB644F01D1F35E /* MacMenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4CBEF9CC019F846A63CC61 /* MacMenuBar.swift */; };
 		B32972004DC7601696E64A4F /* TebyanMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE86348BDBE25ACE2068E75 /* TebyanMacApp.swift */; };
 		5632070FB0E7467CC630CC7F /* MacShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 071860298EDC11270CA95CEE /* MacShell.swift */; };
 		BE76DEEDF0AAF224A87A7BBB /* MacWebHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9603A983B6380905D0931C8 /* MacWebHost.swift */; };
@@ -44,6 +45,7 @@
 
 /* Begin PBXFileReference section */
 		7EE86348BDBE25ACE2068E75 /* TebyanMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanMacApp.swift; sourceTree = "<group>"; };
+		CD4CBEF9CC019F846A63CC61 /* MacMenuBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMenuBar.swift; sourceTree = "<group>"; };
 		071860298EDC11270CA95CEE /* MacShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacShell.swift; sourceTree = "<group>"; };
 		D9603A983B6380905D0931C8 /* MacWebHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWebHost.swift; sourceTree = "<group>"; };
 		4A6F88DCCA922DFD96D2A4E7 /* MacWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWorkspace.swift; sourceTree = "<group>"; };
@@ -171,6 +173,7 @@
 			isa = PBXGroup;
 			children = (
 				7EE86348BDBE25ACE2068E75 /* TebyanMacApp.swift */,
+				CD4CBEF9CC019F846A63CC61 /* MacMenuBar.swift */,
 				071860298EDC11270CA95CEE /* MacShell.swift */,
 				D9603A983B6380905D0931C8 /* MacWebHost.swift */,
 				4A6F88DCCA922DFD96D2A4E7 /* MacWorkspace.swift */,
@@ -270,6 +273,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B32972004DC7601696E64A4F /* TebyanMacApp.swift in Sources */,
+				59B893FB73AB644F01D1F35E /* MacMenuBar.swift in Sources */,
 				5632070FB0E7467CC630CC7F /* MacShell.swift in Sources */,
 				BE76DEEDF0AAF224A87A7BBB /* MacWebHost.swift in Sources */,
 				166E966BBB410DAF30CC353F /* MacWorkspace.swift in Sources */,
