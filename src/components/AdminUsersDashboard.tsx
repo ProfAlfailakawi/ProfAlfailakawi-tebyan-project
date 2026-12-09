@@ -8,6 +8,7 @@ import { IS_DEMO_MODE } from '../lib/demoMode';
 import { DEMO_USERS } from '../data/demoAdmin';
 import { Users, Trash2, Edit2, Shield, X, KeyRound, Save, Activity, FileText, Ban, CheckCircle, Award, Lightbulb } from 'lucide-react';
 import { notify } from '../lib/notify';
+import { hapticError, hapticSuccess } from '../lib/nativeHaptics';
 
 export default function AdminUsersDashboard() {
   const { profile, user, loading: authLoading } = useAuth();
@@ -68,10 +69,12 @@ export default function AdminUsersDashboard() {
         status: editFormData.status,
         adminNotes: editFormData.adminNotes
       });
+      hapticSuccess();
       setActionMessage('تم حفظ التعديلات بنجاح.');
       setTimeout(() => closeEditModal(), 1500);
     } catch (error: any) {
       console.error(error);
+      hapticError();
       setActionMessage('حدث تعثر بسيط في الحفظ، سنحاول مرة أخرى لاحقاً.');
     }
   };

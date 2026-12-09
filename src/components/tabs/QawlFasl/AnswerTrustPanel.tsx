@@ -3,6 +3,7 @@ import { BookMarked, CalendarCheck2, Flag, Loader2, CheckCircle2, UserCheck, X }
 import { getAnswerTrust, formatArabicDate, isQawlApproved } from '../../../lib/qawlTrust';
 import { qawlFaslService } from '../../../services/qawlFaslService';
 import type { QawlFaslQuestion } from './types';
+import { hapticError, hapticSuccess } from '../../../lib/nativeHaptics';
 
 /**
  * طبقة التحقق لكل جواب في «القول الفصل»: المصادر، من راجعه، آخر مراجعة،
@@ -113,9 +114,11 @@ function ReportDialog({ question, onClose }: { question: QawlFaslQuestion; onClo
         note,
         contact,
       });
+      hapticSuccess();
       setState('done');
     } catch (err) {
       console.error('[AnswerReport] submit failed:', err);
+      hapticError();
       setState('error');
     }
   };

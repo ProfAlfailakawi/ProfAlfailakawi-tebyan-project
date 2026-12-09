@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import localforage from 'localforage';
 import { IS_DEMO_MODE } from '../lib/demoMode';
 import { DEMO_KIDS, DEMO_SAVED_LIBRARY } from '../data/demoFixtures';
+import { hapticSuccess } from '../lib/nativeHaptics';
 
 export interface Child {
   id: string;
@@ -73,7 +74,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setUserStyle = (style: 'practical' | 'analytical' | 'simulation') => 
     setPreferences(p => ({ ...p, userStyle: style }));
 
-  const addToLibrary = (item: any, tabId?: string) => setPreferences(p => {
+  const addToLibrary = (item: any, tabId?: string) => { hapticSuccess(); setPreferences(p => {
     let newItem = item;
     if (item && typeof item === 'object' && tabId) {
       newItem = { ...item, tabId };
@@ -88,7 +89,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     if (isDuplicate) return p;
     return { ...p, savedLibrary: [...p.savedLibrary, newItem] };
-  });
+  }); };
 
   const removeFromLibrary = (itemToRemove: any) => setPreferences(p => {
     if (!p.savedLibrary || !Array.isArray(p.savedLibrary)) {

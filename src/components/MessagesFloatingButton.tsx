@@ -7,6 +7,7 @@ import { db } from '../lib/firebase';
 import { CONTACT_LIMITS, buildContactRequest, sendContactRequest } from '../lib/contactRequest';
 import { TebyanTooltip } from './TebyanTooltip';
 import { SmartIconWrapper } from './common/SmartIconGuidance';
+import { hapticError, hapticSuccess } from '../lib/nativeHaptics';
 
 export function MessagesFloatingButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -31,9 +32,11 @@ export function MessagesFloatingButton() {
     setIsSending(false);
     if (!result.ok) {
       console.error(result.error);
+      hapticError();
       setSendFailed(true);
       return;
     }
+    hapticSuccess();
     setIsSent(true);
     setName('');
     setEmail('');

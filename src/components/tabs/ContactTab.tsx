@@ -7,6 +7,7 @@ import { CONTACT_LIMITS, buildContactRequest, sendContactRequest } from '../../l
 import { cn } from '../../lib/utils';
 import { TabHeader } from '../TabHeader';
 import { getServiceName, getServiceNameBilingual } from '../../constants/serviceRegistry';
+import { hapticError, hapticSuccess } from '../../lib/nativeHaptics';
 
 export const ContactTab = ({ language }: { language: string }) => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -30,10 +31,12 @@ export const ContactTab = ({ language }: { language: string }) => {
     );
     if (!result.ok) {
       console.error('Error submitting contact form:', result.error);
+      hapticError();
       setStatus('error');
       return;
     }
 
+    hapticSuccess();
     setStatus('success');
     setFormData({ name: '', email: '', message: '' });
 

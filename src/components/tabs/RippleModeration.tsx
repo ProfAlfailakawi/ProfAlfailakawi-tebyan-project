@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { MODERATION_EMAIL, REPORT_REASONS, reportRipple, type ReportReason } from '../../lib/rippleReport';
+import { hapticError, hapticSuccess } from '../../lib/nativeHaptics';
 
 const REASON_LABELS: Record<ReportReason, { ar: string; en: string }> = {
   spam: { ar: 'محتوى مزعج (سبام)', en: 'Spam' },
@@ -35,9 +36,11 @@ export const RippleReportDialog = ({ rippleId, language, onClose, onResult }: {
     setSending(true);
     try {
       await reportRipple(rippleId, reason, note);
+      hapticSuccess();
       onResult(ar ? 'تم استلام بلاغك وسيراجعه المشرفون. شكراً لك.' : 'Report received. Our moderators will review it. Thank you.', 'success');
       onClose();
     } catch {
+      hapticError();
       onResult(ar ? 'تعذّر إرسال البلاغ، حاول مرة أخرى.' : 'Could not send the report, please try again.', 'error');
       setSending(false);
     }
