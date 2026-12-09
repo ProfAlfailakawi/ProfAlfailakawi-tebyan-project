@@ -57,7 +57,8 @@ final class TebyanSystemIndexTests: XCTestCase {
 
     func testSectionsMapToTheShellDestinations() {
         XCTAssertEqual(TShortcutSection.allCases.map(\.destination), ["qawlfasl", "mylibrary", "ask", "discover"])
-        for s in TShortcutSection.allCases { XCTAssertNotNil(TScreen.screen(for: s.destination)) }
+        // Shortcuts open shell destinations (ShellModel.open): «قول فصل» is native, the other three are web pages in the shell.
+        XCTAssertEqual(TShortcutSection.allCases.filter { TScreen.screen(for: $0.destination) != nil }.map(\.destination), ["qawlfasl"])
     }
 }
 

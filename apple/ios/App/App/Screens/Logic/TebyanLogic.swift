@@ -46,8 +46,15 @@ struct TPageData: Equatable {
 enum TScreen: String, Hashable {
     case qawl, library, ask, services
 
+    /// Hybrid parity (design/wow, Dec 2026): «اسأل», «مكتبتي» and «كل الخدمات» are the web pages inside the shell,
+    /// because the web has more (Ask's six answer styles, the library gallery, the services arcade) and looks better.
+    /// «قول فصل» stays native: its answer screen owns the listen Live Activity, the widget and Spotlight.
+    static let nativeDestinations: Set<String> = ["qawlfasl"]
+
     static func screen(for id: String) -> TScreen? {
-        switch TPageData.normalize(id) {
+        let key = TPageData.normalize(id)
+        guard nativeDestinations.contains(key) else { return nil }
+        switch key {
         case "qawlfasl": return .qawl
         case "mylibrary": return .library
         case "ask": return .ask
@@ -76,7 +83,7 @@ enum TAskHandoff: Equatable {
     static let prefillMark = "[PREFILL]"
 
     static func route(_ text: String, settled: Bool, supported: Bool, webForced: Set<String>) -> TAskHandoff {
-        if settled, supported, !webForced.contains("ask") { return .native }
+        if settled, supported, !webForced.contains("ask"), TScreen.screen(for: "ask") != nil { return .native }
         return .web(context: webContext(text))
     }
 

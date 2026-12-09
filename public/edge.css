@@ -1,0 +1,21 @@
+/* Tebyan edge pages (privacy, terms, 404) in the app's identity: «مشكاة ومخطوطة».
+   Paper + lapis ink + lamp gold; Alexandria body, Amiri for the one big title.
+   Theme follows the app's choice (tebyan_theme_pref_v1) or the device. */
+:root{--ink:#1b2a52;--muted:#56607a;--bg:#f5f6f9;--surface:#fff;--line:rgba(27,42,82,.10);--lapis:#35539a;--gold:#b98a2c;--gold-ink:#7a5710;color-scheme:light}
+html.theme-dark{--ink:#e8ecf7;--muted:#a9b4d0;--bg:#0f1630;--surface:#172142;--line:rgba(201,211,239,.14);--lapis:#8fa8e0;--gold:#d9b25a;--gold-ink:#e6c27a;color-scheme:dark}
+body{background:var(--bg)!important;color:var(--ink)!important;font:16px/1.9 "Alexandria",system-ui,sans-serif!important}
+.edge-brand{max-width:760px;margin:0 auto;padding:18px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.edge-brand a{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 18px/1 "Amiri",serif}
+.edge-brand img{width:36px;height:36px;border-radius:10px}
+.edge-brand .edge-home{font:600 14px/1 "Alexandria",sans-serif;color:var(--lapis);min-height:44px;display:inline-flex;align-items:center}
+main{max-width:760px;margin:18px auto 0!important;background:var(--surface);border:1px solid var(--line);
+  border-radius:min(380px,50%) min(380px,50%) 24px 24px / 120px 120px 24px 24px;padding:72px clamp(18px,5vw,48px) 40px}
+h1{font-family:"Amiri",serif!important;font-weight:700;font-size:clamp(1.7rem,6vw,2.3rem)!important;line-height:1.35;text-align:center;margin:0 0 8px}
+h1::after{content:"";display:block;width:56px;height:2px;border-radius:2px;margin:12px auto 0;background:var(--gold)}
+h1+p{text-align:center;color:var(--muted);font-size:14px}
+h2{font-size:1.1rem!important;font-weight:700;border-top:1px solid var(--line)!important}
+a{color:var(--lapis)}
+p,li{color:var(--ink)}
+[style*="opacity"]{opacity:1!important;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){main{animation:edge-in 260ms cubic-bezier(.2,.7,.2,1) both}@keyframes edge-in{from{opacity:0;transform:translateY(8px)}}}
+@media (max-width:480px){main{border-radius:50% 50% 20px 20px / 64px 64px 20px 20px;padding-top:56px}}

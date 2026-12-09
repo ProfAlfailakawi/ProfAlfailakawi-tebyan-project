@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft,
   BookOpenText,
   Grid3X3,
   LibraryBig,
@@ -20,6 +19,7 @@ import {
   type ServiceCategory,
 } from "../constants/serviceRegistry";
 import { getServiceIdentity } from "../constants/serviceIdentity";
+import { GateArch } from "./GateArch";
 
 type Props = {
   language: "ar" | "en";
@@ -112,43 +112,52 @@ export const ServiceExplorer: React.FC<Props> = ({
     TEBYAN_SERVICES.some((service) => service.category === category.id),
   );
 
+  /* «رواق الأبواب»: every service is a door in one arcade. Tapping a door plays a
+     short walk-through (the doorway light widens, the others dim), then opens it.
+     Reduced motion opens at once. Navigation is the same handleTabChange. */
+  const [entering, setEntering] = useState<string | null>(null);
+  const busy = useRef(false);
+  const openDoor = useCallback(
+    (id: string) => {
+      if (busy.current) return;
+      const reduce =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) {
+        handleTabChange(id);
+        return;
+      }
+      busy.current = true;
+      setEntering(id);
+      window.setTimeout(() => {
+        handleTabChange(id);
+        busy.current = false;
+        setEntering(null);
+      }, 380);
+    },
+    [handleTabChange],
+  );
+
   const renderCard = (service: (typeof TEBYAN_SERVICES)[number], idx: number) => {
-    const Icon = service.icon;
+    const idn = getServiceIdentity(service.id);
     return (
-      <button
-        type="button"
-        key={service.id}
-        data-category={service.category}
-        onClick={() => handleTabChange(service.id)}
-        style={{ ["--i" as any]: Math.min(idx, 12), ["--gate" as any]: getServiceIdentity(service.id).accent, ["--gate-dark" as any]: getServiceIdentity(service.id).accentDark }}
-        className="tbn-stagger tebyan-service-card group relative min-h-[132px] overflow-hidden rounded-[24px] border border-[color:var(--tb-sky)]/14 bg-white/90 p-4 text-right shadow-[0_9px_26px_rgba(24,34,49,0.045)] transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-[color:var(--tb-lilac-soft)]/28 hover:shadow-[0_15px_34px_rgba(24,34,49,0.075)] active:scale-[0.985] md:p-5"
-      >
-        <div className="relative flex h-full flex-col">
-          <div className="flex items-start justify-between gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-[color:var(--tb-lilac-soft)]/12 bg-[color:var(--tb-c-f4f0f8)] text-[color:var(--tb-lilac-deep)] transition-colors group-hover:bg-[#8E7AAE] group-hover:text-white">
-              <Icon className="h-5 w-5" strokeWidth={1.6} />
-            </span>
-          </div>
-          <h3 className="tebyan-service-card-title mt-3 text-[15px] font-black leading-6 text-navy md:text-base">
-            {getServiceLabel(service, language)}
-          </h3>
-          <p className="tebyan-service-card-brand mt-0.5 text-xs font-bold text-lilac">
-            {getServiceBrand(service, language)}
-          </p>
-          <p className="tebyan-service-card-description mt-1.5 flex-1 text-sm font-medium leading-6 text-ink-mute">
-            {getServiceDescription(service, language)}
-          </p>
-          <span className="mt-2 inline-flex items-center gap-2 self-end text-[13px] font-black text-navy">
-            <span className="sr-only">{isArabic ? "افتح" : "Open"}</span>
-            <ArrowLeft
-              className={cn(
-                "h-4 w-4 text-lilac transition-transform group-hover:-translate-x-1 rtl:group-hover:-translate-x-1",
-                isArabic ? "" : "rotate-180",
-              )}
-            />
+      <li key={service.id} className="tg-arcade__bay">
+        <button
+          type="button"
+          data-category={service.category}
+          data-entering={entering === service.id ? "" : undefined}
+          onClick={() => openDoor(service.id)}
+          style={{ ["--i" as any]: Math.min(idx, 12), ["--gate" as any]: idn.accent, ["--gate-dark" as any]: idn.accentDark }}
+          className="tg-door tbn-stagger"
+        >
+          <GateArch kind={idn.motif} id={service.id} icon={service.icon} />
+          <span className="tg-door__body">
+            <span className="tg-door__name">{getServiceLabel(service, language)}</span>
+            <span className="tg-door__brand">{getServiceBrand(service, language)}</span>
+            <span className="tg-door__desc">{getServiceDescription(service, language)}</span>
           </span>
-        </div>
-      </button>
+        </button>
+      </li>
     );
   };
 
@@ -166,8 +175,8 @@ export const ServiceExplorer: React.FC<Props> = ({
         </h1>
         <p className="tebyan-service-intro mx-auto mt-2 max-w-2xl text-sm font-bold leading-7 text-ink-mute md:mt-4 md:text-lg md:leading-8">
           {isArabic
-            ? "اختر الخدمة التي تقرّبك من هدفك، أو اكتب حاجتك بكلماتك."
-            : "Pick the service that fits your goal, or type your need in your own words."}
+            ? "لكل خدمة بابٌ في هذا الرواق. اختر بابك، أو اكتب حاجتك بكلماتك."
+            : "Every service is a door in this arcade. Pick yours, or type your need in your own words."}
         </p>
       </header>
 
@@ -209,8 +218,8 @@ export const ServiceExplorer: React.FC<Props> = ({
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-black transition-colors",
                   active
-                    ? "border-[color:var(--tb-lilac-soft)] bg-[#8E7AAE] text-white"
-                    : "border-[color:var(--tb-sky)]/18 bg-white text-ink-mute hover:border-[color:var(--tb-lilac-soft)]/30 hover:text-[color:var(--tb-lilac-deep)]",
+                    ? "border-transparent bg-[color:var(--tb-primary)] text-[color:var(--tb-primary-ink)]"
+                    : "border-[color:var(--tb-line)] bg-[color:var(--tb-surface)] text-[color:var(--tb-muted)] hover:text-[color:var(--tb-primary)]",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -223,15 +232,15 @@ export const ServiceExplorer: React.FC<Props> = ({
 
       </div>
 
-      <div className="tebyan-service-directory mx-auto mt-7 max-w-5xl md:mt-9">
+      <div className="tebyan-service-directory tg-riwaq mx-auto mt-7 max-w-5xl md:mt-9" data-entering={entering ? "" : undefined}>
         {isSearching ? (
           <>
             <h2 className="mb-4 text-lg font-black text-navy md:text-2xl">
               {isArabic ? `نتائج “${query.trim()}”` : `Results for “${query.trim()}”`}
             </h2>
-            <div className="tebyan-service-grid grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="tg-arcade">
               {filteredServices.map(renderCard)}
-            </div>
+            </ul>
           </>
         ) : (
           visibleCategories.map((category) => {
@@ -239,8 +248,8 @@ export const ServiceExplorer: React.FC<Props> = ({
             const items = filteredServices.filter((service) => service.category === category.id);
             return (
               <section key={category.id} className="mb-9" aria-labelledby={`cat-${category.id}`}>
-                <div className="mb-3 flex items-start gap-3 text-right">
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color:var(--tb-c-f4f0f8)] text-[color:var(--tb-lilac-deep)]">
+                <div className="tg-beam mb-3 flex items-start gap-3 text-start">
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color:var(--tbe-lapis-mist)] text-[color:var(--tb-primary)]">
                     <CategoryIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
@@ -252,9 +261,9 @@ export const ServiceExplorer: React.FC<Props> = ({
                     </p>
                   </div>
                 </div>
-                <div className="tebyan-service-grid grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                <ul className="tg-arcade">
                   {items.map(renderCard)}
-                </div>
+                </ul>
               </section>
             );
           })
