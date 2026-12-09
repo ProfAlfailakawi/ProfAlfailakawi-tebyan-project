@@ -554,6 +554,16 @@ extension View {
         #endif
     }
 
+    /// A sheet on the Mac has no size of its own (it shrinks to its content, or a scroll view collapses it), so each
+    /// one is given a real window size there. iOS sheets are untouched.
+    @ViewBuilder func tMacSheetSize(minWidth: CGFloat = 460, idealWidth: CGFloat = 560, minHeight: CGFloat = 420, idealHeight: CGFloat = 620) -> some View {
+        #if os(macOS)
+        frame(minWidth: minWidth, idealWidth: idealWidth, minHeight: minHeight, idealHeight: idealHeight)
+        #else
+        self
+        #endif
+    }
+
     /// The page while a native screen is drawn above it. On the Mac the web view is an AppKit view inside the SwiftUI
     /// window, so it is also made fully transparent there: it stays in the window (the page keeps serving the native
     /// screens) but can never show through or take a click. iOS keeps its layering exactly as it was.

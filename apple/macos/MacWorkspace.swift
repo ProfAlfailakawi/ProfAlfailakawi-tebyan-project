@@ -86,10 +86,29 @@ struct MacWorkspace: View {
             native.openQuestionID = id
             model.open("qawlfasl")
         case .ask(let text):
-            native.askSeed = text
-            native.openAskFocused()
+            switch TAskHandoff.route(text, settled: native.settled, supported: native.supported, webForced: native.webForced) {
+            case .native:
+                native.askSeed = text
+                native.openAskFocused()
+                // The page may still land elsewhere (a sign-in, another language): then the text goes to the web «اسأل».
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                    guard native.askSeed == text, native.showsNative(for: "ask") == nil else { return }
+                    prefillWebAsk(text)
+                }
+            case .web:
+                prefillWebAsk(text)
+            }
         }
         ask.reset()
+    }
+
+    /// The native «اسأل» is not on screen: clear its latches (nothing waits to surprise it later) and fill the web
+    /// «اسأل» instead. Only filled, never sent: the person presses «تشغيل», and the page asks for AI consent first.
+    private func prefillWebAsk(_ text: String) {
+        native.askSeed = nil
+        native.askFocusPending = false
+        let api = native.api, context = TAskHandoff.webContext(text)
+        Task { try? await api.sendIgnoringBody("POST", "/native/open", json: ["tab": "ask", "context": context]) }
     }
 
     // MARK: Toolbar

@@ -3,6 +3,7 @@ import { MessageCircleQuestion, Lightbulb, Network, BookOpenText, Hourglass, Scr
 import { DoorShell, DoorMode } from "./DoorShell";
 import { TebyanLoader } from "../ui/TebyanLoader";
 import { getServiceName } from "../../constants/serviceRegistry";
+import { readAskPrefill } from "../../lib/askPrefill";
 
 /**
  * باب «اسأل تبيان» — ست خدمات قديمة صارت أنماط جواب على صندوق واحد:
@@ -59,7 +60,9 @@ export const AskTebyanDoor = ({
     MODES.some((m) => m.id === initialMode) ? (initialMode as string) : "counsel",
   );
 
-  const common = { language, handleTabChange, initialValue } as any;
+  // A prefill (the Mac app's ask field) only fills the counsel field: no mode runs it on its own.
+  const { text: seed, prefillOnly } = readAskPrefill(initialValue);
+  const common = { language, handleTabChange, initialValue: prefillOnly ? undefined : seed } as any;
 
   return (
     <DoorShell
@@ -73,7 +76,7 @@ export const AskTebyanDoor = ({
       language={language}
     >
       <Suspense fallback={<Fallback />}>
-        {mode === "counsel" && <OracleTab {...common} />}
+        {mode === "counsel" && <OracleTab {...common} initialValue={seed || undefined} autoRun={!prefillOnly} />}
         {mode === "simplify" && <ConceptsTab {...common} />}
         {mode === "map" && <MindMapTab {...common} />}
         {mode === "story" && <StoryTab {...common} />}

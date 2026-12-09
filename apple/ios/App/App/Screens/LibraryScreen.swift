@@ -64,7 +64,7 @@ struct LibraryScreen: View {
             .toolbar { TMenu(screen: .library) { Task { await library.load(force: true) } } }
             .qawlDestinations()
             .tToast($toast)
-            .sheet(item: $reading) { item in OracleReadSheet(item: item) }
+            .sheet(item: $reading) { item in OracleReadSheet(item: item).tMacSheetSize(minWidth: 520, idealWidth: 680, minHeight: 480, idealHeight: 720) }
             .confirmationDialog(en ? "Remove this item from your library?" : "إزالة هذا العنصر من مكتبتك؟", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
                 Button(en ? "Remove" : "إزالة", role: .destructive) {
                     if let item = removing { Task { if await library.remove(item) { toast = en ? "Removed" : "أُزيل" } } }

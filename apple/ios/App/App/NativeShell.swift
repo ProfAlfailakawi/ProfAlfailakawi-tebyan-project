@@ -577,7 +577,6 @@ struct TabsShell: View {
         TabView(selection: Binding(get: { selection }, set: choose)) {
             ForEach(model.tabs) { item in
                 TebyanContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true)
-                    .modifier(AppQuickAccessTipModifier())
                     .tabItem { Label(item.label, systemImage: ShellSymbols.symbol(for: item.id)) }
                     .tag(item.id)
                     .badge(item.badge)
@@ -607,8 +606,6 @@ struct TabsShell: View {
         }
         selection = new
         selectionHaptic()
-        // «المزيد» opened: the hint has done its work and never returns.
-        if new == ShellScript.moreID { AppQuickAccessHint.used() }
         if new == ShellScript.moreID { morePath = [] } else { model.openDestination(new) }
     }
 
@@ -643,6 +640,7 @@ struct MoreView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                AppQuickAccessTipRow(english: native.english)
                 ForEach(model.grouped(model.moreItems), id: \.title) { g in
                     Section(g.title) {
                         ForEach(g.items) { item in
@@ -673,6 +671,8 @@ struct MoreView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .onAppear {
                         selectionHaptic()
+                        // A section of «المزيد» opened: the hint has done its work and never returns.
+                        AppQuickAccessHint.used()
                         // The account sheet and search open over the page the teacher was on.
                         model.openDestination(id)
                     }
@@ -945,14 +945,16 @@ enum ShellDebug {
 
 // MARK: - First-use hint for «المزيد» (TipKit)
 //
-// An inline card that rests at the bottom of a tab's own content, just above the system tab bar. It is not a popover:
-// nothing is presented, so it can never hold up a `.sheet`, and it is laid out inside the content's safe area, so it
-// never covers or moves the bar. Shown once (MaxDisplayCount), and gone for good once closed or once «المزيد» is opened.
+// An inline row at the top of the «المزيد» list, never over a tab's own page: the home tab stays a clean search page.
+// Nothing is presented, so it can never hold up a `.sheet`. Shown once (MaxDisplayCount), and gone for good once
+// closed or once a section of «المزيد» is opened.
 
 @available(iOS 17.0, *)
 private struct AppQuickAccessTip: Tip {
-    var title: Text { Text("أقسام إضافية") }
-    var message: Text? { Text("كل الخدمات والمظهر والحساب تجدها تحت «المزيد».") }
+    let english: Bool
+    var id: String { "AppQuickAccessTip" }
+    var title: Text { Text(english ? "More sections" : "أقسام إضافية") }
+    var message: Text? { Text(english ? "All services, appearance and your account are here in More." : "كل الخدمات والمظهر والحساب تجدها هنا في «المزيد».") }
     var image: Image? { Image(systemName: "ellipsis.circle") }
     var options: [TipOption] { Tips.MaxDisplayCount(1) }
 }
@@ -961,22 +963,18 @@ private struct AppQuickAccessTip: Tip {
 enum AppQuickAccessHint {
     /// The person did what the hint points at.
     static func used() {
-        if #available(iOS 17.0, *) { AppQuickAccessTip().invalidate(reason: .actionPerformed) }
+        if #available(iOS 17.0, *) { AppQuickAccessTip(english: false).invalidate(reason: .actionPerformed) }
     }
 }
 
-private struct AppQuickAccessTipModifier: ViewModifier {
-    @ViewBuilder
-    func body(content: Content) -> some View {
+/// The hint as the first row of the «المزيد» list (nothing at all on iOS 16, or once the tip is spent).
+private struct AppQuickAccessTipRow: View {
+    let english: Bool
+    var body: some View {
         if #available(iOS 17.0, *) {
-            content.overlay(alignment: .bottom) {
-                TipView(AppQuickAccessTip())
-                    .frame(maxWidth: 420)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 10)
-            }
-        } else {
-            content
+            TipView(AppQuickAccessTip(english: english))
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                .listRowBackground(Color.clear)
         }
     }
 }

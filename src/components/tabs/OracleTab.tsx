@@ -23,7 +23,7 @@ const personas = [
   { id: 'government', ar: 'قائد/ة', en: 'Leader' }
 ];
 
-export const OracleTab = React.memo(({ language, initialValue, onValueUsed, handleTabChange }: { language: 'ar' | 'en', initialValue?: string, onValueUsed?: () => void, handleTabChange: any }) => {
+export const OracleTab = React.memo(({ language, initialValue, onValueUsed, handleTabChange, autoRun = true }: { language: 'ar' | 'en', initialValue?: string, onValueUsed?: () => void, handleTabChange: any, autoRun?: boolean }) => {
   const { preferences, addToLibrary, removeFromLibrary } = useUser();
   const { userGender } = useAuth();
   const [input, setInput] = React.useState('');
@@ -35,13 +35,13 @@ export const OracleTab = React.memo(({ language, initialValue, onValueUsed, hand
   React.useEffect(() => {
     if (initialValue) {
       setInput(initialValue);
-      // Auto-run if prompted from another tab
-      setTimeout(() => {
+      // Auto-run if prompted from another tab (never for a prefill: the person presses «تشغيل» themselves)
+      if (autoRun) setTimeout(() => {
         if (runOracleRef.current) runOracleRef.current();
       }, 300);
       if (onValueUsed) onValueUsed();
     }
-  }, [initialValue]);
+  }, [initialValue, autoRun]);
 
   const runOracleRef = React.useRef<() => void>();
 

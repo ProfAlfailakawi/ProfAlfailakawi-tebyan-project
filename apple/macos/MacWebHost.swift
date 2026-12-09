@@ -181,7 +181,11 @@ extension MacWebHost: WKNavigationDelegate {
             // As in the iPhone app: an address outside تبيان opens in the person's browser, never inside the app.
             if let url = action.request.url { NSWorkspace.shared.open(url) }
             decisionHandler(.cancel, preferences)
-        case .cancel:
+        case .redirect(let canonical) where isMain:
+            // A Firebase alias of this site: the same page on the canonical host, where the shim and bridge are injected.
+            decisionHandler(.cancel, preferences)
+            webView.load(URLRequest(url: canonical))
+        case .redirect, .cancel:
             decisionHandler(.cancel, preferences)
         }
     }
@@ -279,7 +283,8 @@ extension MacWebHost: WKUIDelegate {
     /// session, can talk to its opener and can close itself); anything else goes to the person's browser.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         switch MacNavigation.decide(url: action.request.url, isMainFrame: true, site: site) {
-        case .allow:
+        case .allow, .redirect:
+            // An alias is created like the site's own page; its first navigation is then sent to the canonical host.
             let popup = MacPopup(configuration: configuration, features: windowFeatures, host: self, parent: window(for: webView))
             popups.append(popup)
             return popup.webView

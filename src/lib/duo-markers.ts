@@ -8,6 +8,8 @@
  *
  * Safari على الجهاز لا يعلن مفصلًا ولا وضعية، فالقرار بالاتجاه والمقاس وحدهما.
  */
+import { isAppleHandheld } from './appleHandheld';
+
 const root = document.documentElement;
 
 const isApp = (): boolean => {
@@ -24,14 +26,7 @@ const isApp = (): boolean => {
 /* الكشف (كما في schedule-kw بعد لقطات الجهاز الحقيقي 2026-11-20): الخارجية نسبتها ≈1.484، فحدّ 1.48 يسقطها.
    على iPhone أو غلاف iOS تكفي قرينةٌ واحدة: شاشةٌ شبه مربّعة (الضلع القصير 400–720 والنسبة ≤ 1.62؛ كل iPhone
    ≥ 1.78)، أو الشيء نفسه بأبعاد screen.avail*، أو نافذةٌ ضلعها القصير بين 500 و720 (لا iPhone يبلغ 500).
-   وكل iPad ضلعُ شاشته القصير ≥ 744، فلا يُقبل ما زاد على 720. */
-const isAppleHandheld = (): boolean => {
-  try {
-    return /iPhone|iPod/.test(navigator.userAgent) || (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() === 'ios';
-  } catch {
-    return false;
-  }
-};
+   وكل iPad ضلعُ شاشته القصير ≥ 744، فلا يُقبل ما زاد على 720. وتطبيق Mac ليس جهازًا في اليد (appleHandheld.ts). */
 const nearSquare = (a: number, b: number) => { const lo = Math.min(a, b), hi = Math.max(a, b); return lo >= 400 && lo <= 720 && hi / lo <= 1.62; };
 
 const markDevice = () => {

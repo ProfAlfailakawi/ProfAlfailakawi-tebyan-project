@@ -109,7 +109,7 @@ struct AskScreen: View {
             .tInlineTitle()
             .toolbar { TMenu(screen: .ask) {} }
             .tToast($toast)
-            .sheet(isPresented: $model.showConsent) { ConsentSheet(model: model) }
+            .sheet(isPresented: $model.showConsent) { ConsentSheet(model: model).tMacSheetSize(minWidth: 520, idealWidth: 620, minHeight: 560, idealHeight: 680) }
         }
         .task { await library.load() }
         .onAppear { takeSeed(); takeFocus() }

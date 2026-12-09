@@ -13,6 +13,9 @@ enum MacNavigation {
         /// Handed to the person's browser (or mail, phone): never shown inside the app.
         case external
         case cancel
+        /// One of Firebase Hosting's other names for this very site: the page would load there without the shell's
+        /// script and bridge (they answer the canonical host only), so the app goes to the same page on its own host.
+        case redirect(URL)
     }
 
     /// Firebase Hosting's own names for the same site (its auth handler lives there).
@@ -30,6 +33,7 @@ enum MacNavigation {
         if !isMainFrame { return embeddedSchemes.contains(scheme) ? .allow : .cancel }
         switch scheme {
         case "https":
+            if let alias = canonical(url, site: site) { return .redirect(alias) }
             return isFirstParty(host: url.host, site: site) ? .allow : .external
         case "http":
             return .external
@@ -43,6 +47,19 @@ enum MacNavigation {
         default:
             return externalSchemes.contains(scheme) ? .external : .cancel
         }
+    }
+
+    /// The same address on the site's own host when `url` is on one of its Firebase aliases (path, query and fragment
+    /// kept, any port or user info dropped); nil for every other address.
+    static func canonical(_ url: URL, site: URL) -> URL? {
+        guard let host = url.host?.lowercased(), siteAliases.contains(host), let own = site.host,
+              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        parts.scheme = "https"
+        parts.host = own
+        parts.port = nil
+        parts.user = nil
+        parts.password = nil
+        return parts.url
     }
 
     /// The camera and the microphone are offered to تبيان's own pages only, never to a frame from elsewhere.

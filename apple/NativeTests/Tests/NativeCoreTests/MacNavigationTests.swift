@@ -10,8 +10,16 @@ final class MacNavigationTests: XCTestCase {
     func testTheSiteAndItsFirebaseNamesStayInside() {
         XCTAssertEqual(main("https://tebyan.dr-alfailakawi.com/qawl/q1?tab=ask#x"), .allow)
         XCTAssertEqual(main("https://TEBYAN.dr-alfailakawi.com/"), .allow)
-        XCTAssertEqual(main("https://tebyan-app-2026.firebaseapp.com/__/auth/handler"), .allow)
-        XCTAssertEqual(main("https://tebyan-app-2026.web.app/"), .allow)
+    }
+
+    func testFirebaseAliasesGoToTheCanonicalHostInsideTheApp() {
+        XCTAssertEqual(main("https://tebyan-app-2026.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=x#y"),
+                       .redirect(URL(string: "https://tebyan.dr-alfailakawi.com/__/auth/action?mode=resetPassword&oobCode=x#y")!))
+        XCTAssertEqual(main("https://TEBYAN-APP-2026.web.app/"), .redirect(URL(string: "https://tebyan.dr-alfailakawi.com/")!))
+        XCTAssertEqual(main("https://u:p@tebyan-app-2026.web.app:8443/qawl"), .redirect(URL(string: "https://tebyan.dr-alfailakawi.com/qawl")!))
+        XCTAssertNil(MacNavigation.canonical(URL(string: "https://tebyan.dr-alfailakawi.com/")!, site: site))
+        XCTAssertNil(MacNavigation.canonical(URL(string: "https://tebyan-clean-2026.web.app/")!, site: site))
+        XCTAssertEqual(frame("https://tebyan-app-2026.firebaseapp.com/__/auth/iframe"), .allow, "embedded frames are left alone")
     }
 
     func testEverythingElseOnTheMainFrameLeavesForTheBrowser() {

@@ -70,8 +70,8 @@ struct QuestionDetailScreen: View {
         .navigationTitle(en ? "Answer" : "الجواب")
         .background(KitBackdrop().ignoresSafeArea())
         .tToast($toast)
-        .sheet(isPresented: $reporting) { ReportSheet(question: question) { thanks = true } }
-        .sheet(isPresented: $gate.showConsent) { ConsentSheet(model: gate) }
+        .sheet(isPresented: $reporting) { ReportSheet(question: question) { thanks = true }.tMacSheetSize() }
+        .sheet(isPresented: $gate.showConsent) { ConsentSheet(model: gate).tMacSheetSize(minWidth: 520, idealWidth: 620, minHeight: 560, idealHeight: 680) }
         .onAppear { ShellContinuity.shared.answerOpened(id: question.id, title: question.question) }
         .onDisappear { voice.stop(); ShellContinuity.shared.answerClosed(id: question.id) }
         .onChange(of: question.id) { _ in voice.stop(); shadow.reset() }

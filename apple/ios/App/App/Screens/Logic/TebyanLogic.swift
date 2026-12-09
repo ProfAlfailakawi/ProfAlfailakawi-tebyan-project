@@ -66,6 +66,23 @@ enum TScreen: String, Hashable {
     }
 }
 
+/// A question typed in the Mac app's ask field goes to the native «اسأل» when that screen can show, else to the web
+/// «اسأل» as a prefill only (src/lib/askPrefill.ts): the page fills the field and sends nothing on its own.
+enum TAskHandoff: Equatable {
+    case native
+    case web(context: String)
+
+    /// The web's prefill mark; the bridge keeps 400 characters of context, the mark included.
+    static let prefillMark = "[PREFILL]"
+
+    static func route(_ text: String, settled: Bool, supported: Bool, webForced: Set<String>) -> TAskHandoff {
+        if settled, supported, !webForced.contains("ask") { return .native }
+        return .web(context: webContext(text))
+    }
+
+    static func webContext(_ text: String) -> String { prefillMark + String(text.prefix(400 - prefillMark.count)) }
+}
+
 // MARK: - Qawl Fasl categories
 
 struct TCategory: Identifiable, Hashable {

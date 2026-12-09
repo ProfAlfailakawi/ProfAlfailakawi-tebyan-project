@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useAnimation } from 'motion/react';
 import { Box, Sparkles, AlertTriangle, ArrowRight, ShieldCheck, Zap, X, Type, Layers } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { isAppleNativeShell } from '../../lib/appleNativeShell';
+import { isAppleNativeShell, isMacShell } from '../../lib/appleNativeShell';
 import { cameraDeniedMessage } from '../../lib/cameraDeniedMessage';
 import { ai, parseGeminiError } from '../../services/gemini';
 import { getServiceName } from '../../constants/serviceRegistry';
@@ -243,7 +243,7 @@ export const ARTab = ({ language, initialValue, handleTabChange }: any) => {
                    {language === 'ar' ? 'عذراً لا يمكن الوصول للكاميرا' : 'Camera Access Denied'}
                  </h3>
                  <p className="text-white/70 text-sm">
-                   {cameraDeniedMessage(language === 'ar', isAppleNativeShell())}
+                   {cameraDeniedMessage(language === 'ar', isAppleNativeShell(), isMacShell())}
                  </p>
                </div>
              </div>
