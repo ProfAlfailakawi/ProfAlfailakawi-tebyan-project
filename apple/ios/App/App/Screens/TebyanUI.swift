@@ -154,6 +154,9 @@ struct TMenu: ToolbarContent {
                 Button { TebyanNative.shared.forceWeb(screen.destination) } label: { Label(en ? "Open this screen on the web" : "افتح هذه الشاشة في الويب", systemImage: "safari") }
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel(en ? "More options" : "المزيد من الخيارات")
+        }
+        ShellRailSpacer()
+        ToolbarItemGroup(placement: .primaryAction) {
             ShellRailButtons()
         }
     }
