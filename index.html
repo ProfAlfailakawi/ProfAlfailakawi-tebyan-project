@@ -17,6 +17,9 @@
           var root = document.documentElement;
           root.classList.toggle("theme-dark", dark);
           root.style.colorScheme = dark ? "dark" : "light";
+          /* زجاج شريط التنقل (glisse) يقرأ الوضع المحسوم من data-theme؛ والانكسار مكلف على Android. */
+          root.setAttribute("data-theme", dark ? "dark" : "light");
+          if (/Android/i.test(navigator.userAgent)) root.setAttribute("data-glisse-refraction", "off");
           if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0f1630");
         } catch (e) {}
       })();
