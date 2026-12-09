@@ -232,3 +232,62 @@ final class AskHandoffTests: XCTestCase {
         XCTAssertTrue(ctx.hasPrefix(TAskHandoff.prefillMark))
     }
 }
+
+// MARK: - Hybrid parity: home counts, review stepper, answer map, ask styles, service category icons
+
+final class ParityLogicTests: XCTestCase {
+    func testCategoryCountLabelAndShare() {
+        XCTAssertEqual(TCategories.countLabel(12, english: false), "12 حالة مؤكدة")
+        XCTAssertEqual(TCategories.countLabel(0, english: false), "قيد الإعداد")
+        XCTAssertEqual(TCategories.countLabel(0, english: true), "In preparation")
+        XCTAssertEqual(TCategories.share(5, max: 10), 0.5)
+        XCTAssertEqual(TCategories.share(0, max: 0), 0)
+        XCTAssertEqual(TCategories.share(20, max: 10), 1)
+        let qs = [q("a", "س١", category: "المشاعر والذكاء العاطفي"), q("b", "س٢", category: "المشاعر والذكاء العاطفي"), q("c", "س٣", category: "التعلم والمدرسة")]
+        XCTAssertEqual(TCategories.maxCount(TCategories.all(for: qs), from: qs), 2)
+        XCTAssertEqual(TCategories.maxCount([], from: []), 1)
+    }
+
+    func testReviewStepsFollowTheFirstPendingStage() {
+        let rs: TJSON = .object(["educational": .string("approved"), "religious": .string("draft"), "sources": .string("draft")])
+        let t = TTrustLogic.trust(q("a", "س", extra: ["reviewStatus": rs]))
+        XCTAssertEqual(TTrustLogic.reviewSteps(t), [.done, .current, .pending, .pending])
+        let all: TJSON = .object(["educational": .string("approved"), "religious": .string("approved"), "sources": .string("verified")])
+        XCTAssertEqual(TTrustLogic.reviewSteps(TTrustLogic.trust(q("b", "س", extra: ["reviewStatus": all]))), [.done, .done, .done, .done])
+        XCTAssertEqual(TTrustLogic.reviewLabels(english: false), ["التربوية", "الشرعية", "المصادر", "معتمد"])
+    }
+
+    func testAnswerMapNodesAndDecisiveness() {
+        let question = q("a", "س", extra: [
+            "quickAnswer": .object(["sayThis": .string("قل"), "dontSayThis": .string(""), "doThisNow": .string("افعل")]),
+            "byAgeVersions": .array([.object(["age": .string("3-5"), "text": .string("x")]), .object(["age": .string("6-9"), "text": .string("y")])]),
+            "practicalSteps": .array([.string("1"), .string("2"), .string("3")]),
+            "riskLevel": .string("high"),
+        ])
+        let nodes = TTrustLogic.hubNodes(question, trust: TTrustLogic.trust(question))
+        XCTAssertEqual(nodes.map(\.id), ["say", "dont", "do", "age", "steps", "res"])
+        XCTAssertEqual(nodes.map(\.on), [true, false, true, true, true, false])
+        XCTAssertEqual(nodes[3].value, 2)
+        XCTAssertEqual(nodes[4].value, 3)
+        XCTAssertEqual(nodes[3].target, .age)
+        XCTAssertEqual(TTrustLogic.decisiveness(question, english: false), "حذر")
+        XCTAssertEqual(TTrustLogic.decisiveness(q("b", "س"), english: false), "متزن")
+    }
+
+    func testAskStylesMatchTheDoorAndOnlyPrefill() {
+        XCTAssertEqual(TAskModes.all.map(\.id), ["counsel", "simplify", "map", "story", "eras", "reflect"])
+        XCTAssertEqual(TAskModes.all.filter(\.isNative).map(\.id), ["counsel"])
+        let c = TAskModes.webContext(mode: "story", text: "  قصة عن الصبر \n")
+        XCTAssertEqual(c, "[MODE:story][PREFILL]قصة عن الصبر")
+        let long = TAskModes.webContext(mode: "reflect", text: String(repeating: "ب", count: 1000))
+        XCTAssertEqual(long.count, 400)
+        XCTAssertTrue(long.hasPrefix("[MODE:reflect]" + TAskHandoff.prefillMark))
+    }
+
+    func testServiceCategorySymbols() {
+        XCTAssertEqual(TServices.categorySymbol("understand"), "book.pages")
+        XCTAssertEqual(TServices.categorySymbol("decide"), "scalemass")
+        XCTAssertEqual(TServices.categorySymbol(nil), "square.grid.3x3")
+        XCTAssertEqual(TServices.categorySymbol("other"), "square.grid.2x2")
+    }
+}

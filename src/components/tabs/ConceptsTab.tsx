@@ -19,7 +19,7 @@ interface ConceptsTabProps {
   language: 'ar' | 'en';
 }
 
-export const ConceptsTab = React.memo(({ language, initialValue, onValueUsed, handleTabChange }: { language: 'ar' | 'en', initialValue?: string, onValueUsed?: () => void, handleTabChange: any }) => {
+export const ConceptsTab = React.memo(({ language, initialValue, onValueUsed, handleTabChange, autoRun = true }: { language: 'ar' | 'en', initialValue?: string, onValueUsed?: () => void, handleTabChange: any, autoRun?: boolean }) => {
   const { preferences, addToLibrary, removeFromLibrary } = useUser();
   const [input, setInput] = React.useState('');
   const [output, setOutput] = React.useState('');
@@ -55,14 +55,18 @@ export const ConceptsTab = React.memo(({ language, initialValue, onValueUsed, ha
     }
   };
 
+  // A prefill fills the field once; the person's own edits are never written over.
+  const prefilled = React.useRef<string | undefined>(undefined);
   React.useEffect(() => {
     if (initialValue && !output && !isLoading) {
+      if (!autoRun && prefilled.current === initialValue) return;
+      prefilled.current = initialValue;
       setInput(initialValue);
-      // Auto-run simplify
-      handleSimplify(initialValue, false);
+      // Auto-run simplify (never for a prefill: the person presses the button)
+      if (autoRun) handleSimplify(initialValue, false);
       if (onValueUsed) onValueUsed();
     }
-  }, [initialValue, output, isLoading, onValueUsed]);
+  }, [initialValue, output, isLoading, onValueUsed, autoRun]);
 
   React.useEffect(() => {
     if (!isLoading && output) {

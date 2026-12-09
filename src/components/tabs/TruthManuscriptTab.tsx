@@ -10,7 +10,7 @@ import { proxyGenerateContent } from '../../lib/aiProxy';
 import { KnowledgeMemoryService } from '../../services/knowledgeMemoryService';
 import { getServiceName, getServiceNameBilingual } from '../../constants/serviceRegistry';
 
-export const TruthManuscriptTab = React.memo(({ language, handleTabChange, initialValue }: { language: 'ar' | 'en', handleTabChange: any, initialValue?: string }) => {
+export const TruthManuscriptTab = React.memo(({ language, handleTabChange, initialValue, autoRun = true }: { language: 'ar' | 'en', handleTabChange: any, initialValue?: string, autoRun?: boolean }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isRevealed, setIsRevealed] = useState(false);
@@ -105,6 +105,8 @@ export const TruthManuscriptTab = React.memo(({ language, handleTabChange, initi
   };
 
   useEffect(() => {
+    // A prefill (the native «اسأل» style picker) only fills the field: nothing is asked until the person presses «استنبط».
+    if (!autoRun) return;
     if (initialValue) {
       generateWisdom(initialValue);
     } else {

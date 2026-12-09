@@ -11,7 +11,7 @@ import { TebyanLoader, TebyanButtonLoader } from '../ui/TebyanLoader';
 import { ToolEmptyHint } from '../common/ToolEmptyHint';
 import { getServiceName, getServiceNameBilingual } from '../../constants/serviceRegistry';
 
-export const MindMapTab = ({ language, initialValue, onValueUsed, handleTabChange }: { language: string, initialValue?: string, onValueUsed?: () => void, handleTabChange: any }) => {
+export const MindMapTab = ({ language, initialValue, onValueUsed, handleTabChange, autoRun = true }: { language: string, initialValue?: string, onValueUsed?: () => void, handleTabChange: any, autoRun?: boolean }) => {
   const { userGender } = useAuth();
   const [topic, setTopic] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -40,13 +40,18 @@ export const MindMapTab = ({ language, initialValue, onValueUsed, handleTabChang
     }
   };
 
+  // A prefill fills the topic once; the person's own edits are never written over.
+  const prefilled = React.useRef<string | undefined>(undefined);
   React.useEffect(() => {
     if (initialValue && !mindMapData && !isGenerating) {
+      if (!autoRun && prefilled.current === initialValue) return;
+      prefilled.current = initialValue;
       setTopic(initialValue);
-      handleGenerate(initialValue);
+      // A prefill only fills the topic: the person presses the button.
+      if (autoRun) handleGenerate(initialValue);
       if (onValueUsed) onValueUsed();
     }
-  }, [initialValue, mindMapData, isGenerating, onValueUsed]);
+  }, [initialValue, mindMapData, isGenerating, onValueUsed, autoRun]);
 
   React.useEffect(() => {
     if (!isGenerating && mindMapData) {

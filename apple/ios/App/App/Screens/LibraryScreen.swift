@@ -45,6 +45,8 @@ struct LibraryScreen: View {
     @State private var toast: String?
     @State private var removing: LibraryItem?
     @State private var reading: LibraryItem?
+    /// «المعرض الإدراكي» (the web's gallery of framed items) or the plain list; the gallery first, as on the web.
+    @AppStorage("tebyan.library.gallery") private var gallery = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -53,7 +55,7 @@ struct LibraryScreen: View {
                 let items = payload.list
                 ScrollView {
                     VStack(spacing: KitTheme.Space.l) {
-                        if items.isEmpty { empty } else { overview(items); list(items) }
+                        if items.isEmpty { empty } else { overview(items); if gallery { galleryView(items) } else { list(items) } }
                     }
                     .padding(KitTheme.Space.l).tReadable()
                 }
@@ -95,6 +97,16 @@ struct LibraryScreen: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(en ? "Your storehouse of ideas" : "مخزن الأفكار المُلهمة").font(.system(.title3, design: .serif).weight(.bold)).fixedSize(horizontal: false, vertical: true)
                         Text(en ? "Saved answers and paths, kept on this device." : "الأجوبة والمسارات التي حفظتها، محفوظة على هذا الجهاز.").font(.footnote).foregroundStyle(Color.white.opacity(0.86))
+                        // The web's «استكشف تبيان» beside the ring: all the services.
+                        Button { KitHaptics.select(); ShellModel.shared.openDestination("discover") } label: {
+                            Label(en ? "Explore Tebyan" : "استكشف تبيان", systemImage: "square.grid.2x2")
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.white)
+                                .padding(.horizontal, 14).frame(minHeight: 44)
+                                .background(Capsule().fill(Color.white.opacity(0.16)))
+                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.35), lineWidth: 1))
+                        }
+                        .buttonStyle(KitPress())
+                        .padding(.top, 4)
                     }
                 }
             }
@@ -109,6 +121,37 @@ struct LibraryScreen: View {
                     }
                 }.padding(.vertical, 2)
             }
+            Picker(en ? "Display" : "طريقة العرض", selection: $gallery) {
+                Label(en ? "Gallery" : "المعرض", systemImage: "photo.artframe").tag(true)
+                Label(en ? "List" : "قائمة", systemImage: "list.bullet").tag(false)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+        }
+    }
+
+    // MARK: The gallery («المعرض الإدراكي»)
+
+    private func galleryView(_ all: [LibraryItem]) -> some View {
+        let shown = TLibrary.filter(all, type: filter)
+        return VStack(alignment: .leading, spacing: KitTheme.Space.s) {
+            TSectionHeader(title: en ? "The gallery of ideas" : "المعرض الإدراكي", detail: TText.latin(shown.count), symbol: "photo.artframe", tint: TTheme.gold)
+            THScroll {
+                LazyHStack(alignment: .top, spacing: KitTheme.Space.l) {
+                    ForEach(shown) { item in
+                        LibraryCard(item: item, number: item.index + 1, busy: library.busy.contains(item.id), framed: true,
+                                    onRemove: { removing = item }, onRead: { reading = item },
+                                    onWear: { toast = en ? "You have now donned the spirit of this concept." : "لقد ارتديت روح هذا المفهوم الآن." })
+                            .frame(width: typeSize.isAccessibilitySize ? 330 : 290)
+                    }
+                }
+                .padding(.vertical, 14).padding(.horizontal, 4)
+            }
+            .background(
+                // The spotlight over the wall.
+                RadialGradient(colors: [TTheme.goldFill.opacity(0.18), .clear], center: .top, startRadius: 0, endRadius: 320)
+                    .accessibilityHidden(true)
+            )
         }
     }
 
@@ -202,14 +245,20 @@ struct LibraryCard: View {
     let item: LibraryItem
     let number: Int
     let busy: Bool
+    /// A painting in the gallery: a dark frame, a cream matte, serif type and a museum label.
+    var framed = false
     var onRemove: () -> Void
     var onRead: () -> Void
     var onWear: () -> Void
     @Environment(\.tbEnglish) private var en
 
     var body: some View {
+        if framed { painting } else { card }
+    }
+
+    private var card: some View {
         let tint = LibraryTone.color(item.cardType)
-        VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: LibraryTone.symbol(item.cardType)).foregroundStyle(tint)
                 Text(LibraryKinds.cardLabel(item.cardType, english: en)).font(.footnote.weight(.bold)).foregroundStyle(tint)
@@ -236,6 +285,51 @@ struct LibraryCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .kitCard()
         .overlay(alignment: .top) { Capsule().fill(tint.opacity(0.85)).frame(width: 40, height: 3) }
+        .opacity(busy ? 0.5 : 1)
+        .disabled(busy)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// The web's framed «painting»: stone frame, cream matte (light in both appearances, as a painting is), Amiri-like serif.
+    private var painting: some View {
+        let tint = LibraryTone.color(item.cardType)
+        return VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
+                Image(systemName: LibraryTone.symbol(item.cardType)).font(.title3).foregroundStyle(tint)
+                if !item.title.isEmpty {
+                    Text(item.title).font(.system(.title3, design: .serif).weight(.bold)).foregroundStyle(Color(kitHex: "#1C1917"))
+                        .multilineTextAlignment(.leading).lineLimit(4)
+                }
+                if !item.content.isEmpty {
+                    Text(preview).font(.system(.subheadline, design: .serif).italic()).foregroundStyle(Color(kitHex: "#44403C"))
+                        .multilineTextAlignment(.leading).lineLimit(6).lineSpacing(4)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
+            .padding(18)
+            .background(Color(kitHex: "#F7F1E3"))
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color(kitHex: "#1C1917"))
+                    .shadow(color: .black.opacity(0.35), radius: 14, y: 10)
+            )
+            .environment(\.colorScheme, .light)
+            // The museum label under the painting.
+            VStack(alignment: .leading, spacing: 2) {
+                Text((en ? "Item no. " : "العنصر رقم ") + String(format: "%03d", number)).font(.caption.monospacedDigit().weight(.bold)).foregroundStyle(KitTheme.textSecondary)
+                Text(LibraryKinds.cardLabel(item.cardType, english: en)).font(.footnote.weight(.semibold)).foregroundStyle(tint)
+            }
+            HStack(spacing: 8) {
+                primary
+                Spacer(minLength: 0)
+                if item.type == "concept" { TSecondaryButton(title: en ? "Wear" : "ارتداء", symbol: "sparkle", tint: TTheme.tone(0), action: onWear) }
+                Button(role: .destructive, action: onRemove) {
+                    Image(systemName: "trash").frame(width: 44, height: 44).foregroundStyle(KitTheme.danger)
+                }
+                .accessibilityLabel(en ? "Remove" : "إزالة")
+            }
+        }
         .opacity(busy ? 0.5 : 1)
         .disabled(busy)
         .accessibilityElement(children: .contain)

@@ -91,6 +91,7 @@ const ALLOWED: Record<string, RegExp[]> = {
     /^\/native\/qawl\/report$/,
     /^\/native\/qawl\/feedback$/,
     /^\/native\/qawl\/log-search$/,
+    /^\/native\/qawl\/view$/,
     /^\/native\/library\/add-qawl$/,
     /^\/native\/library\/add-oracle$/,
     /^\/native\/library\/remove$/,

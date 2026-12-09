@@ -1,9 +1,9 @@
-import React, { useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { MessageCircleQuestion, Lightbulb, Network, BookOpenText, Hourglass, ScrollText } from "lucide-react";
 import { DoorShell, DoorMode } from "./DoorShell";
 import { TebyanLoader } from "../ui/TebyanLoader";
 import { getServiceName } from "../../constants/serviceRegistry";
-import { readAskPrefill } from "../../lib/askPrefill";
+import { readAskMode, readAskPrefill } from "../../lib/askPrefill";
 
 /**
  * باب «اسأل تبيان» — ست خدمات قديمة صارت أنماط جواب على صندوق واحد:
@@ -56,13 +56,18 @@ export const AskTebyanDoor = ({
   initialValue?: string;
   initialMode?: string;
 }) => {
-  const [mode, setMode] = useState(
-    MODES.some((m) => m.id === initialMode) ? (initialMode as string) : "counsel",
-  );
+  // The native «اسأل» style picker opens the door on one style (`[MODE:story][PREFILL]…`).
+  const { mode: askedMode, rest } = readAskMode(initialValue);
+  const knownMode = (m?: string) => (m && MODES.some((x) => x.id === m) ? m : undefined);
+  const [mode, setMode] = useState(knownMode(askedMode) ?? knownMode(initialMode) ?? "counsel");
+  useEffect(() => {
+    const m = knownMode(askedMode);
+    if (m) setMode(m);
+  }, [initialValue]);
 
-  // A prefill (the Mac app's ask field) only fills the counsel field: no mode runs it on its own.
-  const { text: seed, prefillOnly } = readAskPrefill(initialValue);
-  const common = { language, handleTabChange, initialValue: prefillOnly ? undefined : seed } as any;
+  // A prefill (the Mac app's ask field, the native style picker) only fills the field: no mode runs it on its own.
+  const { text: seed, prefillOnly } = readAskPrefill(rest);
+  const common = { language, handleTabChange, initialValue: seed || undefined, autoRun: !prefillOnly } as any;
 
   return (
     <DoorShell

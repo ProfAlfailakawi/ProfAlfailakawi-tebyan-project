@@ -297,6 +297,19 @@ final class TebyanNative: ObservableObject {
         Task { try? await api.sendIgnoringBody("POST", "/native/open", json: ["tab": "ask", "context": context]) }
     }
 
+    /// «اسأل»'s style picker: the web door opens on that style (simplify, map, story, eras, reflect) with the question
+    /// written in its field, never sent (src/lib/askPrefill.ts). The page is already on «اسأل», so the native layer lifts.
+    func openAskStyle(_ mode: String, text: String) {
+        guard TAskModes.all.contains(where: { $0.id == mode && !$0.isNative }) else { return }
+        KitHaptics.select()
+        let api = self.api, context = TAskModes.webContext(mode: mode, text: text)
+        Task { [weak self] in
+            // Only once the page has taken it: offline, the native «اسأل» stays where it is.
+            guard (try? await api.sendIgnoringBody("POST", "/native/open", json: ["tab": "ask", "context": context])) != nil else { return }
+            self?.webForced.insert(TPageData.normalize("ask"))
+        }
+    }
+
     /// Qawl Fasl with a search already written in its field (Shortcuts). Nothing is sent or logged until the person searches.
     func prefillSearch(_ term: String) {
         let t = String(term.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))

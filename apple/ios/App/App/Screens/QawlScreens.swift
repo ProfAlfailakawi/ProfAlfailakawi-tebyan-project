@@ -82,6 +82,7 @@ private struct QawlHome: View {
                     hero
                     if isSearching { searchResults }
                     else { browse(payload.questions) }
+                    QawlDisclaimer()
                 }
                 .padding(KitTheme.Space.l)
                 .tReadable()
@@ -190,23 +191,49 @@ private struct QawlHome: View {
         }
     }
 
+    /// The web bento's «خدمة التدخل السريع» card: a warm, hero-sized entry to the emergency guide.
     private var emergencyCard: some View {
-        NavigationLink(value: QawlRoute.emergency) {
-            HStack(spacing: 14) {
-                Image(systemName: "cross.case.fill").font(.title2).foregroundStyle(Color.white)
-                    .frame(width: 50, height: 50)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(LinearGradient(colors: [Color(kitHex: "#C0712F"), Color(kitHex: "#8A4A1E")], startPoint: .top, endPoint: .bottom)))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(en ? "Don't worry… pick the closest case" : "لا تقلق… اختر أقرب حالة").font(.headline).foregroundStyle(KitTheme.textPrimary).multilineTextAlignment(.leading)
-                    Text(en ? "Quick answers for urgent moments" : "أجوبة سريعة للحظات الطارئة").font(.subheadline).foregroundStyle(KitTheme.textSecondary).multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: 4)
-                Image(systemName: en ? "chevron.right" : "chevron.left").font(.footnote.weight(.semibold)).foregroundStyle(KitTheme.textSecondary)
+        let warm = Color.kitDynamic(light: "#9A6042", dark: "#F0B48C")
+        let shape = RoundedRectangle(cornerRadius: KitTheme.Radius.l + 4, style: .continuous)
+        return NavigationLink(value: QawlRoute.emergency) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(en ? "Rapid help" : "خدمة التدخل السريع")
+                    .font(.footnote.weight(.bold)).foregroundStyle(warm)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Capsule().fill(KitTheme.surface.opacity(0.75)))
+                    .overlay(Capsule().strokeBorder(warm.opacity(0.25), lineWidth: 1))
+                (Text(en ? "Facing a " : "تواجه موقفاً ") + Text(en ? "hard, critical moment?" : "حرجاً وصعباً؟").foregroundColor(warm))
+                    .font(.system(.title2, design: .serif).weight(.bold)).foregroundStyle(KitTheme.textPrimary)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(en ? "Quick, tested solutions for stressful moments." : "حلول سريعة ومجرّبة للمواقف الضاغطة.")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(KitTheme.textSecondary)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Label(en ? "Emergency guide" : "دليل الطوارئ", systemImage: "exclamationmark.circle")
+                    .font(.headline).foregroundStyle(Color.white)
+                    .padding(.horizontal, 20).frame(minHeight: 48)
+                    .background(Capsule().fill(KitTheme.brand))
             }
-            .kitCard()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(KitTheme.Space.l + 4)
+            .background(
+                ZStack {
+                    KitTheme.surface
+                    RadialGradient(colors: [Color(kitHex: "#C68B6A").opacity(0.24), .clear], center: .topTrailing, startRadius: 0, endRadius: 240)
+                }
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "exclamationmark.shield").font(.system(size: 64, weight: .light))
+                        .foregroundStyle(Color(kitHex: "#C68B6A").opacity(0.55)).padding(KitTheme.Space.l)
+                        .accessibilityHidden(true)
+                }
+                .clipShape(shape)
+            )
+            .overlay(shape.strokeBorder(warm.opacity(0.18), lineWidth: 1))
+            .shadow(color: Color(kitHex: "#182231").opacity(0.10), radius: 18, y: 10)
         }
         .buttonStyle(KitPress())
         .accessibilityElement(children: .combine)
+        .accessibilityHint(en ? "Opens the emergency guide" : "يفتح دليل الطوارئ")
     }
 
     private func lastViewed(_ q: QawlQuestion) -> some View {
@@ -234,19 +261,23 @@ private struct QawlHome: View {
         }
     }
 
+    /// «مسائل اليوم»: the web's numbered list (01…10) with its caption.
     @ViewBuilder private func daily(_ questions: [QawlQuestion]) -> some View {
         let picks = TSearch.dailyPicks(questions)
         if !picks.isEmpty {
             VStack(alignment: .leading, spacing: KitTheme.Space.s) {
-                TSectionHeader(title: en ? "Today's picks" : "اختيارات اليوم", symbol: "sun.max", tint: TTheme.gold)
-                THScroll {
-                    LazyHStack(spacing: KitTheme.Space.m) {
-                        ForEach(picks) { q in
-                            NavigationLink(value: QawlRoute.question(q)) { DailyCard(question: q) }.buttonStyle(KitPress())
-                        }
+                TSectionHeader(title: en ? "Today's cases" : "مسائل اليوم", detail: TText.latin(picks.count), symbol: "sun.max", tint: TTheme.gold)
+                VStack(spacing: 0) {
+                    ForEach(Array(picks.enumerated()), id: \.element.id) { i, q in
+                        NavigationLink(value: QawlRoute.question(q)) { DailyRow(number: i + 1, question: q) }.buttonStyle(KitPress())
+                        if i < picks.count - 1 { Divider().padding(.leading, 44) }
                     }
-                    .padding(.vertical, 6).padding(.horizontal, 2)
+                    Divider().padding(.top, 4)
+                    Text(en ? "Today's picks help you understand your children" : "مختارات اليوم تساعدك على فهم أبنائك")
+                        .font(.caption.weight(.medium)).foregroundStyle(KitTheme.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
                 }
+                .kitCard(padding: KitTheme.Space.m)
             }
         }
     }
@@ -255,8 +286,11 @@ private struct QawlHome: View {
         VStack(alignment: .leading, spacing: KitTheme.Space.s) {
             TSectionHeader(title: en ? "Browse by topic" : "تصفح حسب الباب", symbol: "square.grid.2x2")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: KitTheme.Space.m)], spacing: KitTheme.Space.m) {
-                ForEach(TCategories.all(for: questions)) { c in
-                    NavigationLink(value: QawlRoute.category(c.id)) { CategoryTile(category: c, count: TCategories.count(in: c, from: questions)) }
+                let cats = TCategories.all(for: questions)
+                let top = TCategories.maxCount(cats, from: questions)
+                ForEach(cats) { c in
+                    let n = TCategories.count(in: c, from: questions)
+                    NavigationLink(value: QawlRoute.category(c.id)) { CategoryTile(category: c, count: n, share: TCategories.share(n, max: top)) }
                         .buttonStyle(KitPress())
                 }
             }
@@ -275,16 +309,29 @@ private struct QawlHome: View {
 
 struct QuestionCard: View {
     let question: QawlQuestion
+    /// The emergency guide's card (EmergencyView): the whole question, the age chip and an explicit «عرض الإجابة».
+    var emergency = false
     @Environment(\.tbEnglish) private var en
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(question.question).font(.headline).foregroundStyle(KitTheme.textPrimary).multilineTextAlignment(.leading).lineLimit(3)
+            Text(question.question).font(.headline).foregroundStyle(KitTheme.textPrimary).multilineTextAlignment(.leading).lineLimit(emergency ? nil : 3)
+                .fixedSize(horizontal: false, vertical: emergency)
             if !question.quickSummary.isEmpty {
                 Text(question.quickSummary).font(.subheadline).foregroundStyle(KitTheme.textSecondary).multilineTextAlignment(.leading).lineLimit(2)
             }
             TFlow(spacing: 6) {
                 if !question.category.isEmpty { KitChip(text: question.category, tint: KitTheme.accent) }
                 if question.isHighRisk { KitChip(text: en ? "Sensitive" : "حساسية", tint: Color.kitDynamic(light: "#A6603F", dark: "#F0A184")) }
+                if emergency && !question.ageGroups.isEmpty {
+                    KitChip(text: (en ? "Age: " : "العمر: ") + TTrustLogic.ageLine(question.ageGroups, english: en), tint: KitTheme.info)
+                }
+            }
+            if emergency {
+                HStack(spacing: 6) {
+                    Text(en ? "View the answer" : "عرض الإجابة").font(.subheadline.weight(.bold))
+                    Image(systemName: en ? "arrow.right" : "arrow.left").font(.footnote.weight(.bold))
+                }
+                .foregroundStyle(KitTheme.accent).padding(.top, 2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -294,19 +341,25 @@ struct QuestionCard: View {
     }
 }
 
-private struct DailyCard: View {
+private struct DailyRow: View {
+    let number: Int
     let question: QawlQuestion
     @Environment(\.tbEnglish) private var en
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: "sparkle").foregroundStyle(TTheme.gold)
-            Text(question.question).font(.headline).foregroundStyle(KitTheme.textPrimary).multilineTextAlignment(.leading).lineLimit(4)
-            Spacer(minLength: 0)
-            if !question.category.isEmpty { Text(question.category).font(.caption.weight(.semibold)).foregroundStyle(TTheme.gold).lineLimit(1) }
+        HStack(alignment: .top, spacing: 12) {
+            Text(verbatim: String(format: "%02d", number)).font(.subheadline.monospacedDigit().weight(.bold)).foregroundStyle(TTheme.gold)
+                .frame(minWidth: 28, alignment: .leading).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(question.question).font(.subheadline.weight(.bold)).foregroundStyle(KitTheme.textPrimary)
+                    .multilineTextAlignment(.leading).lineLimit(2)
+                Text(question.mainCategory.isEmpty ? (question.category.isEmpty ? (en ? "General" : "عام") : question.category) : question.mainCategory)
+                    .font(.caption).foregroundStyle(KitTheme.textSecondary).lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: en ? "chevron.right" : "chevron.left").font(.caption.weight(.semibold)).foregroundStyle(TTheme.gold).padding(.top, 4)
         }
-        .frame(width: 230, height: 140, alignment: .topLeading)
-        .kitCard()
-        .overlay(alignment: .top) { Capsule().fill(TTheme.goldFill.opacity(0.9)).frame(width: 46, height: 3).padding(.top, 0) }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
@@ -314,6 +367,8 @@ private struct DailyCard: View {
 private struct CategoryTile: View {
     let category: TCategory
     let count: Int
+    /// This tile's count against the largest tile (the web's progress bar).
+    var share: Double = 0
     @Environment(\.tbEnglish) private var en
     var body: some View {
         let tone = TTheme.tone(category.tone)
@@ -323,7 +378,19 @@ private struct CategoryTile: View {
             Text(category.title).font(.subheadline.weight(.bold)).foregroundStyle(KitTheme.textPrimary).multilineTextAlignment(.leading).lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Text(verbatim: count == 0 ? (en ? "Soon" : "قريبًا") : (en ? "\(count) answers" : "\(count) جوابًا")).font(.caption).foregroundStyle(KitTheme.textSecondary)
+            Label(TCategories.countLabel(count, english: en), systemImage: count > 0 ? "checkmark.seal" : "clock")
+                .font(.caption.weight(.semibold)).foregroundStyle(count > 0 ? tone : KitTheme.textSecondary)
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(Capsule().fill((count > 0 ? tone : KitTheme.textSecondary).opacity(0.12)))
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(TTheme.tone(0).opacity(0.15))
+                    Capsule().fill(TTheme.tone(0)).frame(width: g.size.width * share)
+                }
+            }
+            .frame(height: 4)
+            .environment(\.layoutDirection, en ? .leftToRight : .rightToLeft)
+            .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
         .kitCard(padding: KitTheme.Space.m)
@@ -373,6 +440,9 @@ struct QawlEmergencyScreen: View {
         let list = TSearch.emergency(data.questions, search: search.trimmingCharacters(in: .whitespaces), age: age)
         ScrollView {
             VStack(alignment: .leading, spacing: KitTheme.Space.m) {
+                Text(en ? "Don't worry… pick the closest case" : "لا تقلق… اختر أقرب حالة")
+                    .font(.system(.title2, design: .serif).weight(.heavy)).foregroundStyle(KitTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 TSearchField(text: $search, prompt: en ? "Search: bullying, fear…" : "ابحث: تنمر، خوف…")
                 THScroll {
                     HStack(spacing: 8) {
@@ -388,7 +458,7 @@ struct QawlEmergencyScreen: View {
                                  actionTitle: (search.isEmpty && age == nil) ? nil : (en ? "Clear the filters" : "امسح التصفية")) { search = ""; age = nil }.frame(minHeight: 260)
                 } else {
                     ForEach(list) { q in
-                        NavigationLink(value: QawlRoute.question(q)) { QuestionCard(question: q) }.buttonStyle(KitPress())
+                        NavigationLink(value: QawlRoute.question(q)) { QuestionCard(question: q, emergency: true) }.buttonStyle(KitPress())
                     }
                 }
             }
@@ -398,5 +468,30 @@ struct QawlEmergencyScreen: View {
         .navigationTitle(en ? "Emergency guide" : "دليل الطوارئ")
         .tInlineTitle()
         .background(KitBackdrop().ignoresSafeArea())
+    }
+}
+
+// MARK: Disclaimer (HomeView footer)
+
+/// The web home's footer, word for word: the guidance is general and is no substitute for a specialist.
+struct QawlDisclaimer: View {
+    @Environment(\.tbEnglish) private var en
+    var body: some View {
+        VStack(spacing: 10) {
+            Divider()
+            Text(en ? "Tebyan is your companion in raising your children. We believe a good solution starts by understanding the situation calmly, then acting wisely."
+                    : "تبيان رفيقك في تربية الأبناء. نؤمن أن الحل الجيد يبدأ بفهم الموقف بهدوء ثم التصرف بحكمة.")
+                .font(.subheadline.weight(.medium)).foregroundStyle(KitTheme.textSecondary)
+            Label {
+                Text(en ? "Disclaimer: the guidance is general and is no substitute for a specialist's advice in particular medical or psychological cases."
+                        : "إخلاء مسؤولية: الإرشادات عامة ولا تغني عن نصيحة المختصين في الحالات الطبية أو النفسية الخاصة.")
+            } icon: { Image(systemName: "info.circle") }
+                .font(.footnote).foregroundStyle(KitTheme.textSecondary)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .padding(.top, KitTheme.Space.l)
+        .accessibilityElement(children: .combine)
     }
 }
