@@ -229,6 +229,10 @@
 html[data-duo-native-regions="true"] {
   --tb-safe-top: max(env(safe-area-inset-top, 0px), var(--duo-native-safe-top, 0px), var(--tb-native-top-floor, 28px));
 }
+/* iPhone Duo closed, web tab with the rail bar: the native shell starts the page below that bar and says so
+   with data-duo-rail="1" (ShellModel.syncDuoRailAttribute), so the page keeps no top inset of its own (no
+   double gap). Without the attribute nothing changes. */
+html[data-duo-rail="1"] { --tb-safe-top: 0px; }
 
 
 /* Foldable (Duo) home: the footer and the tab-bar padding made the home taller
