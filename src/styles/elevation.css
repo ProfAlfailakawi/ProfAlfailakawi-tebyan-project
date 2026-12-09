@@ -135,37 +135,6 @@ header.tebyan-app-header .tebyan-action-pill {
 .tour-search-input button[type="submit"][class*="opacity-35"] { background: var(--tbe-lapis-soft) !important; opacity: .55 !important; }
 
 /* ——— الخدمات: شريط فئة بلون ومعنى ——— */
-.tebyan-service-card[data-category] { --cat: var(--tbe-lapis); }
-.tebyan-service-card[data-category="understand"] { --cat: #35539a; }
-.tebyan-service-card[data-category="decide"]     { --cat: #8a6516; }
-.tebyan-service-card[data-category="solve"]      { --cat: #2b7a69; }
-.tebyan-service-card[data-category="create"]     { --cat: #a2492c; }
-.tebyan-service-card[data-category="plan"]       { --cat: #476b8f; }
-.tebyan-service-card[data-category="personal"]   { --cat: #5a4a86; }
-button.tebyan-service-card {
-  border-radius: var(--tbe-radius) !important;
-  border: 1px solid rgba(27, 42, 82, .1) !important;
-  border-inline-start: 5px solid var(--cat, var(--tbe-lapis)) !important;
-  background: #fff !important;
-  box-shadow: 0 1px 0 rgba(27, 42, 82, .04), 0 8px 22px rgba(27, 42, 82, .05) !important;
-}
-button.tebyan-service-card:hover {
-  border-color: color-mix(in srgb, var(--cat, var(--tbe-lapis)) 40%, transparent) !important;
-  box-shadow: 0 14px 32px rgba(27, 42, 82, .1) !important;
-}
-button.tebyan-service-card:focus-visible { outline: 3px solid var(--cat, var(--tbe-lapis)); outline-offset: 2px; }
-button.tebyan-service-card > div > div:first-child > span:first-child {
-  border-radius: 12px !important;
-  background: color-mix(in srgb, var(--cat, var(--tbe-lapis)) 11%, #fff) !important;
-  border-color: transparent !important;
-  color: var(--cat, var(--tbe-lapis)) !important;
-}
-button.tebyan-service-card:hover > div > div:first-child > span:first-child {
-  background: var(--cat, var(--tbe-lapis)) !important;
-  color: #fff !important;
-}
-.tebyan-service-card-brand { color: var(--cat, var(--tbe-lapis)) !important; filter: brightness(.92); }
-.tebyan-service-card svg.lucide-arrow-left { color: var(--cat, var(--tbe-lapis)) !important; }
 .tebyan-service-title { color: var(--tbe-ink) !important; position: relative; padding-bottom: .9rem; }
 .tebyan-service-title::after {
   content: ""; position: absolute; inset-inline: 0; bottom: 0; margin-inline: auto;

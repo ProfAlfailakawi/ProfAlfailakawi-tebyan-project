@@ -251,6 +251,10 @@ final class AskHandoffTests: XCTestCase {
         XCTAssertEqual(TAskHandoff.route("سؤال", settled: false, supported: true, webForced: []), .web(context: "[PREFILL]سؤال"))
         XCTAssertEqual(TAskHandoff.route("q", settled: true, supported: false, webForced: []), .web(context: "[PREFILL]q"))
         XCTAssertEqual(TAskHandoff.route("q", settled: true, supported: true, webForced: ["ask"]), .web(context: "[PREFILL]q"))
+        // «اسأل تبيان» on قول فصل and the Control Center control: with no native «اسأل», nothing waits in a native seed
+        // or focus latch; the question goes to the web field (prefillAsk → .web).
+        XCTAssertFalse(TAskHandoff.nativeAsk)
+        XCTAssertEqual(TAskHandoff.route("لماذا يكذب طفلي؟", settled: true, supported: true, webForced: []), .web(context: "[PREFILL]لماذا يكذب طفلي؟"))
     }
 
     func testTheContextFitsTheBridgeLimit() {

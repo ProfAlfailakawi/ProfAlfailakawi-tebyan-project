@@ -134,7 +134,7 @@ main [role="tablist"].overflow-x-auto {
        (min-width: 640px) and (max-width: 767px) and (orientation: portrait),
        (min-width: 640px) and (max-width: 767px) and (max-height: 519px),
        print and (min-width: 640px) and (max-width: 767px) {
-  .tebyan-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .tg-arcade { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
 /* مفتاح المجلس (متوازن/معارض): الحالة المختارة كانت بيضاء على أبيض (لا تُرى)، والنص ينكسر في سطرين مطويًّا. */

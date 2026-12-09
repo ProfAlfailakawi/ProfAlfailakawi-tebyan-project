@@ -82,8 +82,13 @@ enum TAskHandoff: Equatable {
     /// The web's prefill mark; the bridge keeps 400 characters of context, the mark included.
     static let prefillMark = "[PREFILL]"
 
+    /// The native «اسأل» exists (it is web now, design/wow): only then does a seed or a focus latch have a reader.
+    static var nativeAsk: Bool { TScreen.screen(for: "ask") != nil }
+
+    /// What a question typed elsewhere becomes. Every caller with text («اسأل تبيان» from قول فصل, the Mac field,
+    /// Siri, Handoff) goes through `TebyanNative.prefillAsk`, so the question is never left in a field nobody reads.
     static func route(_ text: String, settled: Bool, supported: Bool, webForced: Set<String>) -> TAskHandoff {
-        if settled, supported, !webForced.contains("ask"), TScreen.screen(for: "ask") != nil { return .native }
+        if settled, supported, !webForced.contains("ask"), nativeAsk { return .native }
         return .web(context: webContext(text))
     }
 

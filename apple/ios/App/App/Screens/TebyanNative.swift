@@ -189,6 +189,9 @@ final class TebyanNative: ObservableObject {
         if let r = requested, r == data.path { requested = nil }
         adopt(identity: data.account ?? "guest")
         if libraryRev != data.libraryRev { libraryRev = data.libraryRev }
+        // The saved answers feed Spotlight and Siri. «مكتبتي» is the web page now (design/wow), so the model, not the
+        // screen, reads them: once on the first signed-in reading, then on every change the page announces.
+        if data.authenticated || data.demo { let r = data.libraryRev; Task { await LibraryData.shared.follow(rev: r) } }
         if !settled { settled = true }
         #if os(iOS)
         syncSharePass(account: TebyanShareKeychain.wanted(authenticated: data.authenticated, demo: data.demo) ? data.account : nil,
@@ -322,15 +325,13 @@ final class TebyanNative: ObservableObject {
         ShellModel.shared.openDestination(TPageData.normalize(id))
     }
 
-    /// Hand a question to «اسأل»: the native ask screen takes it.
-    func ask(_ text: String) {
-        askSeed = text
-        ShellModel.shared.openDestination("ask")
-    }
+    /// Hand a question to «اسأل» («اسأل تبيان» on قول فصل's miss card): the field is filled, native or web, never sent.
+    func ask(_ text: String) { prefillAsk(text) }
 
     /// Open «اسأل» ready to type (the Control Center control). Nothing is sent: the person still writes and presses «تشغيل».
+    /// With «اسأل» on the web, no native field would ever take the focus latch, so none is left set to surprise it later.
     func openAskFocused() {
-        askFocusPending = true
+        askFocusPending = TAskHandoff.nativeAsk
         ShellModel.shared.open("ask")
     }
 

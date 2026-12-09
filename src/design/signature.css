@@ -81,10 +81,10 @@ html.theme-dark .tg-door__key { color: var(--tb-primary-ink); }
 /* ───────── «اليوم»: one sentence on the home page ───────── */
 .tb-today {
   --g: var(--gate, var(--tb-primary));
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px 10px;
   width: fit-content; max-width: min(42rem, 100%); padding: 6px 6px 6px 14px; text-align: start;
   background: var(--tb-surface); border: 1px solid var(--tb-line); border-radius: 999px;
-  box-shadow: var(--tb-shadow-1); flex-wrap: nowrap;
+  box-shadow: var(--tb-shadow-1);
 }
 [dir="ltr"] .tb-today, .tb-today[dir="ltr"] { padding: 6px 14px 6px 6px; }
 html.theme-dark .tb-today { --g: var(--gate-dark, var(--tb-primary)); }

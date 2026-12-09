@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenText,
   Grid3X3,
@@ -117,6 +117,9 @@ export const ServiceExplorer: React.FC<Props> = ({
      Reduced motion opens at once. Navigation is the same handleTabChange. */
   const [entering, setEntering] = useState<string | null>(null);
   const busy = useRef(false);
+  const walk = useRef<number | undefined>(undefined);
+  // Leaving the page mid-walk: the pending open is dropped, never fired on an unmounted arcade.
+  useEffect(() => () => window.clearTimeout(walk.current), []);
   const openDoor = useCallback(
     (id: string) => {
       if (busy.current) return;
@@ -129,7 +132,7 @@ export const ServiceExplorer: React.FC<Props> = ({
       }
       busy.current = true;
       setEntering(id);
-      window.setTimeout(() => {
+      walk.current = window.setTimeout(() => {
         handleTabChange(id);
         busy.current = false;
         setEntering(null);
@@ -238,7 +241,7 @@ export const ServiceExplorer: React.FC<Props> = ({
             <h2 className="mb-4 text-lg font-black text-navy md:text-2xl">
               {isArabic ? `نتائج “${query.trim()}”` : `Results for “${query.trim()}”`}
             </h2>
-            <ul className="tg-arcade">
+            <ul className="tg-arcade" role="list">
               {filteredServices.map(renderCard)}
             </ul>
           </>
@@ -261,7 +264,7 @@ export const ServiceExplorer: React.FC<Props> = ({
                     </p>
                   </div>
                 </div>
-                <ul className="tg-arcade">
+                <ul className="tg-arcade" role="list">
                   {items.map(renderCard)}
                 </ul>
               </section>
