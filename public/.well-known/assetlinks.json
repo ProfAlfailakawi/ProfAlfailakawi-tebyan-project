@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kw.edu.tebyan.app",
+      "sha256_cert_fingerprints": [
+        "BB:04:BD:6B:25:32:63:36:40:2B:27:6F:97:3C:AB:E8:1E:69:2D:E8:73:23:0A:0F:4B:D9:C0:96:72:21:5B:DA"
+      ]
+    }
+  }
+]
