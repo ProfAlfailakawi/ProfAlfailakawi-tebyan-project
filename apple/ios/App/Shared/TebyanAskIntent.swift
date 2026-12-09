@@ -44,3 +44,25 @@ struct OpenExplainTebyanIntent: AppIntent {
         return .result()
     }
 }
+
+// MARK: - Live Activity button: «إخفاء»
+
+#if os(iOS)
+/// Ends the read-aloud Live Activity on this device. The clip itself is not touched (the person stops it in the app);
+/// the next clip they play shows a new card. The app runs it; the extension compiles an empty body.
+@available(iOS 17.0, *)
+struct HideTebyanLiveActivityIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "إخفاء بطاقة الاستماع"
+    static var description = IntentDescription("يخفي بطاقة «يُقرأ الجواب» من شاشة القفل والجزيرة التفاعلية.")
+    static var isDiscoverable = false
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        #if !TEBYAN_WIDGETS_EXTENSION && canImport(ActivityKit)
+        await MainActor.run { TebyanLive.shared.end() }
+        #endif
+        return .result()
+    }
+}
+#endif
