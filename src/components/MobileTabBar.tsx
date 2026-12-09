@@ -16,6 +16,7 @@ import {
   LogIn,
   X,
 } from "lucide-react";
+import { TabBar } from "glisse";
 import { IS_DEMO_MODE, exitDemoMode, resetDemoMode } from "../lib/demoMode";
 import { publishNativeNav } from "../native/nativeNav";
 
@@ -37,6 +38,8 @@ function applyTheme(pref: ThemePref) {
   const root = document.documentElement;
   root.classList.toggle("theme-dark", dark);
   root.style.colorScheme = dark ? "dark" : "light";
+  // زجاج شريط التنقل (glisse) يقرأ الوضع المحسوم من data-theme لا من الجهاز.
+  root.setAttribute("data-theme", dark ? "dark" : "light");
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", dark ? "#0f1630" : "#f5f6f9");
 }
@@ -87,6 +90,33 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
     { id: "ask", icon: MessageCircleQuestion, label: ar ? "اسأل" : "Ask" },
     { id: "mylibrary", icon: LibraryBig, label: ar ? "مكتبتي" : "Library" },
   ];
+  // «المزيد» ليست وجهة: تفتح الورقة ولا تُختار؛ الشريط مُتحكَّم به فتعود العدسة إلى التبويب الحالي.
+  const MORE = "__more";
+  const bar = [...items, { id: MORE, icon: MoreHorizontal, label: ar ? "المزيد" : "More" }];
+  // glisse 1.0.2 يضع عدسة الاختيار من الحافة اليسرى أيًّا كان الاتجاه؛ لذا يُرسم الشريط ltr
+  // وتُعكس العناصر في الصفحة العربية، فتبقى «الرئيسية» يمينًا والعدسة على تبويبها.
+  const ordered = ar ? [...bar].reverse() : bar;
+  const barRef = React.useRef<HTMLDivElement>(null);
+  // زرّ «المزيد» يفتح حوارًا: نُبقي aria-haspopup و aria-expanded كما كانا على الزرّ القديم.
+  useEffect(() => {
+    const tabs = barRef.current?.querySelectorAll<HTMLElement>(".lg-tab-labels:not(.lg-tab-lensed) > .lg-tab");
+    const more = tabs?.[ordered.findIndex((i) => i.id === MORE)];
+    if (!more) return;
+    more.setAttribute("aria-haspopup", "dialog");
+    more.setAttribute("aria-expanded", sheet ? "true" : "false");
+  });
+  // glisse يفعّل التبويب عند رفع الإصبع، ثم تصل نقرة المتصفح نفسها فتقع على الورقة التي فُتحت
+  // تحت الإصبع (زرّ المظهر مثلًا). نبتلع تلك النقرة الواحدة إن وقعت خارج الشريط.
+  const openMore = () => {
+    setSheet(true);
+    const off = () => { window.removeEventListener("click", swallow, true); window.clearTimeout(timer); };
+    const swallow = (e: MouseEvent) => {
+      if (e.isTrusted && e.detail !== 0 && !barRef.current?.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); }
+      off();
+    };
+    window.addEventListener("click", swallow, true);
+    const timer = window.setTimeout(off, 400);
+  };
   const themes: Array<{ id: ThemePref; icon: React.ElementType; label: string }> = [
     { id: "system", icon: MonitorSmartphone, label: ar ? "تلقائي" : "System" },
     { id: "light", icon: Sun, label: ar ? "نهاري" : "Light" },
@@ -118,29 +148,14 @@ export const MobileTabBar: React.FC<Props> = ({ language, activeTab, onNavigate,
 
   return (
     <>
-      <nav className="tb-tabbar" aria-label={ar ? "التنقل الرئيسي" : "Main navigation"} dir={ar ? "rtl" : "ltr"}>
-        {items.map(({ id, icon: Icon, label }) => (
-          <button
-            key={id}
-            type="button"
-            className="tb-tabbar__item"
-            aria-current={activeTab === id ? "page" : undefined}
-            onClick={() => onNavigate(id)}
-          >
-            <Icon aria-hidden="true" strokeWidth={1.8} />
-            <span>{label}</span>
-          </button>
-        ))}
-        <button
-          type="button"
-          className="tb-tabbar__item"
-          aria-haspopup="dialog"
-          aria-expanded={sheet}
-          onClick={() => setSheet(true)}
-        >
-          <MoreHorizontal aria-hidden="true" strokeWidth={1.8} />
-          <span>{ar ? "المزيد" : "More"}</span>
-        </button>
+      <nav className="tb-tabbar" aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
+        <TabBar
+          ref={barRef}
+          dir="ltr"
+          value={items.some((i) => i.id === activeTab) ? activeTab : null}
+          onValueChange={(id) => (id === MORE ? openMore() : onNavigate(id))}
+          items={ordered.map(({ id, icon: Icon, label }) => ({ value: id, label, icon: <Icon aria-hidden="true" strokeWidth={1.8} /> }))}
+        />
       </nav>
 
       {sheet && (

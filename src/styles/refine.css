@@ -80,32 +80,27 @@ html:has(.tebyan-page-controls, .tebyan-orb-dock)::after { display: none !import
 /* ───────── شريط التنقل السفلي ───────── */
 .tb-tabbar { display: none; }
 @media (max-width: 767px) {
+  /* الحاوية تموضع فقط؛ الزجاج نفسه من glisse (شريط واحد من الزجاج السائل). */
   .tb-tabbar {
-    display: grid; grid-template-columns: repeat(5, 1fr);
+    display: flex; justify-content: center;
     position: fixed; z-index: 60; inset-inline: 0; bottom: 0;
-    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-    background: rgba(255, 255, 255, .94);
-    border-top: 1px solid var(--tb-line);
-    box-shadow: 0 -8px 24px rgba(27, 42, 82, .06);
-    -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+    padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    pointer-events: none; /* الزجاج وحده يستقبل اللمس */
   }
   /* لا يُغطّى الحقل أثناء الكتابة */
   body:has(:is(input:not([type="checkbox"]):not([type="radio"]), textarea):focus) .tb-tabbar { display: none; }
 }
 /* داخل تطبيق iPhone Duo تتولّى كبسولة الدوو التنقّل */
 html[data-device="duo"][data-shell="app"] .tb-tabbar { display: none !important; }
-.tb-tabbar__item {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-height: 52px; border: 0; background: none; border-radius: var(--tb-r-sm);
-  font: 700 12px/1.2 var(--font-sans); color: var(--tb-muted); cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+.tb-tabbar .lg-tab-bar[data-icons] {
+  pointer-events: auto;
+  --lg-fill: var(--tb-primary);
+  --lg-foreground: var(--tb-text);
+  --lg-tab-width: min(72px, calc((100vw - 32px) / 5)); /* خمسة أعمدة تسع شاشة 320px */
 }
-.tb-tabbar__item svg { width: 22px; height: 22px; }
-.tb-tabbar__item[aria-current="page"] { color: var(--tb-primary); }
-.tb-tabbar__item[aria-current="page"] svg { transform: translateY(-1px); }
-.tb-tabbar__item[aria-current="page"]::after {
-  content: ""; width: 18px; height: 3px; border-radius: 3px; background: var(--tbe-gold, #b98a2c); margin-top: 1px;
-}
+/* glisse يرسم العناوين بـ10px؛ الحدّ الأدنى عندنا 12px */
+.tb-tabbar .lg-tab-bar[data-icons] :is(.lg-tab, .lg-tab-copy) { font-size: 12px; font-weight: 700; }
+.tb-tabbar .lg-tab:focus-visible { outline: 2px solid var(--tb-primary); outline-offset: 2px; }
 
 /* ورقة «المزيد» */
 .tb-sheet {
@@ -380,8 +375,7 @@ html.theme-dark main.tebyan-route-shell :is(.bg-\[\#8E7AAE\], .bg-\[\#8e7aae\]),
 html.theme-dark main.tebyan-route-shell button:is(.bg-navy, [class*="bg-[color:var(--tb-navy)"], [class*="bg-[#35539a]"], [class*="bg-[#2d4478]"], [class*="bg-[#1b2a52]"]) {
   background: #6f8fd6 !important; color: #0b1124 !important; border-color: #6f8fd6 !important;
 }
-html.theme-dark .tb-tabbar { background: rgba(15, 22, 48, .94); border-top-color: rgba(201, 211, 239, .12); box-shadow: 0 -8px 24px rgba(0, 0, 0, .3); }
-html.theme-dark .tb-tabbar__item[aria-current="page"], html.theme-dark .tb-pagebar__btn svg { color: #a9bdf0; }
+html.theme-dark .tb-pagebar__btn svg { color: #a9bdf0; }
 html.theme-dark .tb-iconbtn:hover, html.theme-dark .tb-pagebar__btn:hover { background: #1f2b52; }
 html.theme-dark .tg-gate { --g: var(--gate-dark, #8fa8e0); }
 html.theme-dark .tg-gate__icon { color: #0b1124; }
