@@ -168,7 +168,10 @@ final class PageDataTests: XCTestCase {
         XCTAssertNil(TPageData(nil))
     }
     func testScreens() {
-        XCTAssertEqual(TScreen.screen(for: "mylibrary"), .library)
+        XCTAssertEqual(TScreen.screen(for: "qawlfasl"), .qawl)
+        XCTAssertNil(TScreen.screen(for: "mylibrary"), "the library is the web gallery inside the shell")
+        XCTAssertNil(TScreen.screen(for: "ask"), "Ask is the web door with its six answer styles")
+        XCTAssertNil(TScreen.screen(for: "discover"), "All services is the web arcade")
         XCTAssertNil(TScreen.screen(for: "home"))
         XCTAssertTrue(TScreen.isAtRoot(pagePath: "/ask", destination: "ask"))
         XCTAssertFalse(TScreen.isAtRoot(pagePath: "oracle", destination: "ask"))
@@ -244,10 +247,14 @@ final class LibraryTests: XCTestCase {
 /// The Mac ask field: native «اسأل» when it can show, else the web «اسأل» filled (never sent).
 final class AskHandoffTests: XCTestCase {
     func testNativeOnlyWhenTheScreenCanShow() {
-        XCTAssertEqual(TAskHandoff.route("سؤال", settled: true, supported: true, webForced: []), .native)
+        XCTAssertEqual(TAskHandoff.route("سؤال", settled: true, supported: true, webForced: []), .web(context: "[PREFILL]سؤال"), "Ask is web now: a typed question is a prefill only")
         XCTAssertEqual(TAskHandoff.route("سؤال", settled: false, supported: true, webForced: []), .web(context: "[PREFILL]سؤال"))
         XCTAssertEqual(TAskHandoff.route("q", settled: true, supported: false, webForced: []), .web(context: "[PREFILL]q"))
         XCTAssertEqual(TAskHandoff.route("q", settled: true, supported: true, webForced: ["ask"]), .web(context: "[PREFILL]q"))
+        // «اسأل تبيان» on قول فصل and the Control Center control: with no native «اسأل», nothing waits in a native seed
+        // or focus latch; the question goes to the web field (prefillAsk → .web).
+        XCTAssertFalse(TAskHandoff.nativeAsk)
+        XCTAssertEqual(TAskHandoff.route("لماذا يكذب طفلي؟", settled: true, supported: true, webForced: []), .web(context: "[PREFILL]لماذا يكذب طفلي؟"))
     }
 
     func testTheContextFitsTheBridgeLimit() {

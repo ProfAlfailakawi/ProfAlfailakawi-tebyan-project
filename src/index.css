@@ -229,6 +229,10 @@
 html[data-duo-native-regions="true"] {
   --tb-safe-top: max(env(safe-area-inset-top, 0px), var(--duo-native-safe-top, 0px), var(--tb-native-top-floor, 28px));
 }
+/* iPhone Duo closed, web tab with the rail bar: the native shell starts the page below that bar and says so
+   with data-duo-rail="1" (ShellModel.syncDuoRailAttribute), so the page keeps no top inset of its own (no
+   double gap). Without the attribute nothing changes. */
+html[data-duo-rail="1"] { --tb-safe-top: 0px; }
 
 
 /* Foldable (Duo) home: the footer and the tab-bar padding made the home taller
@@ -3879,12 +3883,6 @@ body:not(.zen-idle)::after {
     box-shadow: 0 8px 24px rgba(142, 122, 174, 0.16) !important;
   }
 
-  .tebyan-service-filter {
-    top: calc(var(--tb-safe-top) + 4.4rem) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
   .tebyan-service-explorer button {
     transition-duration: 100ms !important;
   }
@@ -3931,25 +3929,6 @@ body:not(.zen-idle)::after {
     text-align: center !important;
   }
 
-  .tebyan-service-kicker {
-    min-height: 0 !important;
-    margin-bottom: 0.55rem !important;
-    padding: 0.36rem 0.7rem !important;
-    gap: 0.36rem !important;
-    border-radius: 999px !important;
-    font-size: 0.75rem !important;
-    line-height: 1.35 !important;
-    font-weight: 700 !important;
-    box-shadow: 0 5px 16px rgba(24, 34, 49, 0.035) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  .tebyan-service-kicker svg {
-    width: 0.82rem !important;
-    height: 0.82rem !important;
-  }
-
   .tebyan-service-title {
     max-width: 100% !important;
     margin: 0 !important;
@@ -3972,20 +3951,6 @@ body:not(.zen-idle)::after {
 
   /* On phones the filter belongs to the document flow. A sticky panel was
      covering cards and making the page look broken while scrolling. */
-  .tebyan-service-filter {
-    position: relative !important;
-    top: auto !important;
-    z-index: 2 !important;
-    width: calc(100% - 0.25rem) !important;
-    max-width: none !important;
-    margin-top: 0.9rem !important;
-    padding: 0.58rem !important;
-    border-radius: 1.2rem !important;
-    background: rgba(249, 247, 242, 0.94) !important;
-    box-shadow: 0 8px 24px rgba(24, 34, 49, 0.052) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
 
   .tebyan-service-search {
     min-height: 2.9rem !important;
@@ -4015,47 +3980,6 @@ body:not(.zen-idle)::after {
     color: rgba(100, 120, 141, 0.62) !important;
   }
 
-  .tebyan-service-categories {
-    direction: rtl !important;
-    margin-top: 0.52rem !important;
-    padding: 0.05rem 0.08rem 0.18rem !important;
-    gap: 0.38rem !important;
-    scroll-padding-inline: 0.2rem !important;
-    scroll-snap-type: x proximity;
-    overscroll-behavior-inline: contain;
-  }
-
-  .tebyan-service-chip {
-    min-height: 2.15rem !important;
-    height: 2.15rem !important;
-    padding-inline: 0.78rem !important;
-    border-radius: 999px !important;
-    font-size: 0.75rem !important;
-    line-height: 1 !important;
-    font-weight: 700 !important;
-    white-space: nowrap !important;
-    overflow-wrap: normal !important;
-    word-break: keep-all !important;
-    scroll-snap-align: start;
-    box-shadow: none !important;
-  }
-
-  .tebyan-service-chip.bg-\[\#8E7AAE\] {
-    box-shadow: 0 5px 14px rgba(142, 122, 174, 0.18) !important;
-  }
-
-  .tebyan-service-groups {
-    margin-top: 1.15rem !important;
-  }
-
-  .tebyan-service-group + .tebyan-service-group {
-    margin-top: 1.4rem !important;
-  }
-
-  .tebyan-service-group-heading {
-    padding-inline: 0.45rem !important;
-  }
-
   .tebyan-service-group-title {
     margin: 0 !important;
     font-size: 1.06rem !important;
@@ -4064,91 +3988,7 @@ body:not(.zen-idle)::after {
     letter-spacing: 0 !important;
   }
 
-  .tebyan-service-group-copy {
-    margin-top: 0.12rem !important;
-    font-size: 0.75rem !important;
-    line-height: 1.65 !important;
-    font-weight: 600 !important;
-    color: #7b8998 !important;
-  }
-
-  .tebyan-service-grid {
-    margin-top: 0.62rem !important;
-    gap: 0.62rem !important;
-  }
-
   /* Service cards become concise information tiles rather than tall posters. */
-  button.tebyan-service-card {
-    min-height: 0 !important;
-    height: auto !important;
-    padding: 0.82rem 0.86rem !important;
-    border-radius: 1.22rem !important;
-    text-align: right !important;
-    box-shadow: 0 7px 21px rgba(24, 34, 49, 0.045) !important;
-    transform: none !important;
-    overflow: visible !important;
-  }
-
-  .tebyan-service-card-inner {
-    min-height: 0 !important;
-  }
-
-  .tebyan-service-card-top {
-    gap: 0.55rem !important;
-    align-items: center !important;
-  }
-
-  .tebyan-service-card-icon {
-    width: 2.45rem !important;
-    height: 2.45rem !important;
-    border-radius: 0.82rem !important;
-  }
-
-  .tebyan-service-card-icon svg {
-    width: 1.05rem !important;
-    height: 1.05rem !important;
-  }
-
-  .tebyan-service-featured {
-    max-width: 9.5rem !important;
-    padding: 0.28rem 0.55rem !important;
-    border-radius: 999px !important;
-    font-size: 0.75rem !important;
-    line-height: 1.35 !important;
-    font-weight: 700 !important;
-    white-space: nowrap !important;
-    overflow-wrap: normal !important;
-  }
-
-  .tebyan-service-card-title {
-    margin-top: 0.62rem !important;
-    font-size: 0.98rem !important;
-    line-height: 1.5 !important;
-    font-weight: 800 !important;
-    letter-spacing: 0 !important;
-  }
-
-  .tebyan-service-card-brand {
-    margin-top: 0.06rem !important;
-    font-size: 0.75rem !important;
-    line-height: 1.45 !important;
-    font-weight: 700 !important;
-    letter-spacing: 0 !important;
-  }
-
-  
-  .tebyan-service-card-action {
-    margin-top: 0.58rem !important;
-    gap: 0.35rem !important;
-    font-size: 0.75rem !important;
-    line-height: 1.35 !important;
-    font-weight: 750 !important;
-  }
-
-  .tebyan-service-card-action svg {
-    width: 0.9rem !important;
-    height: 0.9rem !important;
-  }
 
 }
 
@@ -4157,9 +3997,7 @@ body:not(.zen-idle)::after {
     font-size: 1.34rem !important;
   }
 
-  .tebyan-service-intro,
-  
-  .tebyan-service-chip {
+  .tebyan-service-intro {
     padding-inline: 0.68rem !important;
     font-size: 0.75rem !important;
   }
@@ -4178,18 +4016,11 @@ body:not(.zen-idle)::after {
     line-height: 1.45 !important;
     font-weight: 800 !important;
   }
-
-  main .tebyan-service-card-title {
-    font-size: 0.98rem !important;
-    line-height: 1.5 !important;
-    font-weight: 800 !important;
-  }
 }
 
 @media (max-width: 767px) {
   .tebyan-service-explorer .tebyan-service-title,
-  .tebyan-service-explorer .tebyan-service-group-title,
-  .tebyan-service-explorer .tebyan-service-card-title {
+  .tebyan-service-explorer .tebyan-service-group-title {
     font-weight: 800 !important;
   }
 }
@@ -4254,12 +4085,6 @@ body:not(.zen-idle)::after {
     padding-top: 0.15rem !important;
   }
 
-  .tebyan-service-kicker {
-    margin-bottom: 0.55rem !important;
-    padding: 0.42rem 0.7rem !important;
-    font-size: 0.75rem !important;
-  }
-
   main .tebyan-service-title {
     font-size: 1.45rem !important;
     line-height: 1.3 !important;
@@ -4315,22 +4140,6 @@ body:not(.zen-idle)::after {
 
   .tebyan-service-directory {
     margin-top: 1rem !important;
-  }
-
-  button.tebyan-service-card {
-    min-height: 0 !important;
-    padding: 0.85rem !important;
-    border-radius: 1.15rem !important;
-  }
-
-  .tebyan-service-card h3 {
-    font-size: 0.94rem !important;
-    line-height: 1.5 !important;
-  }
-
-  .tebyan-service-card p {
-    font-size: 0.84rem !important;
-    line-height: 1.7 !important;
   }
 
   .tebyan-app-header {
@@ -4399,7 +4208,6 @@ body:not(.zen-idle)::after {
 
 .tebyan-home-hero p,
 .tebyan-service-intro,
-.tebyan-service-card-description,
 .tebyan-direct-answer p {
   font-weight: 430 !important;
 }
@@ -4452,13 +4260,11 @@ body:not(.zen-idle)::after {
   }
 
   .tebyan-service-explorer .tebyan-service-title,
-  .tebyan-service-explorer .tebyan-service-group-title,
-  .tebyan-service-explorer .tebyan-service-card-title {
+  .tebyan-service-explorer .tebyan-service-group-title {
     font-weight: 630 !important;
     letter-spacing: 0 !important;
   }
 
-  .tebyan-service-explorer .tebyan-service-card-description,
   .tebyan-service-explorer .tebyan-service-intro {
     font-weight: 420 !important;
   }
@@ -5211,7 +5017,7 @@ main .text-mood-primary:not(.text-white) { color: color-mix(in srgb, var(--mood-
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tbn-stagger { animation: tbn-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  .tbn-stagger { animation: tbn-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 55ms); }
 }
 
 /* Gentle scroll-reveal for long answer sections (progressive enhancement). */
@@ -5907,7 +5713,8 @@ p { text-wrap: pretty; }
   }
   .tebyan-service-explorer > .tebyan-service-directory { grid-row: 1; padding-top: 1.25rem; }
   .tebyan-service-explorer > .tebyan-service-directory ~ div { grid-row: 2; }
-  .tebyan-service-explorer .tebyan-service-grid { grid-template-columns: minmax(0, 1fr); }
+  /* The arcade on the facing page: two arched doors a row (one door per row stood taller than the page). */
+  .tebyan-service-explorer .tg-arcade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
   /* Admin dashboard (/admin and its tab, bespoke): the controls — home, the four
      admin doors, the title and the two run buttons — hold the first page; the

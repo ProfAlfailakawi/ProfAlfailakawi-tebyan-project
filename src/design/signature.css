@@ -6,3 +6,104 @@ html[data-native-shell] .tb-tabbar{display:none!important}
 
 /* «كل الخدمات» داخل غلاف أبل: مسافة إضافية تحت الترويسة الثابتة كي لا يلامس العنوانُ شريطَها الذهبي (احتياط؛ الويب العادي وأندرويد بلا تغيير). */
 html[data-native-shell] .tebyan-service-hero{padding-top:1rem!important}
+
+/* ───────── «رواق الأبواب» — the services arcade (design/wow, Dec 2026) ─────────
+   Every service is an arch-topped door; each category row sits under a gold beam.
+   Colours come from --gate / --gate-dark (serviceIdentity) and the --tb-* tokens. */
+.tg-beam { position: relative; padding-bottom: 10px; }
+.tg-beam::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(to left, var(--tbe-gold), color-mix(in srgb, var(--tbe-gold) 0%, transparent));
+}
+[dir="ltr"] .tg-beam::after { background: linear-gradient(to right, var(--tbe-gold), color-mix(in srgb, var(--tbe-gold) 0%, transparent)); }
+
+.tg-arcade {
+  list-style: none; margin: 14px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+@media (min-width: 640px) { .tg-arcade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1024px) { .tg-arcade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+.tg-arcade__bay { display: flex; min-width: 0; }
+
+.tg-door {
+  --g: var(--gate, var(--tb-primary));
+  position: relative; width: 100%; display: flex; flex-direction: column; align-items: stretch;
+  padding: 0; margin: 0; cursor: pointer; text-align: center; color: var(--tb-text);
+  background: var(--tb-surface);
+  border: 1px solid color-mix(in srgb, var(--g) 22%, var(--tb-line));
+  border-radius: 50% 50% var(--tb-r-md) var(--tb-r-md) / 64px 64px var(--tb-r-md) var(--tb-r-md);
+  overflow: hidden; box-shadow: var(--tb-shadow-1);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--tbm-d2, 180ms) var(--tbm-ease, ease), box-shadow var(--tbm-d2, 180ms) var(--tbm-ease, ease);
+}
+html.theme-dark .tg-door { --g: var(--gate-dark, var(--tb-primary)); }
+.tg-door:focus-visible { outline: 2px solid var(--g); outline-offset: 3px; }
+.tg-door:active { transform: scale(.985); }
+.tg-door__head { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; }
+.tg-door__art { display: block; width: 100% !important; height: 100% !important; max-width: none !important; color: var(--g); transform-origin: 50% 100%; }
+.tg-door__fill { fill: color-mix(in srgb, var(--g) 14%, var(--tb-surface)); }
+.tg-door__light {
+  fill: var(--tb-surface); stroke: color-mix(in srgb, var(--g) 38%, transparent); stroke-width: 1.2;
+  transition: fill var(--tbm-d3, 260ms) var(--tbm-ease, ease);
+}
+.tg-door__key {
+  position: absolute; left: 50%; top: 66%; transform: translate(-50%, -50%);
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--g); color: #fff;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--g) 32%, transparent);
+  transition: transform var(--tbm-d2, 180ms) var(--tbm-ease, ease);
+}
+html.theme-dark .tg-door__key { color: var(--tb-primary-ink); }
+.tg-door__key svg { width: 20px !important; height: 20px !important; }
+.tg-door__body { display: flex; flex-direction: column; gap: 2px; padding: 4px 12px 16px; flex: 1; }
+.tg-door__name { font: 700 15px/1.4 var(--font-sans); color: var(--tb-text); }
+.tg-door__brand { font: 600 12.5px/1.45 var(--font-sans); color: color-mix(in srgb, var(--g) 78%, var(--tb-text)); }
+.tg-door__desc {
+  margin-top: 4px; font: 500 13px/1.6 var(--font-sans); color: var(--tb-muted);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (hover: hover) {
+  .tg-door:hover { transform: translateY(-3px); box-shadow: var(--tb-shadow-2); }
+  .tg-door:hover .tg-door__light { fill: color-mix(in srgb, var(--g) 5%, var(--tb-surface)); }
+  .tg-door:hover .tg-door__key { transform: translate(-50%, -50%) scale(1.06); }
+}
+/* «العبور»: the chosen doorway grows and its light swells; the rest of the arcade dims. */
+@media (prefers-reduced-motion: no-preference) {
+  .tg-door[data-entering] .tg-door__art { animation: tgd-walk 380ms cubic-bezier(.5, 0, .2, 1) forwards; }
+  .tg-door[data-entering] .tg-door__key { animation: tgd-glow 380ms ease-in forwards; }
+  .tg-riwaq[data-entering] .tg-door:not([data-entering]) { opacity: .4; transition: opacity var(--tbm-d2, 180ms); }
+  @keyframes tgd-walk { 100% { transform: scale(1.35); } }
+  @keyframes tgd-glow { 100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .tg-door, .tg-door__key, .tg-door__light { transition: none; } }
+@media (max-width: 349px) { .tg-arcade { grid-template-columns: minmax(0, 1fr); } }
+
+/* ───────── «اليوم»: one sentence on the home page ───────── */
+.tb-today {
+  --g: var(--gate, var(--tb-primary));
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px 10px;
+  width: fit-content; max-width: min(42rem, 100%); padding: 6px 6px 6px 14px; text-align: start;
+  background: var(--tb-surface); border: 1px solid var(--tb-line); border-radius: 999px;
+  box-shadow: var(--tb-shadow-1);
+}
+[dir="ltr"] .tb-today, .tb-today[dir="ltr"] { padding: 6px 14px 6px 6px; }
+html.theme-dark .tb-today { --g: var(--gate-dark, var(--tb-primary)); }
+.tb-today__label {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
+  font: 700 12px/1 var(--font-sans); color: var(--tbe-gold-ink);
+  background: color-mix(in srgb, var(--tbe-gold) 14%, transparent);
+}
+.tb-today__text { font: 600 13.5px/1.5 var(--font-sans); color: var(--tb-muted); min-width: 0; }
+.tb-today__text strong { color: var(--tb-text); font-weight: 700; }
+.tb-today__quote { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.6 var(--font-sans); color: var(--tb-text); }
+.tb-today__go {
+  min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer;
+  font: 700 13px/1 var(--font-sans); color: var(--g); background: color-mix(in srgb, var(--g) 12%, transparent);
+  transition: transform var(--tbm-d1, 120ms) var(--tbm-ease, ease);
+}
+.tb-today__go:active { transform: scale(.96); }
+.tb-today__go:focus-visible, .tb-today__x:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+.tb-today__x {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--tb-muted); cursor: pointer;
+}

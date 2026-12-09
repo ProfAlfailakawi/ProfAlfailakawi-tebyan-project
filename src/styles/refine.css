@@ -166,10 +166,6 @@ main.tebyan-route-shell :is(.bg-\[\#8E7AAE\], .bg-\[\#8e7aae\]) {
 main.tebyan-route-shell button:is(.bg-navy, [class*="bg-[color:var(--tb-navy)"]) {
   background: var(--tb-primary) !important; color: #fff !important;
 }
-main.tebyan-route-shell :is(.tebyan-service-card, .tebyan-service-search) {
-  border-radius: var(--tb-r-lg) !important;
-  box-shadow: var(--tb-shadow-1) !important;
-}
 /* بطاقة داخل بطاقة: البطاقة الداخلية تفقد إطارها وظلّها */
 main.tebyan-route-shell [class*="rounded-["][class*="shadow"] [class*="rounded-["][class*="shadow"][class*="border"] {
   box-shadow: none !important;
@@ -195,20 +191,9 @@ main.tebyan-route-shell [class*="rounded-["][class*="shadow"] [class*="rounded-[
 .tebyan-service-directory section > div:first-child > span { margin-top: 0 !important; }
 
 /* ───────── 6) العناوين ───────── */
-:is(.tebyan-tab-header__title, .tebyan-service-group-title, .tebyan-service-card-title, .tg-group__title) {
-  font-family: var(--font-sans) !important; font-weight: 800 !important; letter-spacing: 0;
-}
 .tebyan-service-group-title { font-size: 1.15rem !important; }
-.tebyan-service-card-title { font-size: 1rem !important; }
 
 /* ───────── خدمات بهوية: شريط لون الخدمة على البطاقة ───────── */
-.tebyan-service-card[data-category] { --cat: var(--gate) !important; }
-html.theme-dark .tebyan-service-card[data-category] { --cat: var(--gate-dark) !important; }
-.tebyan-service-card > div > div:first-child > span {
-  background: color-mix(in srgb, var(--gate) 12%, transparent) !important;
-  color: var(--gate) !important; border-color: color-mix(in srgb, var(--gate) 20%, transparent) !important;
-}
-html.theme-dark .tebyan-service-card > div > div:first-child > span { color: var(--gate-dark) !important; background: color-mix(in srgb, var(--gate-dark) 16%, transparent) !important; }
 /* الرئيسية: «كل الخدمات» صار في الشريط السفلي، والرواق يليه مباشرة */
 @media (max-width: 767px) { [data-testid="all-services-link"] { display: none !important; } }
 
@@ -344,8 +329,7 @@ html.theme-dark .tebyan-living-background {
   color: #e8ecf7 !important;
 }
 /* أسطح */
-html.theme-dark :is(main, header, .tebyan-admin-dash, [role="dialog"], [role="menu"]) :is([class*="bg-white"], [class*="bg-zinc-50"], [class*="bg-stone-50"], [class*="bg-[#FAF9F6]"], [class*="bg-[#faf9f6]"], [class*="bg-[#fdfbf7]"], [class*="bg-[color:var(--tb-c-f"], [class*="bg-gray-50"], [class*="bg-slate-50"]),
-html.theme-dark .tebyan-service-card, html.theme-dark .tebyan-service-search {
+html.theme-dark :is(main, header, .tebyan-admin-dash, [role="dialog"], [role="menu"]) :is([class*="bg-white"], [class*="bg-zinc-50"], [class*="bg-stone-50"], [class*="bg-[#FAF9F6]"], [class*="bg-[#faf9f6]"], [class*="bg-[#fdfbf7]"], [class*="bg-[color:var(--tb-c-f"], [class*="bg-gray-50"], [class*="bg-slate-50"]), html.theme-dark .tebyan-service-search {
   background-color: #172142 !important; background-image: none !important;
 }
 html.theme-dark :is(main, header, [role="dialog"]) :is([class*="bg-zinc-100"], [class*="bg-stone-100"], [class*="bg-gray-100"], [class*="bg-lilac-mist"], [class*="bg-[#8E7AAE]/1"], [class*="bg-amber-50"], [class*="bg-zinc-200"]) {

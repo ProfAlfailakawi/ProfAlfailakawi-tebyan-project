@@ -103,6 +103,18 @@ final class LibraryData: ObservableObject {
         if let payload = list.value { TebyanCompanion.shared.updateSaved(items: payload.list, english: native.english) }
     }
 
+    /// Kept fresh from the model (TebyanNative.receive) whatever the tab shows: the first reading loads the list
+    /// (cache, then network), and each new revision the page announces reads it again.
+    func follow(rev r: Int) async {
+        guard r != rev, !following else { return }
+        following = true
+        defer { following = false }
+        let first = rev == Int.min
+        rev = r
+        await load(force: !first)
+    }
+    private var following = false
+
     /// The page says the saved list changed (a save on the web, or ours): read it again.
     func pageChanged(rev r: Int) async {
         guard r != rev else { return }
