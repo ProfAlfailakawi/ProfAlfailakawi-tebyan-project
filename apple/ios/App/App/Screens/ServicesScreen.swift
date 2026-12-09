@@ -44,8 +44,8 @@ struct ServicesScreen: View {
     private func chips(_ p: TServicesPayload) -> some View {
         THScroll {
             HStack(spacing: 8) {
-                TPill(title: en ? "All" : "الكل", selected: category == nil) { category = nil }
-                ForEach(p.categories) { c in TPill(title: c.title, selected: category == c.id) { category = category == c.id ? nil : c.id } }
+                TPill(title: en ? "All" : "الكل", symbol: TServices.categorySymbol(nil), selected: category == nil) { category = nil }
+                ForEach(p.categories) { c in TPill(title: c.title, symbol: TServices.categorySymbol(c.id), selected: category == c.id) { category = category == c.id ? nil : c.id } }
             }.padding(.vertical, 2)
         }
     }
@@ -64,7 +64,8 @@ struct ServicesScreen: View {
             ForEach(p.categories.filter { c in hits.contains { $0.category == c.id } }) { c in
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(c.title).font(KitTheme.headline()).foregroundStyle(KitTheme.textPrimary).accessibilityAddTraits(.isHeader)
+                        Label { Text(c.title) } icon: { Image(systemName: TServices.categorySymbol(c.id)).foregroundStyle(KitTheme.accent) }
+                            .font(KitTheme.headline()).foregroundStyle(KitTheme.textPrimary).accessibilityAddTraits(.isHeader)
                         if !c.description.isEmpty { Text(c.description).font(.footnote).foregroundStyle(KitTheme.textSecondary) }
                     }
                     grid(hits.filter { $0.category == c.id })

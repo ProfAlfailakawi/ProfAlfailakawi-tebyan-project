@@ -381,6 +381,20 @@ enum TServices {
         return hits.enumerated().sorted { a, b in a.element.1 != b.element.1 ? a.element.1 > b.element.1 : a.offset < b.offset }.map { $0.element.0 }
     }
 
+    /// The web's CATEGORY_ICONS (BookOpenText, Scale, Wrench, Lightbulb, Route, LibraryBig; Grid3X3 for «الكل»).
+    static func categorySymbol(_ id: String?) -> String {
+        switch id {
+        case "understand": return "book.pages"
+        case "decide": return "scalemass"
+        case "solve": return "wrench.and.screwdriver"
+        case "create": return "lightbulb"
+        case "plan": return "map"
+        case "personal": return "books.vertical"
+        case nil: return "square.grid.3x3"
+        default: return "square.grid.2x2"
+        }
+    }
+
     /// SF Symbol per service (the page's icons are React components; the native side picks its own, by id).
     static func symbol(_ id: String, category: String) -> String {
         switch id {
@@ -489,5 +503,106 @@ enum TLibrary {
         case "roadmap": return "roadmap"
         default: return nil
         }
+    }
+}
+
+// MARK: - Qawl Fasl home: category counts (HomeView `DnaCount` + its bar)
+
+extension TCategories {
+    /// The largest count among the tiles (never 0), the web's `maxCount`.
+    static func maxCount(_ cats: [TCategory], from all: [QawlQuestion]) -> Int {
+        max(1, cats.map { count(in: $0, from: all) }.max() ?? 0)
+    }
+    /// The bar's share of the largest tile, 0…1.
+    static func share(_ count: Int, max top: Int) -> Double { top <= 0 ? 0 : min(1, max(0, Double(count) / Double(top))) }
+    /// «12 حالة مؤكدة» / «قيد الإعداد», as the web tile says it.
+    static func countLabel(_ count: Int, english: Bool) -> String {
+        count > 0 ? (english ? "\(count) confirmed cases" : "\(count) حالة مؤكدة") : (english ? "In preparation" : "قيد الإعداد")
+    }
+}
+
+// MARK: - The answer: review stepper and the answer map (QuestionDetailView reviewSteps / answerNodes)
+
+enum TStepState: Equatable { case done, current, pending }
+
+struct THubNode: Equatable, Identifiable {
+    enum Target: Equatable { case quick, age, steps, resources }
+    let id: String
+    let ar: String
+    let en: String
+    let symbol: String
+    let tone: Int
+    /// A count shown on the node (ages, steps, sources); nil for the three quick-answer nodes.
+    let value: Int?
+    let on: Bool
+    let target: Target
+    func label(english: Bool) -> String { english ? en : ar }
+}
+
+extension TTrustLogic {
+    /// التربوية → الشرعية → المصادر → معتمد: the first stage not yet approved is the current one.
+    static func reviewSteps(_ t: TTrust) -> [TStepState] {
+        let firstPending = t.flags.firstIndex(of: false)
+        var out = t.flags.enumerated().map { i, f -> TStepState in f ? .done : (i == firstPending ? .current : .pending) }
+        out.append(t.approved ? .done : .pending)
+        return out
+    }
+    static func reviewLabels(english: Bool) -> [String] {
+        english ? ["Educational", "Religious", "Sources", "Approved"] : ["التربوية", "الشرعية", "المصادر", "معتمد"]
+    }
+
+    /// «درجة الحسم»: حذر for a high-risk answer, متزن otherwise.
+    static func decisiveness(_ q: QawlQuestion, english: Bool) -> String {
+        q.isHighRisk ? (english ? "Careful" : "حذر") : (english ? "Balanced" : "متزن")
+    }
+
+    /// The six nodes around the question, in the web's order.
+    static func hubNodes(_ q: QawlQuestion, trust: TTrust) -> [THubNode] {
+        let sources = q.resources.isEmpty ? trust.sources.count : q.resources.count
+        return [
+            THubNode(id: "say", ar: "قُل هذا", en: "Say this", symbol: "quote.bubble", tone: 5, value: nil, on: !q.sayThis.isEmpty, target: .quick),
+            THubNode(id: "dont", ar: "لا تَقُل", en: "Don't say", symbol: "nosign", tone: 2, value: nil, on: !q.dontSayThis.isEmpty, target: .quick),
+            THubNode(id: "do", ar: "افعل الآن", en: "Do now", symbol: "bolt", tone: 0, value: nil, on: !q.doThisNow.isEmpty, target: .quick),
+            THubNode(id: "age", ar: "الأعمار", en: "Ages", symbol: "person.2", tone: 1, value: q.byAge.count, on: !q.byAge.isEmpty, target: .age),
+            THubNode(id: "steps", ar: "الخطوات", en: "Steps", symbol: "checklist", tone: 6, value: q.practicalSteps.count, on: !q.practicalSteps.isEmpty, target: .steps),
+            THubNode(id: "res", ar: "المصادر", en: "Sources", symbol: "books.vertical", tone: 7, value: sources, on: sources > 0, target: .resources),
+        ]
+    }
+}
+
+// MARK: - «اسأل تبيان»: the door's six answer styles (AskTebyanDoor MODES)
+
+struct TAskMode: Identifiable, Hashable {
+    let id: String
+    let ar: String
+    let en: String
+    let hintAr: String
+    let hintEn: String
+    let symbol: String
+    /// Only «مستشار» answers on the native screen; the others open the web door on that style, filled and not sent.
+    var isNative: Bool { id == "counsel" }
+    func label(english: Bool) -> String { english ? en : ar }
+    func hint(english: Bool) -> String { english ? hintEn : hintAr }
+}
+
+enum TAskModes {
+    static let all = [
+        TAskMode(id: "counsel", ar: "مستشار", en: "Counsel", hintAr: "جواب متوازن وشامل", hintEn: "A balanced, complete answer", symbol: "questionmark.bubble"),
+        TAskMode(id: "simplify", ar: "بسّط لي", en: "Simplify", hintAr: "يفكك الفكرة المعقدة خطوة خطوة", hintEn: "Breaks the complex idea down step by step", symbol: "lightbulb"),
+        TAskMode(id: "map", ar: "خريطة", en: "Map", hintAr: "يرتب الجواب خريطة متفرعة تربط الفكرة بجذورها", hintEn: "Arranges the answer as a branching map", symbol: "point.3.connected.trianglepath.dotted"),
+        TAskMode(id: "story", ar: "قصة", en: "Story", hintAr: "يحوّل الجواب قصة ممتعة لطفل أو طالب", hintEn: "Turns the answer into an engaging story", symbol: "book"),
+        TAskMode(id: "eras", ar: "عبر الزمن", en: "Through time", hintAr: "يعرض الفكرة أمس واليوم وغداً", hintEn: "Shows the idea across past, present and future", symbol: "hourglass"),
+        TAskMode(id: "reflect", ar: "تأملي", en: "Reflective", hintAr: "جواب بلغة الحكمة والسكينة", hintEn: "An answer in the language of calm wisdom", symbol: "scroll"),
+    ]
+
+    /// The web's mode mark (src/lib/askPrefill.ts ASK_MODE_MARK): `[MODE:story]`.
+    static let modeMark = "[MODE:"
+
+    /// What the web door receives: the style, then the prefill mark, then the question (400 characters in all).
+    /// The door opens on that style with the field filled; nothing is sent until the person presses and agrees.
+    static func webContext(mode: String, text: String) -> String {
+        let head = modeMark + mode + "]" + TAskHandoff.prefillMark
+        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return head + String(body.prefix(max(0, 400 - head.count)))
     }
 }

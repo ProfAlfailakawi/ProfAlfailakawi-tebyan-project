@@ -41,6 +41,13 @@ final class QawlData: ObservableObject {
     var lastViewedId: String? { UserDefaults.standard.string(forKey: lastKey) }
     func markViewed(_ id: String) { UserDefaults.standard.set(id, forKey: lastKey); objectWillChange.send() }
 
+    /// The web's incrementViewCount on opening an answer. The library's rules accept it from the admin only, so the page
+    /// counts only that view; nothing is asked of anyone else.
+    func countView(_ id: String) {
+        guard native.canWrite, Self.validID(id) else { return }
+        Task { try? await native.api.sendIgnoringBody("POST", "/native/qawl/view", json: ["id": id]) }
+    }
+
     private static let idOK = try! NSRegularExpression(pattern: "^[A-Za-z0-9_-]{1,128}$")
     static func validID(_ id: String) -> Bool { idOK.firstMatch(in: id, range: NSRange(id.startIndex..., in: id)) != nil }
 

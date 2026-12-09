@@ -56,6 +56,14 @@ struct QuestionDetailScreen: View {
             VStack(alignment: .leading, spacing: KitTheme.Space.l) {
                 header
                 trustBadge
+                AnswerHubMap(question: question, trust: trust) { target in
+                    switch target {
+                    case .quick: tab = .quick
+                    case .age: tab = .age
+                    case .steps: tab = .steps
+                    case .resources: tab = .resources
+                    }
+                }
                 tabBar
                 content
                     .id(tab)
@@ -77,6 +85,7 @@ struct QuestionDetailScreen: View {
         .onChange(of: question.id) { _ in voice.stop(); shadow.reset() }
         .task(id: question.id) {
             data.markViewed(question.id)
+            data.countView(question.id)
             related = await data.related(to: question.id)
             await library.load()
         }
@@ -163,14 +172,7 @@ struct QuestionDetailScreen: View {
                 }
                 Spacer(minLength: 0)
             }
-            if trust.hasReviewData {
-                let labels = en ? ["Educational", "Religious", "Sources"] : ["التربوية", "الشرعية", "المصادر"]
-                TFlow(spacing: 6) {
-                    ForEach(0..<3, id: \.self) { i in
-                        KitChip(text: (trust.flags[i] ? "✓ " : "") + labels[i], tint: trust.flags[i] ? KitTheme.success : KitTheme.textSecondary)
-                    }
-                }
-            }
+            if trust.hasReviewData { ReviewStepper(states: TTrustLogic.reviewSteps(trust), labels: TTrustLogic.reviewLabels(english: en)) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .kitCard(padding: KitTheme.Space.m)
@@ -245,12 +247,35 @@ struct QuestionDetailScreen: View {
         }
     }
 
-    private var age: some View {
-        VStack(spacing: KitTheme.Space.m) {
-            if question.byAge.isEmpty { nothing("لا توجد نسخ حسب العمر لهذا السؤال.", "No age versions for this question.", symbol: "person.2") }
-            ForEach(Array(question.byAge.enumerated()), id: \.offset) { _, v in
-                block((en ? "Age: " : "عمر: ") + v.age, symbol: "person.crop.circle", tint: KitTheme.info, text: v.text)
+    /// The web's DnaTimeline: one node per age on a vertical line, the answer growing with the child.
+    @ViewBuilder private var age: some View {
+        if question.byAge.isEmpty { nothing("لا توجد نسخ حسب العمر لهذا السؤال.", "No age versions for this question.", symbol: "person.2") }
+        else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(question.byAge.enumerated()), id: \.offset) { i, v in
+                    HStack(alignment: .top, spacing: 14) {
+                        VStack(spacing: 0) {
+                            Circle().fill(TTheme.tone(0)).frame(width: 14, height: 14)
+                                .overlay(Circle().strokeBorder(KitTheme.surface, lineWidth: 3))
+                                .padding(.top, 4)
+                            if i < question.byAge.count - 1 {
+                                Rectangle().fill(TTheme.tone(0).opacity(0.25)).frame(width: 2).frame(maxHeight: .infinity)
+                            }
+                        }
+                        .frame(width: 14)
+                        .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text((en ? "Age: " : "عمر: ") + v.age).font(.headline).foregroundStyle(TTheme.tone(0))
+                            Text(v.text).font(.body).foregroundStyle(KitTheme.textPrimary).lineSpacing(5)
+                                .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                        }
+                        .padding(.bottom, i < question.byAge.count - 1 ? KitTheme.Space.l : 0)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .kitCard()
         }
     }
 
@@ -469,5 +494,109 @@ struct ReportSheet: View {
         do { try await data.report(question: question, note: note, contact: contact); KitHaptics.success(); sent(); dismiss() }
         catch let e as KitError { self.error = e.message; KitHaptics.error() }
         catch {}
+    }
+}
+
+// MARK: - Review stepper (DnaStepper): التربوية → الشرعية → المصادر → معتمد
+
+private struct ReviewStepper: View {
+    let states: [TStepState]
+    let labels: [String]
+    @Environment(\.tbEnglish) private var en
+
+    private func tint(_ s: TStepState) -> Color {
+        switch s { case .done: return KitTheme.success; case .current: return KitTheme.warning; case .pending: return KitTheme.textSecondary }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(Array(states.enumerated()), id: \.offset) { i, st in
+                VStack(spacing: 6) {
+                    HStack(spacing: 0) {
+                        Rectangle().fill(i == 0 ? Color.clear : tint(states[i - 1] == .done ? .done : .pending).opacity(0.5)).frame(height: 2)
+                        ZStack {
+                            Circle().fill(st == .done ? tint(st) : KitTheme.surface)
+                            Circle().strokeBorder(tint(st), lineWidth: 2)
+                            if st == .done { Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(Color.white) }
+                            else if st == .current { Circle().fill(tint(st)).frame(width: 8, height: 8) }
+                        }
+                        .frame(width: 24, height: 24)
+                        Rectangle().fill(i == states.count - 1 ? Color.clear : tint(st == .done ? .done : .pending).opacity(0.5)).frame(height: 2)
+                    }
+                    Text(labels[i]).font(.caption.weight(st == .pending ? .regular : .semibold))
+                        .foregroundStyle(st == .pending ? KitTheme.textSecondary : KitTheme.textPrimary)
+                        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(en ? "Review stages" : "مراحل مراجعة الجواب")
+        .accessibilityValue(zip(labels, states).map { l, s in
+            l + " " + (s == .done ? (en ? "done" : "مكتملة") : s == .current ? (en ? "in progress" : "جارية") : (en ? "pending" : "لم تبدأ"))
+        }.joined(separator: en ? ", " : "، "))
+    }
+}
+
+// MARK: - The answer map (DnaHubMap «خريطة الجواب»)
+
+/// The question in the middle, six tappable nodes around it that jump to their tab, and «درجة الحسم».
+private struct AnswerHubMap: View {
+    let question: QawlQuestion
+    let trust: TTrust
+    var go: (THubNode.Target) -> Void
+    @Environment(\.tbEnglish) private var en
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let nodes = TTrustLogic.hubNodes(question, trust: trust)
+        let columns = typeSize.isAccessibilitySize ? 2 : 3
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text(en ? "Qawl Fasl document" : "وثيقة قول فصل").font(.caption.weight(.bold)).foregroundStyle(TTheme.gold)
+                Spacer(minLength: 6)
+                Label {
+                    Text((en ? "Decisiveness: " : "درجة الحسم: ") + TTrustLogic.decisiveness(question, english: en))
+                } icon: { Image(systemName: "gauge.medium") }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(question.isHighRisk ? Color.kitDynamic(light: "#A6603F", dark: "#F0A184") : KitTheme.success)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Capsule().fill((question.isHighRisk ? Color.kitDynamic(light: "#A6603F", dark: "#F0A184") : KitTheme.success).opacity(0.12)))
+            }
+            HStack(spacing: 10) {
+                Image(systemName: "questionmark.bubble.fill").font(.title3).foregroundStyle(Color.white)
+                    .frame(width: 40, height: 40).background(Circle().fill(KitTheme.brand))
+                    .accessibilityHidden(true)
+                Text(en ? "Answer map" : "خريطة الجواب").font(.headline).foregroundStyle(KitTheme.textPrimary).accessibilityAddTraits(.isHeader)
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
+                ForEach(nodes) { n in
+                    let tone = TTheme.tone(n.tone)
+                    Button { KitHaptics.select(); go(n.target) } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: n.symbol).font(.body.weight(.semibold)).foregroundStyle(n.on ? tone : KitTheme.textSecondary)
+                                .frame(width: 36, height: 36)
+                                .background(Circle().fill((n.on ? tone : KitTheme.textSecondary).opacity(0.13)))
+                            Text(n.label(english: en)).font(.caption.weight(.semibold)).foregroundStyle(n.on ? KitTheme.textPrimary : KitTheme.textSecondary)
+                                .multilineTextAlignment(.center).lineLimit(2)
+                            if let v = n.value {
+                                Text(verbatim: TText.latin(v)).font(.caption2.monospacedDigit().weight(.bold)).foregroundStyle(n.on ? tone : KitTheme.textSecondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 92)
+                        .padding(.vertical, 6)
+                        .background(RoundedRectangle(cornerRadius: KitTheme.Radius.m, style: .continuous).fill(n.on ? tone.opacity(0.06) : Color.clear))
+                        .overlay(RoundedRectangle(cornerRadius: KitTheme.Radius.m, style: .continuous)
+                            .strokeBorder(n.on ? tone.opacity(0.35) : KitTheme.separator, style: StrokeStyle(lineWidth: 1, dash: n.on ? [] : [4, 3])))
+                    }
+                    .buttonStyle(KitPress())
+                    .disabled(!n.on)
+                    .accessibilityLabel(n.label(english: en) + (n.value.map { " \($0)" } ?? ""))
+                    .accessibilityHint(n.on ? (en ? "Opens this part of the answer" : "يفتح هذا الجزء من الجواب") : (en ? "Not in this answer" : "غير موجود في هذا الجواب"))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitCard()
     }
 }

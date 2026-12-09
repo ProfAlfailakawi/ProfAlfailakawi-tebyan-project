@@ -202,6 +202,13 @@ export async function routeNativeRequest(input: NativeRequestInput, ctx: Ctx): P
       await qawlFaslService.submitFeedback(id, body.type);
       return json(200, { ok: true });
     }
+    if (path === '/native/qawl/view') {
+      // QuestionDetailView.incrementViewCount: the library's rules accept it from the admin only, so only that view is counted.
+      const id = clip(body.id, 128);
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return json(400, { error: 'BAD_ID', code: 'BAD_ID' });
+      if (ctx.canWrite && !IS_DEMO_MODE) await qawlFaslService.incrementViewCount(id);
+      return json(200, { ok: true });
+    }
     if (path === '/native/qawl/log-search') {
       const term = clip(body.query, 200).trim();
       if (term.length < 3 || IS_DEMO_MODE) return json(200, { ok: true });

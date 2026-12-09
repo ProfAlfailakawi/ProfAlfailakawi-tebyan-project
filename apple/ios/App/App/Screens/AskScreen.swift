@@ -93,6 +93,7 @@ struct AskScreen: View {
                 ScrollView {
                     VStack(spacing: KitTheme.Space.l) {
                         hero
+                        modes
                         personas
                         composer
                         if model.declined { declinedNote }
@@ -148,6 +149,27 @@ struct AskScreen: View {
                     .font(.subheadline).foregroundStyle(Color.white.opacity(0.86))
             }
         }.kitReveal()
+    }
+
+    /// The door's six answer styles. «مستشار» answers here; the other five open the web door on that style with the
+    /// question written in its field. Nothing is sent from either: the person presses the style's own button there, and the
+    /// page asks for the AI consent first, exactly as on the web.
+    private var modes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TSectionHeader(title: en ? "Answer style" : "أسلوب الجواب", symbol: "wand.and.stars")
+            TFlow(spacing: 8) {
+                ForEach(TAskModes.all) { m in
+                    TPill(title: m.label(english: en), symbol: m.symbol, selected: m.isNative, tint: TTheme.tone(0)) {
+                        guard !m.isNative else { return }
+                        native.openAskStyle(m.id, text: model.input)
+                    }
+                    .accessibilityHint(m.hint(english: en) + (m.isNative ? "" : (en ? ". Opens on the web page; nothing is sent." : ". يفتح في صفحة الويب، ولا يُرسَل شيء.")))
+                }
+            }
+            Text(en ? "Counsel answers here. The other styles open in the web page with your question written in, and nothing is sent until you press there."
+                    : "المستشار يجيبك هنا. الأساليب الأخرى تفتح في صفحة الويب وسؤالك مكتوب فيها، ولا يُرسَل شيء حتى تضغط هناك.")
+                .font(.footnote).foregroundStyle(KitTheme.textSecondary).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var personas: some View {

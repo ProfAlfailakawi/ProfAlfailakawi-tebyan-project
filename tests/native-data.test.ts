@@ -89,3 +89,9 @@ test('القراءة بصوت والقرين: زر بيد المستخدم، POS
   assert.equal(isNativeRequest('POST', '/native/qawl/audio/x'), false);
   assert.equal(isNativeRequest('POST', '/native/qawl/shadow/../audio'), false);
 });
+
+test('عدّاد المشاهدات من الشاشة الأصلية: POST بمسار مغلق واحد', () => {
+  assert.equal(isNativeRequest('POST', '/native/qawl/view'), true);
+  assert.equal(isNativeRequest('GET', '/native/qawl/view'), false);
+  assert.equal(isNativeRequest('POST', '/native/qawl/view/x'), false);
+});
