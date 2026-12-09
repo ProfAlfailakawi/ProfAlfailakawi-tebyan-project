@@ -93,6 +93,7 @@ final class LibraryData: ObservableObject {
         await list.load(key: "library", store: native.store, force: force) { [native] in
             try await native.api.get("/native/library", as: LibraryPayload.self)
         }
+        if let payload = list.value { TebyanCompanion.shared.updateSaved(items: payload.list, english: native.english) }
     }
 
     /// The page says the saved list changed (a save on the web, or ours): read it again.

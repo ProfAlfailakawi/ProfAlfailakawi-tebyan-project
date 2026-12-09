@@ -25,7 +25,22 @@ final class ShellContinuity {
         answer = nil; refresh()
     }
 
+    /// The question being written in «اسأل» (and its persona): continued on the other device into the same field, never sent.
+    /// Nil on every other screen, or while the field is empty.
+    private var askDraft: TAskContinuity.Draft?
+
+    func askDraftChanged(text: String, persona: String) {
+        let next = TAskContinuity.draft(text: text, persona: persona)
+        guard next != askDraft else { return }
+        askDraft = next; refresh()
+    }
+    func askClosed() {
+        guard askDraft != nil else { return }
+        askDraft = nil; refresh()
+    }
+
     private var bundleID: String { Bundle.main.bundleIdentifier ?? "app" }
+    private var askType: String { TAskContinuity.activityType(bundleID: bundleID) }
     private static let deny = ["token", "secret", "password", "code=", "/share/", "/s/", "/admin", "/dashboard"]
 
     /// Called whenever the page publishes to the shell (the web view exists by then).
@@ -42,6 +57,7 @@ final class ShellContinuity {
     func refresh() {
         let model = ShellModel.shared
         guard model.signedIn, let web = model.bridge.webView else { stop(); return }
+        if let askDraft { offerAsk(askDraft); return }
         var title = model.active.map { model.label(for: $0) } ?? ShellBrand.name
         var page = web.url
         if let answer {
@@ -56,6 +72,28 @@ final class ShellContinuity {
         next.becomeCurrent()
     }
 
+    /// «اسأل» with a question in its field: the other device opens «اسأل» with the same words, ready for its own «تشغيل».
+    /// Handoff only (no web address: the words never go into a URL), never indexed.
+    private func offerAsk(_ draft: TAskContinuity.Draft) {
+        let english = TebyanNative.shared.english
+        if let current, current.activityType == askType {
+            current.userInfo = TAskContinuity.userInfo(draft)
+            current.needsSave = true
+            return
+        }
+        let a = NSUserActivity(activityType: askType)
+        a.title = english ? "Ask Tebyan" : "اسأل تبيان"
+        a.userInfo = TAskContinuity.userInfo(draft)
+        a.requiredUserInfoKeys = ["v", "draft", "persona"]
+        a.isEligibleForHandoff = true
+        a.isEligibleForSearch = false
+        a.isEligibleForPublicIndexing = false
+        current?.invalidate()
+        current = a
+        ShellModel.shared.bridge.userActivity = a
+        a.becomeCurrent()
+    }
+
     func stop() {
         guard current != nil else { return }
         current?.invalidate()
@@ -65,6 +103,12 @@ final class ShellContinuity {
 
     /// The person continued this app's page from another device: open the same page once the shell is up.
     func continueActivity(_ activity: NSUserActivity) -> Bool {
+        if activity.activityType == askType {
+            // Written into «اسأل» only: the person presses «تشغيل» on this device, after the AI consent as always.
+            guard let d = TAskContinuity.draft(from: activity.userInfo) else { return false }
+            ShellModel.shared.whenSignedIn { TebyanNative.shared.prefillAsk(d.text, persona: d.persona) }
+            return true
+        }
         guard let url = KitContinuity.incoming(activity, bundleID: bundleID, base: KitConfig.current.baseURL, deny: Self.deny, keepQuery: ["tab"]) else { return false }
         ShellModel.shared.whenSignedIn {
             ShellModel.shared.runPage("window.location.assign(\(ShellModel.quote(url.absoluteString)))")

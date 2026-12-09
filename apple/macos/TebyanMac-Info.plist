@@ -52,6 +52,7 @@
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>com.dralfailakawi.tebyan.ios.browsing</string>
+		<string>com.dralfailakawi.tebyan.ios.ask</string>
 	</array>
 </dict>
 </plist>

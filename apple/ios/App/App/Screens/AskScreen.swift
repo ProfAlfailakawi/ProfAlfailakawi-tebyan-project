@@ -112,10 +112,16 @@ struct AskScreen: View {
             .sheet(isPresented: $model.showConsent) { ConsentSheet(model: model).tMacSheetSize(minWidth: 520, idealWidth: 620, minHeight: 560, idealHeight: 680) }
         }
         .task { await library.load() }
-        .onAppear { takeSeed(); takeFocus() }
+        .onAppear { takeSeed(); takeFocus(); offerDraft() }
+        .onDisappear { ShellContinuity.shared.askClosed() }
         .onChange(of: native.askSeed) { _ in takeSeed() }
         .onChange(of: native.askFocusPending) { _ in takeFocus() }
+        .onChange(of: model.input) { _ in offerDraft() }
+        .onChange(of: model.persona) { _ in offerDraft() }
     }
+
+    /// Handoff: the question being written can be continued on the person's other device, into the same field.
+    private func offerDraft() { ShellContinuity.shared.askDraftChanged(text: model.input, persona: model.persona) }
 
     /// Asked for from outside (the Control Center control, the Mac's ask field): the caret goes to the question field.
     private func takeFocus() {
@@ -128,6 +134,7 @@ struct AskScreen: View {
         guard let s = native.askSeed, !s.isEmpty else { return }
         model.input = s
         native.askSeed = nil
+        if let p = native.askPersonaSeed { model.persona = p; native.askPersonaSeed = nil }
     }
 
     private var hero: some View {

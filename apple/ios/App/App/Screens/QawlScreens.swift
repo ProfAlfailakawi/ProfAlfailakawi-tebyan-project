@@ -37,7 +37,15 @@ struct QawlScreen: View {
 
     /// The widget or Spotlight asked for one answer: it opens once the library is here.
     private func openRequested() {
-        guard let id = native.openQuestionID, !embedded, let q = data.questions.first(where: { $0.id == id }) else { return }
+        guard let id = native.openQuestionID, !embedded else { return }
+        // A saved answer (Spotlight «مكتبتي», Shortcuts) that the public library no longer lists opens from the saved copy.
+        guard let q = data.questions.first(where: { $0.id == id })
+                ?? LibraryData.shared.items.first(where: { $0.cardType == "qawlfasl" && $0.storedId == id })?.question else {
+            if data.library.value != nil, LibraryData.shared.list.value == nil {
+                Task { await LibraryData.shared.load(); if LibraryData.shared.list.value != nil { openRequested() } }
+            }
+            return
+        }
         native.openQuestionID = nil
         path = [.question(q)]
     }
@@ -56,6 +64,13 @@ private struct QawlHome: View {
     @State private var searching = false
 
     private var cleaned: String { TText.normalizeSearchText(query) }
+
+    /// A search handed in from Shortcuts: written into the field (the library's own matches show); nothing is sent.
+    private func takeSearchSeed() {
+        guard let s = native.qawlSearchSeed else { return }
+        native.qawlSearchSeed = nil
+        query = s
+    }
     private var local: [QawlQuestion] { TSearch.matches(data.questions, term: cleaned) }
     private var results: [QawlQuestion] { local.isEmpty ? (submitted == cleaned ? remote : []) : local }
     private var isSearching: Bool { cleaned.count >= 3 }
@@ -78,6 +93,8 @@ private struct QawlHome: View {
         .tInlineTitle()
         .toolbar { TMenu(screen: .qawl) { Task { await data.load(force: true); await data.loadTrends(force: true) } } }
         .background(Color.clear)
+        .onAppear { takeSearchSeed() }
+        .onChange(of: native.qawlSearchSeed) { _ in takeSearchSeed() }
     }
 
     // MARK: Hero with the search

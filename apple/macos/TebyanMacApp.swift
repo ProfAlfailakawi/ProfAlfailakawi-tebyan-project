@@ -28,6 +28,10 @@ struct TebyanMacApp: App {
                 .onContinueUserActivity(KitContinuity.activityType(bundleID: Bundle.main.bundleIdentifier ?? "app")) { activity in
                     _ = ShellContinuity.shared.continueActivity(activity)
                 }
+                // A question being written in «اسأل» on the iPhone or iPad: written into the same field here, never sent.
+                .onContinueUserActivity(TAskContinuity.activityType(bundleID: Bundle.main.bundleIdentifier ?? "app")) { activity in
+                    _ = ShellContinuity.shared.continueActivity(activity)
+                }
                 // A Qawl Fasl answer found in Spotlight opens that answer.
                 .onContinueUserActivity(CSSearchableItemActionType) { activity in
                     if let id = KitSpotlight.routeID(from: activity) { _ = TebyanCompanion.shared.route(spotlightID: id) }

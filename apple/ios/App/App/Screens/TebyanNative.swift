@@ -146,6 +146,10 @@ final class TebyanNative: ObservableObject {
     @Published var askFocusPending = false
     /// An answer asked for from outside the screens (the widget, Spotlight): Qawl Fasl pushes it once.
     @Published var openQuestionID: String?
+    /// A persona handed to «اسأل» with a seed (Shortcuts, Handoff): the ask screen takes it once.
+    @Published var askPersonaSeed: String?
+    /// A search handed to Qawl Fasl from outside (Shortcuts): the home's search field takes it once. Only filled.
+    @Published var qawlSearchSeed: String?
 
     /// A destination the native side has just asked the page to open (so the right layer is up before the page answers).
     @Published private(set) var requested: String?
@@ -193,6 +197,8 @@ final class TebyanNative: ObservableObject {
         if let old = UserDefaults.standard.string(forKey: Self.lastKey), old != next {
             store.eraseAll()
             QawlData.shared.reset(); LibraryData.shared.reset(); ServicesData.shared.reset()
+            TebyanCompanion.shared.clearPersonal()
+            ShellContinuity.shared.askClosed()
         }
         store.identity = next
         UserDefaults.standard.set(next, forKey: Self.lastKey)
@@ -259,5 +265,42 @@ final class TebyanNative: ObservableObject {
     func openAskFocused() {
         askFocusPending = true
         ShellModel.shared.open("ask")
+    }
+
+    /// A question written somewhere else (the Mac's ask field, Shortcuts / Siri, Handoff from another device) goes into
+    /// the field of «اسأل», never further: the person presses «تشغيل», and the AI consent is asked for first as always.
+    /// When the native «اسأل» cannot show (a sign-in, another language, «افتح في الويب»), the web «اسأل» is filled instead,
+    /// again only filled (src/lib/askPrefill.ts).
+    func prefillAsk(_ text: String, persona: String? = nil) {
+        let t = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
+        guard !t.isEmpty else { openAskFocused(); return }
+        switch TAskHandoff.route(t, settled: settled, supported: supported, webForced: webForced) {
+        case .native:
+            askSeed = t
+            if let persona, TOracle.personas.contains(where: { $0.id == persona }) { askPersonaSeed = persona }
+            openAskFocused()
+            // The page may still land elsewhere: then the text goes to the web «اسأل».
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
+                guard let self, self.askSeed == t, self.showsNative(for: "ask") == nil else { return }
+                self.prefillWebAsk(t)
+            }
+        case .web:
+            ShellModel.shared.whenSignedIn { [weak self] in self?.prefillWebAsk(t) }
+        }
+    }
+
+    /// The native «اسأل» is not on screen: clear its latches (nothing waits to surprise it later) and fill the web «اسأل».
+    private func prefillWebAsk(_ text: String) {
+        askSeed = nil; askPersonaSeed = nil
+        askFocusPending = false
+        let api = self.api, context = TAskHandoff.webContext(text)
+        Task { try? await api.sendIgnoringBody("POST", "/native/open", json: ["tab": "ask", "context": context]) }
+    }
+
+    /// Qawl Fasl with a search already written in its field (Shortcuts). Nothing is sent or logged until the person searches.
+    func prefillSearch(_ term: String) {
+        let t = String(term.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+        if !t.isEmpty { qawlSearchSeed = t }
+        ShellModel.shared.open("qawlfasl")
     }
 }
