@@ -13,6 +13,12 @@ final class TextTests: XCTestCase {
         XCTAssertEqual(TText.normalizeForMatch("أَيْنَ الله؟"), TText.normalizeForMatch("اين الله"))
         XCTAssertEqual(TText.normalizeForMatch("إساءة"), TText.normalizeForMatch("اساءه"))
     }
+    func testExplainSeedIsAKnownPrefix() {
+        XCTAssertEqual(TText.explainSeed(english: false), "اشرح لي ببساطة:")
+        XCTAssertEqual(TText.explainSeed(english: true), "Explain simply:")
+        // If the seed reaches Qawl Fasl search, the page's own rule strips it, as it does on the web.
+        XCTAssertEqual(TText.normalizeSearchText(TText.explainSeed(english: false) + " التنمر"), "التنمر")
+    }
     func testSearchTextStripsPrefixAndDuplicates() {
         XCTAssertEqual(TText.normalizeSearchText("أريد فهماً واضحاً لهذا الموضوع: التنمر"), "التنمر")
         XCTAssertEqual(TText.normalizeSearchText("ولدي عنيد ولدي عنيد"), "ولدي عنيد")

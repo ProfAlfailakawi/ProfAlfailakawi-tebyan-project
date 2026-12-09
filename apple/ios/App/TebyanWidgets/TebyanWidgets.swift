@@ -10,6 +10,7 @@ struct TebyanWidgetsBundle: WidgetBundle {
     var body: some Widget {
         TebyanDailyWidget()
         if #available(iOSApplicationExtension 18.0, *) { AskTebyanControl() }
+        if #available(iOSApplicationExtension 18.0, *) { ExplainTebyanControl() }
         if #available(iOS 16.2, *) { TebyanListenLiveActivity() }
     }
 }
@@ -26,6 +27,20 @@ struct AskTebyanControl: ControlWidget {
         }
         .displayName("اسأل تبيان")
         .description("افتح شاشة السؤال في تبيان.")
+    }
+}
+
+/// «اشرح لي»: the Ask screen with «اشرح لي ببساطة:» in the field (OpenExplainTebyanIntent); nothing is sent by itself.
+@available(iOSApplicationExtension 18.0, *)
+struct ExplainTebyanControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "TebyanExplain") {
+            ControlWidgetButton(action: OpenExplainTebyanIntent()) {
+                Label("اشرح لي", systemImage: "lightbulb")
+            }
+        }
+        .displayName("اشرح لي")
+        .description("افتح «اسأل تبيان» على «اشرح لي ببساطة:» لتكمل سؤالك.")
     }
 }
 
@@ -249,7 +264,9 @@ struct TebyanListenLiveActivity: Widget {
                     VStack(spacing: 6) {
                         TebyanLiveBar(state: s).frame(height: 6)
                         Text(TebyanLiveText.detail(s)).font(.caption).foregroundStyle(LiveInk.secondary).lineLimit(1)
+                        TebyanLiveButtons(english: s.english)
                     }
+                    .environment(\.layoutDirection, s.english ? .leftToRight : .rightToLeft)
                 }
             } compactLeading: {
                 Image(systemName: "waveform").foregroundStyle(TebyanPalette.gold)
@@ -327,8 +344,31 @@ private struct TebyanLiveCard: View {
             }
             TebyanLiveBar(state: state).frame(height: 6)
             Text(TebyanLiveText.detail(state)).font(.caption).foregroundStyle(LiveInk.secondary).lineLimit(1)
+            TebyanLiveButtons(english: state.english)
         }
         .environment(\.layoutDirection, state.english ? .leftToRight : .rightToLeft)
+    }
+}
+
+/// iOS 17+: «افتح» (قول فصل in the app) and «إخفاء» (this card only). Neither starts, resumes or plays any audio.
+@available(iOS 16.2, *)
+private struct TebyanLiveButtons: View {
+    let english: Bool
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            HStack(spacing: 8) {
+                Link(destination: TebyanLink.url(destination: "qawlfasl")) {
+                    Label(english ? "Open" : "افتح", systemImage: "arrow.up.forward.app").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).tint(TebyanPalette.gold)
+                Button(intent: HideTebyanLiveActivityIntent()) {
+                    Label(english ? "Hide" : "إخفاء", systemImage: "eye.slash").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).tint(.white)
+            }
+            .font(.caption.weight(.semibold))
+            .labelStyle(.titleAndIcon)
+        }
     }
 }
 #endif

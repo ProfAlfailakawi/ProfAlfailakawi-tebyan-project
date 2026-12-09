@@ -13,6 +13,8 @@ import SwiftUI
 struct TebyanMacApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var delegate
     private let model = ShellModel.shared
+    @AppStorage(TebyanMacApp.menuBarKey) private var showsMenuBar = true
+    static let menuBarKey = "tebyan.mac.menuBarToday"
 
     init() {
         // The page starts loading at once; the window opens on the curtain meanwhile.
@@ -40,6 +42,14 @@ struct TebyanMacApp: App {
         .defaultSize(width: 1320, height: 860)
         .windowToolbarStyle(.unified(showsTitle: true))
         .commands { MacCommands(model: model, host: model.bridge) }
+
+        // «تبيان اليوم»: the day's public question, «اسأل» and «اشرح لي», while the app is open.
+        MenuBarExtra(isInserted: $showsMenuBar) {
+            MacMenuBarStatus()
+        } label: {
+            Image(systemName: "text.book.closed").accessibilityLabel("تبيان اليوم")
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 

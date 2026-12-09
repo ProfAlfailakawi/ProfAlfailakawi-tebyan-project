@@ -28,6 +28,9 @@ struct OpenTebyanSectionIntent: AppIntent {
     static var title: LocalizedStringResource = "افتح قسماً في تبيان"
     static var description = IntentDescription("يفتح تبيان على القسم الذي تختاره: قول فصل، مكتبتي، اسأل تبيان، أو الخدمات.")
     static var openAppWhenRun = true
+    /// iOS 26+: the declaration the system reads (`openAppWhenRun` above serves earlier versions).
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     @Parameter(title: "القسم", default: .qawlfasl)
     var section: TebyanSectionChoice
@@ -107,6 +110,9 @@ struct OpenTebyanAnswerIntent: AppIntent {
     static var title: LocalizedStringResource = "افتح جواباً من قول فصل"
     static var description = IntentDescription("يفتح جواباً من مكتبة قول فصل أو من مكتبتي على شاشته في تبيان.")
     static var openAppWhenRun = true
+    /// iOS 26+: the declaration the system reads (`openAppWhenRun` above serves earlier versions).
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     @Parameter(title: "الجواب")
     var answer: TebyanAnswerEntity
@@ -126,6 +132,9 @@ struct SearchQawlFaslIntent: AppIntent {
     static var title: LocalizedStringResource = "ابحث في قول فصل"
     static var description = IntentDescription("يفتح قول فصل وعبارة البحث مكتوبة في حقله، فتظهر الأجوبة المطابقة من المكتبة.")
     static var openAppWhenRun = true
+    /// iOS 26+: the declaration the system reads (`openAppWhenRun` above serves earlier versions).
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     /// Optional on purpose: nothing is asked aloud; without a term the search page simply opens.
     @Parameter(title: "عبارة البحث")
@@ -160,6 +169,9 @@ struct PrepareTebyanQuestionIntent: AppIntent {
     static var title: LocalizedStringResource = "جهّز سؤالاً لتبيان"
     static var description = IntentDescription("يفتح «اسأل تبيان» والسؤال مكتوب في الحقل. لا يُرسَل شيء حتى تضغط «تشغيل» بنفسك وتوافق على استخدام الذكاء الاصطناعي.")
     static var openAppWhenRun = true
+    /// iOS 26+: the declaration the system reads (`openAppWhenRun` above serves earlier versions).
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     @Parameter(title: "السؤال", inputOptions: String.IntentInputOptions(multiline: true))
     var question: String?
