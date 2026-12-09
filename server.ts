@@ -9,7 +9,7 @@ import cors from "cors";
 import fs from "fs";
 import { createDeleteAccountHandler } from "./functions/accountDeletion.js";
 import { createReportRippleHandler, createListRippleReportsHandler, isAdminToken, OWNER_UID } from "./functions/rippleModeration.js";
-import { bearerUid, createDailyQuota, xffCount } from "./functions/aiGuard.js";
+import { bearerUid, createDailyQuota, guestKey, xffCount } from "./functions/aiGuard.js";
 import http2 from "node:http2";
 import {
     createApnsSender,
@@ -939,6 +939,8 @@ async function startServer() {
         max: 10,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => guestKey(req, 1), // same key as functions/index.js
+        validate: false,
         message: { error: "RATE_LIMITED" }
     });
     app.delete("/api/account", accountRateLimit, createDeleteAccountHandler({
@@ -957,6 +959,8 @@ async function startServer() {
         max: 20,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => guestKey(req, 1), // same key as functions/index.js
+        validate: false,
         message: { error: "RATE_LIMITED" }
     });
     const getModerationServices = async () => {
@@ -973,6 +977,8 @@ async function startServer() {
         max: 60,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => guestKey(req, 1), // same key as functions/index.js
+        validate: false,
         message: { error: "RATE_LIMITED" }
     });
     app.post("/api/push/subscribe-native", pushRateLimit, createSubscribeNativeHandler({ push: nativePush, getServices: getModerationServices }));
@@ -1024,6 +1030,8 @@ async function startServer() {
         max: toPositiveInt(process.env.TEBYAN_AI_RATE_MAX, 300),
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => guestKey(req, 1), // same key as functions/index.js
+        validate: false,
         message: { error: "RATE_LIMITED", message: "عدد الطلبات كبير حالياً، يرجى المحاولة بعد قليل." }
     });
     // Same per-user daily allowance as functions/index.js, for callers with a verified ID token.

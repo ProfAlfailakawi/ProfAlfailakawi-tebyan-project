@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bearerUid, clientIp, createDailyQuota, createRateLimiter } from '../functions/aiGuard.js';
+import { bearerUid, clientIp, createDailyQuota, createRateLimiter, guestKey } from '../functions/aiGuard.js';
 
 const req = (xff?: string, extra: Record<string, unknown> = {}) => ({ headers: xff === undefined ? {} : { 'x-forwarded-for': xff }, ...extra });
 
@@ -47,4 +47,21 @@ test('functions/index.js keys limits on the trusted address and accepts a verifi
   assert.match(fn, /if \(await callerUid\(req\)\) return true;/);
   assert.match(fn, /overDailyQuota\(uid\)/);
   assert.match(fn, /APP_CHECK_ENFORCE/);
+});
+
+test('guestKey: two people behind one shared egress get different keys; a lone hop stays itself', () => {
+  // If the last hop were Hosting's shared egress, the first entry still tells people apart.
+  assert.notEqual(guestKey(req('203.0.113.9, 35.1.1.1')), guestKey(req('198.51.100.7, 35.1.1.1')));
+  assert.equal(guestKey(req('203.0.113.9, 35.1.1.1')), '35.1.1.1|203.0.113.9');
+  assert.equal(guestKey(req('203.0.113.9')), '203.0.113.9');
+  assert.equal(guestKey(req(undefined, { ip: '192.0.2.4' })), '192.0.2.4');
+  // Two callers with different real addresses never share a key, whatever they put first.
+  assert.notEqual(guestKey(req('1.2.3.4, 203.0.113.9')), guestKey(req('1.2.3.4, 198.51.100.7')));
+});
+
+test('every limiter in functions/index.js uses the guest key and /api/_xff returns a count only', () => {
+  const fn = readFileSync(new URL('../functions/index.js', import.meta.url), 'utf8');
+  assert.match(fn, /const callerIp = \(req\) => guestKey\(req, TRUSTED_PROXY_HOPS\);/);
+  assert.equal((fn.match(/keyGenerator: \(req\) => callerIp\(req\)/g) || []).length, 3);
+  assert.match(fn, /res\.json\(\{ count: xffCount\(req\), hops: TRUSTED_PROXY_HOPS \}\)/);
 });

@@ -21,6 +21,20 @@ function clientIp(req, hops = 1) {
     return String((req && (req.ip || (req.socket && req.socket.remoteAddress))) || "unknown");
 }
 
+/**
+ * The key for a guest (no verified ID token) until the hop count is measured with GET /api/_xff: the trusted entry
+ * (`clientIp`) paired with the first entry. If the trusted entry turns out to be a shared Google/Hosting egress
+ * address, the first entry still separates real people, so the whole site never shares one bucket. A client that
+ * rotates its first entry only escapes its own per-address guest limit, as before this change.
+ */
+function guestKey(req, hops = 1) {
+    const raw = String((req && req.headers && req.headers["x-forwarded-for"]) || "");
+    const chain = raw.split(",").map((s) => s.trim()).filter(Boolean);
+    const trusted = clientIp(req, hops);
+    const first = chain.length > 1 ? chain[0] : "";
+    return first && first !== trusted ? `${trusted}|${first}` : trusted;
+}
+
 /** The signed-in caller's uid from `Authorization: Bearer <Firebase ID token>`, or null (absent or invalid). */
 async function bearerUid(req, verifyIdToken) {
     const authz = String((req && typeof req.header === "function" ? req.header("Authorization") : req && req.headers && req.headers.authorization) || "");
@@ -77,4 +91,4 @@ function xffCount(req) {
     return raw.split(",").map((s) => s.trim()).filter(Boolean).length;
 }
 
-module.exports = { xffCount, clientIp, bearerUid, createRateLimiter, createDailyQuota, toPositiveInt };
+module.exports = { xffCount, guestKey, clientIp, bearerUid, createRateLimiter, createDailyQuota, toPositiveInt };

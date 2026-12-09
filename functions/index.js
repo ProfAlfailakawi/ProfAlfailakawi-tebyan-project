@@ -15,7 +15,7 @@ const {
     createRippleReplyPushHandler,
     createAdminPushHandler,
 } = require("./nativePush");
-const { xffCount, clientIp, bearerUid, createRateLimiter, createDailyQuota } = require("./aiGuard");
+const { xffCount, guestKey, bearerUid, createRateLimiter, createDailyQuota } = require("./aiGuard");
 
 const app = express();
 
@@ -95,7 +95,8 @@ const RATE_MAX = toPositiveInt(process.env.TEBYAN_AI_RATE_MAX, 30); // per calle
 // from the right end of the chain, never from the first, client-written value (functions/aiGuard.js).
 const TRUSTED_PROXY_HOPS = toPositiveInt(process.env.TEBYAN_TRUSTED_PROXY_HOPS, 1);
 app.set("trust proxy", TRUSTED_PROXY_HOPS);
-const callerIp = (req) => clientIp(req, TRUSTED_PROXY_HOPS);
+// Guests: trusted entry + first entry until the hop count is measured (functions/aiGuard.js guestKey).
+const callerIp = (req) => guestKey(req, TRUSTED_PROXY_HOPS);
 const aiLimiter = createRateLimiter({ windowMs: RATE_WINDOW_MS, max: RATE_MAX });
 // A signed-in caller (verified ID token) is limited as that person, wherever they connect from.
 function rateLimited(req, uid) {
