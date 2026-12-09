@@ -142,6 +142,8 @@ final class TebyanNative: ObservableObject {
     @Published var webForced: Set<String> = []
     /// A question handed from Qawl Fasl to «اسأل»: the ask screen takes it once.
     @Published var askSeed: String?
+    /// «اسأل» was asked for from outside the screens (Control Center): the ask screen puts the caret in its field once.
+    @Published var askFocusPending = false
     /// An answer asked for from outside the screens (the widget, Spotlight): Qawl Fasl pushes it once.
     @Published var openQuestionID: String?
 
@@ -251,5 +253,11 @@ final class TebyanNative: ObservableObject {
     func ask(_ text: String) {
         askSeed = text
         ShellModel.shared.openDestination("ask")
+    }
+
+    /// Open «اسأل» ready to type (the Control Center control). Nothing is sent: the person still writes and presses «تشغيل».
+    func openAskFocused() {
+        askFocusPending = true
+        ShellModel.shared.open("ask")
     }
 }

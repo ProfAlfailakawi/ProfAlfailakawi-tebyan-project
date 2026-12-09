@@ -1,4 +1,6 @@
+#if canImport(UIKit)
 import UIKit
+#endif
 import WidgetKit
 
 /// Everything that lives outside the app's own screens: the widget's reading (a different public answer each day), Spotlight

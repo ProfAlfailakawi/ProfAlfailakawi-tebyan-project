@@ -216,3 +216,19 @@ final class LibraryTests: XCTestCase {
         XCTAssertNil(TebyanLink.target(from: URL(string: "tebyan://elsewhere/qawlfasl")!))
     }
 }
+
+/// The Mac ask field: native «اسأل» when it can show, else the web «اسأل» filled (never sent).
+final class AskHandoffTests: XCTestCase {
+    func testNativeOnlyWhenTheScreenCanShow() {
+        XCTAssertEqual(TAskHandoff.route("سؤال", settled: true, supported: true, webForced: []), .native)
+        XCTAssertEqual(TAskHandoff.route("سؤال", settled: false, supported: true, webForced: []), .web(context: "[PREFILL]سؤال"))
+        XCTAssertEqual(TAskHandoff.route("q", settled: true, supported: false, webForced: []), .web(context: "[PREFILL]q"))
+        XCTAssertEqual(TAskHandoff.route("q", settled: true, supported: true, webForced: ["ask"]), .web(context: "[PREFILL]q"))
+    }
+
+    func testTheContextFitsTheBridgeLimit() {
+        let ctx = TAskHandoff.webContext(String(repeating: "ب", count: 900))
+        XCTAssertEqual(ctx.count, 400)
+        XCTAssertTrue(ctx.hasPrefix(TAskHandoff.prefillMark))
+    }
+}

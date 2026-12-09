@@ -17,5 +17,14 @@ test('browser: text unchanged', () => {
 
 test('ARTab uses the helper with the shared native detector', () => {
   const src = readFileSync('src/components/tabs/ARTab.tsx', 'utf8');
-  assert.match(src, /cameraDeniedMessage\(language === 'ar', isAppleNativeShell\(\)\)/);
+  assert.match(src, /cameraDeniedMessage\(language === 'ar', isAppleNativeShell\(\), isMacShell\(\)\)/);
+});
+
+test('Mac app: macOS System Settings path, no iPhone or browser wording', () => {
+  const ar = cameraDeniedMessage(true, true, true);
+  assert.match(ar, /إعدادات النظام ‹ الخصوصية والأمن ‹ الكاميرا/);
+  assert.doesNotMatch(ar, /المتصفح|«الإعدادات ‹ Tebyan/);
+  const en = cameraDeniedMessage(false, true, true);
+  assert.match(en, /System Settings › Privacy & Security › Camera/);
+  assert.doesNotMatch(en, /browser|Settings › Tebyan/i);
 });

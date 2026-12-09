@@ -597,7 +597,6 @@ struct TabsShell: View {
                 morePath = [r.id]
             }
         }
-        .modifier(AppQuickAccessTipModifier())
     }
 
     private func choose(_ new: String) {
@@ -641,6 +640,7 @@ struct MoreView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                AppQuickAccessTipRow(english: native.english)
                 ForEach(model.grouped(model.moreItems), id: \.title) { g in
                     Section(g.title) {
                         ForEach(g.items) { item in
@@ -671,6 +671,8 @@ struct MoreView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .onAppear {
                         selectionHaptic()
+                        // A section of «المزيد» opened: the hint has done its work and never returns.
+                        AppQuickAccessHint.used()
                         // The account sheet and search open over the page the teacher was on.
                         model.openDestination(id)
                     }
@@ -941,20 +943,38 @@ enum ShellDebug {
 }
 #endif
 
+// MARK: - First-use hint for «المزيد» (TipKit)
+//
+// An inline row at the top of the «المزيد» list, never over a tab's own page: the home tab stays a clean search page.
+// Nothing is presented, so it can never hold up a `.sheet`. Shown once (MaxDisplayCount), and gone for good once
+// closed or once a section of «المزيد» is opened.
+
 @available(iOS 17.0, *)
 private struct AppQuickAccessTip: Tip {
-    var title: Text { Text("أقسام إضافية") }
-    var message: Text? { Text("اسأل تبيان واستكشف المحادثات والمصادر من أقسام التطبيق.") }
+    let english: Bool
+    var id: String { "AppQuickAccessTip" }
+    var title: Text { Text(english ? "More sections" : "أقسام إضافية") }
+    var message: Text? { Text(english ? "All services, appearance and your account are here in More." : "كل الخدمات والمظهر والحساب تجدها هنا في «المزيد».") }
     var image: Image? { Image(systemName: "ellipsis.circle") }
+    var options: [TipOption] { Tips.MaxDisplayCount(1) }
 }
 
-private struct AppQuickAccessTipModifier: ViewModifier {
-    @ViewBuilder
-    func body(content: Content) -> some View {
+@MainActor
+enum AppQuickAccessHint {
+    /// The person did what the hint points at.
+    static func used() {
+        if #available(iOS 17.0, *) { AppQuickAccessTip(english: false).invalidate(reason: .actionPerformed) }
+    }
+}
+
+/// The hint as the first row of the «المزيد» list (nothing at all on iOS 16, or once the tip is spent).
+private struct AppQuickAccessTipRow: View {
+    let english: Bool
+    var body: some View {
         if #available(iOS 17.0, *) {
-            content.popoverTip(AppQuickAccessTip(), arrowEdge: .bottom)
-        } else {
-            content
+            TipView(AppQuickAccessTip(english: english))
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                .listRowBackground(Color.clear)
         }
     }
 }

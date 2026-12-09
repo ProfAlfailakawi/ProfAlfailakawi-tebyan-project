@@ -1,0 +1,414 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B32972004DC7601696E64A4F /* TebyanMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE86348BDBE25ACE2068E75 /* TebyanMacApp.swift */; };
+		5632070FB0E7467CC630CC7F /* MacShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 071860298EDC11270CA95CEE /* MacShell.swift */; };
+		BE76DEEDF0AAF224A87A7BBB /* MacWebHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9603A983B6380905D0931C8 /* MacWebHost.swift */; };
+		166E966BBB410DAF30CC353F /* MacWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A6F88DCCA922DFD96D2A4E7 /* MacWorkspace.swift */; };
+		4C3F2F9A7202E687DB0936FD /* MacNavigationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62CC957D96B288569E624A1F /* MacNavigationPolicy.swift */; };
+		4227090295296E260A21EB74 /* TebyanBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCDA7149BCB498C15E60D776 /* TebyanBriefing.swift */; };
+		5932080BE103385C44655949 /* TebyanShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0AF16ADD319AE33F2CD99CF /* TebyanShared.swift */; };
+		3A3BB8A64BA984D8349C380D /* ShellContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70680FEAF4D2EF709AB616D6 /* ShellContinuity.swift */; };
+		8A646AA1ABB285E4012577C2 /* KitAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6AF8DC9672326785E564BBC /* KitAPI.swift */; };
+		3C1C909DD64A86A6416BDCDE /* KitConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9523F212EDE2FB2E76D1F94 /* KitConfig.swift */; };
+		86E885508C8616E4E023176F /* KitContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D9B3D21B2AB799F93CD75C9 /* KitContinuity.swift */; };
+		045BF9D8EAD8ECA7B690AC4A /* KitMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6B592F19E15ECDB04E892AA /* KitMotion.swift */; };
+		C76687FD3E54989F906405B9 /* KitSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C37337C873343AE98EDCB5 /* KitSession.swift */; };
+		06D952887CA1644AA0EE178E /* KitStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B02C5BFEE59CAAD02F76AF3 /* KitStates.swift */; };
+		77DFDAE01AD316962B43E0AA /* KitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99D8AC902B725D79D752EEAA /* KitStore.swift */; };
+		CDB9690C99E2E9CA9B75E2E9 /* KitTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 106CECEBF70E07FF2A303B12 /* KitTheme.swift */; };
+		B8FA9B9DA12D9D2A87A9781B /* AnswerExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = D27D84B23B8BEC1554445F63 /* AnswerExtras.swift */; };
+		414FE36FECD215D9090D3B80 /* AskScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62D12C18B9AF34B6DC8D4ABF /* AskScreen.swift */; };
+		DFE36EAE96CD1427820C2E40 /* LibraryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B453B4709D26217D673CD4C3 /* LibraryScreen.swift */; };
+		1913EB752FF085F95EE265A0 /* QawlDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E0B904EB29ACB868D159E12 /* QawlDetail.swift */; };
+		7E1C8F0453CD827F7001F9E2 /* QawlScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C8509A7CC0704057C8FC3C /* QawlScreens.swift */; };
+		E90E8F98319D36E573C4AF0A /* ServicesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4171C45F5CEA392A3F082F2F /* ServicesScreen.swift */; };
+		CDCD669B2BAA909E5C98D368 /* TebyanCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47F7EFDBB653D4B0755041DD /* TebyanCompanion.swift */; };
+		20E5E19ACE6FD5948B2B5CB9 /* TebyanData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95A2F72D26C4EA6BED767742 /* TebyanData.swift */; };
+		EB2A5F196CD1C6C3D1135546 /* TebyanNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73F19ECE30784814FB031F3A /* TebyanNative.swift */; };
+		A45A4C2FEB9475E7E840D99D /* TebyanUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD1CD0C82C3B1A1EC47D02D /* TebyanUI.swift */; };
+		92138013C0E9C831A0EAE567 /* TebyanBriefingBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C86BA904E64C518714C973 /* TebyanBriefingBuild.swift */; };
+		DADC0AFE5669315110ED2811 /* TebyanJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52595F615CEBCD6D2D0E5CC /* TebyanJSON.swift */; };
+		C463B6906EF4BD36897948E2 /* TebyanLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2B97C24CA1879ACFAD6A691 /* TebyanLogic.swift */; };
+		672B16B3CDF048235F2BED64 /* TebyanModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0E5DEB63C883C6671ABC0C /* TebyanModels.swift */; };
+		7A9F184A6AD1C3E9F6D1BDC3 /* TebyanText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959B8013FD8B0C2B0265E81C /* TebyanText.swift */; };
+		3145D19A7CC3DB2B5C72C0D7 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 29216951641C2ED067476FEB /* AppIcon.icns */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		7EE86348BDBE25ACE2068E75 /* TebyanMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanMacApp.swift; sourceTree = "<group>"; };
+		071860298EDC11270CA95CEE /* MacShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacShell.swift; sourceTree = "<group>"; };
+		D9603A983B6380905D0931C8 /* MacWebHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWebHost.swift; sourceTree = "<group>"; };
+		4A6F88DCCA922DFD96D2A4E7 /* MacWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWorkspace.swift; sourceTree = "<group>"; };
+		62CC957D96B288569E624A1F /* MacNavigationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNavigationPolicy.swift; sourceTree = "<group>"; };
+		CCDA7149BCB498C15E60D776 /* TebyanBriefing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanBriefing.swift; path = "../ios/App/Shared/TebyanBriefing.swift"; sourceTree = SOURCE_ROOT; };
+		F0AF16ADD319AE33F2CD99CF /* TebyanShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanShared.swift; path = "../ios/App/Shared/TebyanShared.swift"; sourceTree = SOURCE_ROOT; };
+		70680FEAF4D2EF709AB616D6 /* ShellContinuity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShellContinuity.swift; path = "../ios/App/App/ShellContinuity.swift"; sourceTree = SOURCE_ROOT; };
+		D6AF8DC9672326785E564BBC /* KitAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KitAPI.swift; path = "../ios/App/App/NativeKit/KitAPI.swift"; sourceTree = SOURCE_ROOT; };
+		D9523F212EDE2FB2E76D1F94 /* KitConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KitConfig.swift; path = "../ios/App/App/NativeKit/KitConfig.swift"; sourceTree = SOURCE_ROOT; };
+		3D9B3D21B2AB799F93CD75C9 /* KitContinuity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KitContinuity.swift; path = "../ios/App/App/NativeKit/KitContinuity.swift"; sourceTree = SOURCE_ROOT; };
+		D6B592F19E15ECDB04E892AA /* KitMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KitMotion.swift; path = "../ios/App/App/NativeKit/KitMotion.swift"; sourceTree = SOURCE_ROOT; };
+		48C37337C873343AE98EDCB5 /* KitSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KitSession.swift; path = "../ios/App/App/NativeKit/KitSession.swift"; sourceTree = SOURCE_ROOT; };
+		0B02C5BFEE59CAAD02F76AF3 /* KitStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KitStates.swift; path = "../ios/App/App/NativeKit/KitStates.swift"; sourceTree = SOURCE_ROOT; };
+		99D8AC902B725D79D752EEAA /* KitStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KitStore.swift; path = "../ios/App/App/NativeKit/KitStore.swift"; sourceTree = SOURCE_ROOT; };
+		106CECEBF70E07FF2A303B12 /* KitTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KitTheme.swift; path = "../ios/App/App/NativeKit/KitTheme.swift"; sourceTree = SOURCE_ROOT; };
+		D27D84B23B8BEC1554445F63 /* AnswerExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AnswerExtras.swift; path = "../ios/App/App/Screens/AnswerExtras.swift"; sourceTree = SOURCE_ROOT; };
+		62D12C18B9AF34B6DC8D4ABF /* AskScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AskScreen.swift; path = "../ios/App/App/Screens/AskScreen.swift"; sourceTree = SOURCE_ROOT; };
+		B453B4709D26217D673CD4C3 /* LibraryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LibraryScreen.swift; path = "../ios/App/App/Screens/LibraryScreen.swift"; sourceTree = SOURCE_ROOT; };
+		8E0B904EB29ACB868D159E12 /* QawlDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QawlDetail.swift; path = "../ios/App/App/Screens/QawlDetail.swift"; sourceTree = SOURCE_ROOT; };
+		28C8509A7CC0704057C8FC3C /* QawlScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QawlScreens.swift; path = "../ios/App/App/Screens/QawlScreens.swift"; sourceTree = SOURCE_ROOT; };
+		4171C45F5CEA392A3F082F2F /* ServicesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ServicesScreen.swift; path = "../ios/App/App/Screens/ServicesScreen.swift"; sourceTree = SOURCE_ROOT; };
+		47F7EFDBB653D4B0755041DD /* TebyanCompanion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanCompanion.swift; path = "../ios/App/App/Screens/TebyanCompanion.swift"; sourceTree = SOURCE_ROOT; };
+		95A2F72D26C4EA6BED767742 /* TebyanData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanData.swift; path = "../ios/App/App/Screens/TebyanData.swift"; sourceTree = SOURCE_ROOT; };
+		73F19ECE30784814FB031F3A /* TebyanNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanNative.swift; path = "../ios/App/App/Screens/TebyanNative.swift"; sourceTree = SOURCE_ROOT; };
+		1FD1CD0C82C3B1A1EC47D02D /* TebyanUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanUI.swift; path = "../ios/App/App/Screens/TebyanUI.swift"; sourceTree = SOURCE_ROOT; };
+		D3C86BA904E64C518714C973 /* TebyanBriefingBuild.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanBriefingBuild.swift; path = "../ios/App/App/Screens/Logic/TebyanBriefingBuild.swift"; sourceTree = SOURCE_ROOT; };
+		C52595F615CEBCD6D2D0E5CC /* TebyanJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanJSON.swift; path = "../ios/App/App/Screens/Logic/TebyanJSON.swift"; sourceTree = SOURCE_ROOT; };
+		C2B97C24CA1879ACFAD6A691 /* TebyanLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanLogic.swift; path = "../ios/App/App/Screens/Logic/TebyanLogic.swift"; sourceTree = SOURCE_ROOT; };
+		FA0E5DEB63C883C6671ABC0C /* TebyanModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanModels.swift; path = "../ios/App/App/Screens/Logic/TebyanModels.swift"; sourceTree = SOURCE_ROOT; };
+		959B8013FD8B0C2B0265E81C /* TebyanText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TebyanText.swift; path = "../ios/App/App/Screens/Logic/TebyanText.swift"; sourceTree = SOURCE_ROOT; };
+		991984FE0619F3803B6008BB /* TebyanMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TebyanMac.entitlements; sourceTree = "<group>"; };
+		29216951641C2ED067476FEB /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		1B91E030A22EF0778E51B271 /* TebyanMac-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "TebyanMac-Info.plist"; sourceTree = "<group>"; };
+		2EB3D994713E2114E30A6C16 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		F1DF4AF4E3628E825A73A352 /* TebyanMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TebyanMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6464D13BF23116E76DA706FF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		849731D688C86F4F7AAEF3DF /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				CCDA7149BCB498C15E60D776 /* TebyanBriefing.swift */,
+				F0AF16ADD319AE33F2CD99CF /* TebyanShared.swift */,
+			);
+			name = "Shared";
+			sourceTree = "<group>";
+		};
+		A5A66762B6E6C798B1222A91 /* Shell */ = {
+			isa = PBXGroup;
+			children = (
+				70680FEAF4D2EF709AB616D6 /* ShellContinuity.swift */,
+			);
+			name = "Shell";
+			sourceTree = "<group>";
+		};
+		5066FA4133831CDC73955DA0 /* NativeKit */ = {
+			isa = PBXGroup;
+			children = (
+				D6AF8DC9672326785E564BBC /* KitAPI.swift */,
+				D9523F212EDE2FB2E76D1F94 /* KitConfig.swift */,
+				3D9B3D21B2AB799F93CD75C9 /* KitContinuity.swift */,
+				D6B592F19E15ECDB04E892AA /* KitMotion.swift */,
+				48C37337C873343AE98EDCB5 /* KitSession.swift */,
+				0B02C5BFEE59CAAD02F76AF3 /* KitStates.swift */,
+				99D8AC902B725D79D752EEAA /* KitStore.swift */,
+				106CECEBF70E07FF2A303B12 /* KitTheme.swift */,
+			);
+			name = "NativeKit";
+			sourceTree = "<group>";
+		};
+		F74FA0D7F3AFA1A833980C9E /* Screens */ = {
+			isa = PBXGroup;
+			children = (
+				D27D84B23B8BEC1554445F63 /* AnswerExtras.swift */,
+				62D12C18B9AF34B6DC8D4ABF /* AskScreen.swift */,
+				B453B4709D26217D673CD4C3 /* LibraryScreen.swift */,
+				8E0B904EB29ACB868D159E12 /* QawlDetail.swift */,
+				28C8509A7CC0704057C8FC3C /* QawlScreens.swift */,
+				4171C45F5CEA392A3F082F2F /* ServicesScreen.swift */,
+				47F7EFDBB653D4B0755041DD /* TebyanCompanion.swift */,
+				95A2F72D26C4EA6BED767742 /* TebyanData.swift */,
+				73F19ECE30784814FB031F3A /* TebyanNative.swift */,
+				1FD1CD0C82C3B1A1EC47D02D /* TebyanUI.swift */,
+			);
+			name = "Screens";
+			sourceTree = "<group>";
+		};
+		2CF76BC3DF3451A18E76907C /* Screens/Logic */ = {
+			isa = PBXGroup;
+			children = (
+				D3C86BA904E64C518714C973 /* TebyanBriefingBuild.swift */,
+				C52595F615CEBCD6D2D0E5CC /* TebyanJSON.swift */,
+				C2B97C24CA1879ACFAD6A691 /* TebyanLogic.swift */,
+				FA0E5DEB63C883C6671ABC0C /* TebyanModels.swift */,
+				959B8013FD8B0C2B0265E81C /* TebyanText.swift */,
+			);
+			name = "Screens/Logic";
+			sourceTree = "<group>";
+		};
+		0E977744EB071030A2268404 /* Shared with iOS (apple/ios/App) */ = {
+			isa = PBXGroup;
+			children = (
+				849731D688C86F4F7AAEF3DF /* Shared */,
+				A5A66762B6E6C798B1222A91 /* App */,
+				5066FA4133831CDC73955DA0 /* App/NativeKit */,
+				F74FA0D7F3AFA1A833980C9E /* App/Screens */,
+				2CF76BC3DF3451A18E76907C /* App/Screens/Logic */,
+			);
+			name = "Shared with iOS (apple/ios/App)";
+			sourceTree = "<group>";
+		};
+		3F27FC21493AB60A35291CCD /* TebyanMac */ = {
+			isa = PBXGroup;
+			children = (
+				7EE86348BDBE25ACE2068E75 /* TebyanMacApp.swift */,
+				071860298EDC11270CA95CEE /* MacShell.swift */,
+				D9603A983B6380905D0931C8 /* MacWebHost.swift */,
+				4A6F88DCCA922DFD96D2A4E7 /* MacWorkspace.swift */,
+				62CC957D96B288569E624A1F /* MacNavigationPolicy.swift */,
+				1B91E030A22EF0778E51B271 /* TebyanMac-Info.plist */,
+				991984FE0619F3803B6008BB /* TebyanMac.entitlements */,
+				29216951641C2ED067476FEB /* AppIcon.icns */,
+				2EB3D994713E2114E30A6C16 /* README.md */,
+			);
+			name = "TebyanMac";
+			sourceTree = "<group>";
+		};
+		FEA34AD3D87AE058266D1B49 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F1DF4AF4E3628E825A73A352 /* TebyanMac.app */,
+			);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		84B57C16D4D15523458E0CFB /* root */ = {
+			isa = PBXGroup;
+			children = (
+				3F27FC21493AB60A35291CCD /* TebyanMac */,
+				0E977744EB071030A2268404 /* Shared with iOS */,
+				FEA34AD3D87AE058266D1B49 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9ECF164B267F1D44BE263CC1 /* TebyanMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 737CA15279019D92C9A3AD4B /* Build configuration list for PBXNativeTarget "TebyanMac" */;
+			buildPhases = (
+				DD3D70BADC2678FEDCFE05ED /* Sources */,
+				6464D13BF23116E76DA706FF /* Frameworks */,
+				356D67B3D59353ECA6FF9B8C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TebyanMac;
+			productName = TebyanMac;
+			productReference = F1DF4AF4E3628E825A73A352 /* TebyanMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2EC9800CDE25E33FE7718EFD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					9ECF164B267F1D44BE263CC1 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 4423D5E447AF906C845C37D5 /* Build configuration list for PBXProject "TebyanMac" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = ar;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ar,
+				en,
+				Base,
+			);
+			mainGroup = 84B57C16D4D15523458E0CFB;
+			productRefGroup = FEA34AD3D87AE058266D1B49 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9ECF164B267F1D44BE263CC1 /* TebyanMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		356D67B3D59353ECA6FF9B8C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3145D19A7CC3DB2B5C72C0D7 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DD3D70BADC2678FEDCFE05ED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B32972004DC7601696E64A4F /* TebyanMacApp.swift in Sources */,
+				5632070FB0E7467CC630CC7F /* MacShell.swift in Sources */,
+				BE76DEEDF0AAF224A87A7BBB /* MacWebHost.swift in Sources */,
+				166E966BBB410DAF30CC353F /* MacWorkspace.swift in Sources */,
+				4C3F2F9A7202E687DB0936FD /* MacNavigationPolicy.swift in Sources */,
+				4227090295296E260A21EB74 /* TebyanBriefing.swift in Sources */,
+				5932080BE103385C44655949 /* TebyanShared.swift in Sources */,
+				3A3BB8A64BA984D8349C380D /* ShellContinuity.swift in Sources */,
+				8A646AA1ABB285E4012577C2 /* KitAPI.swift in Sources */,
+				3C1C909DD64A86A6416BDCDE /* KitConfig.swift in Sources */,
+				86E885508C8616E4E023176F /* KitContinuity.swift in Sources */,
+				045BF9D8EAD8ECA7B690AC4A /* KitMotion.swift in Sources */,
+				C76687FD3E54989F906405B9 /* KitSession.swift in Sources */,
+				06D952887CA1644AA0EE178E /* KitStates.swift in Sources */,
+				77DFDAE01AD316962B43E0AA /* KitStore.swift in Sources */,
+				CDB9690C99E2E9CA9B75E2E9 /* KitTheme.swift in Sources */,
+				B8FA9B9DA12D9D2A87A9781B /* AnswerExtras.swift in Sources */,
+				414FE36FECD215D9090D3B80 /* AskScreen.swift in Sources */,
+				DFE36EAE96CD1427820C2E40 /* LibraryScreen.swift in Sources */,
+				1913EB752FF085F95EE265A0 /* QawlDetail.swift in Sources */,
+				7E1C8F0453CD827F7001F9E2 /* QawlScreens.swift in Sources */,
+				E90E8F98319D36E573C4AF0A /* ServicesScreen.swift in Sources */,
+				CDCD669B2BAA909E5C98D368 /* TebyanCompanion.swift in Sources */,
+				20E5E19ACE6FD5948B2B5CB9 /* TebyanData.swift in Sources */,
+				EB2A5F196CD1C6C3D1135546 /* TebyanNative.swift in Sources */,
+				A45A4C2FEB9475E7E840D99D /* TebyanUI.swift in Sources */,
+				92138013C0E9C831A0EAE567 /* TebyanBriefingBuild.swift in Sources */,
+				DADC0AFE5669315110ED2811 /* TebyanJSON.swift in Sources */,
+				C463B6906EF4BD36897948E2 /* TebyanLogic.swift in Sources */,
+				672B16B3CDF048235F2BED64 /* TebyanModels.swift in Sources */,
+				7A9F184A6AD1C3E9F6D1BDC3 /* TebyanText.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		8F60EB193DF980FAD9C51281 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		8F50E8AEDE9A003C4D9C93EA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		507FDEAA788B1ED4FBC66D77 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TebyanMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "TebyanMac-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios;
+				PRODUCT_NAME = TebyanMac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		38BD595834DCBC71EE8B95CE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TebyanMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "TebyanMac-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios;
+				PRODUCT_NAME = TebyanMac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4423D5E447AF906C845C37D5 /* Build configuration list for PBXProject "TebyanMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8F60EB193DF980FAD9C51281 /* Debug */,
+				8F50E8AEDE9A003C4D9C93EA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		737CA15279019D92C9A3AD4B /* Build configuration list for PBXNativeTarget "TebyanMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				507FDEAA788B1ED4FBC66D77 /* Debug */,
+				38BD595834DCBC71EE8B95CE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2EC9800CDE25E33FE7718EFD /* Project object */;
+}

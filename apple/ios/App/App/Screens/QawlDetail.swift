@@ -66,12 +66,12 @@ struct QuestionDetailScreen: View {
             .padding(KitTheme.Space.l).tReadable(760)
             .animation(reduceMotion ? nil : KitMotion.spring, value: tab)
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .tInlineTitle()
         .navigationTitle(en ? "Answer" : "الجواب")
         .background(KitBackdrop().ignoresSafeArea())
         .tToast($toast)
-        .sheet(isPresented: $reporting) { ReportSheet(question: question) { thanks = true } }
-        .sheet(isPresented: $gate.showConsent) { ConsentSheet(model: gate) }
+        .sheet(isPresented: $reporting) { ReportSheet(question: question) { thanks = true }.tMacSheetSize() }
+        .sheet(isPresented: $gate.showConsent) { ConsentSheet(model: gate).tMacSheetSize(minWidth: 520, idealWidth: 620, minHeight: 560, idealHeight: 680) }
         .onAppear { ShellContinuity.shared.answerOpened(id: question.id, title: question.question) }
         .onDisappear { voice.stop(); ShellContinuity.shared.answerClosed(id: question.id) }
         .onChange(of: question.id) { _ in voice.stop(); shadow.reset() }
@@ -443,7 +443,7 @@ struct ReportSheet: View {
                 }
                     .listRowBackground(KitTheme.surface)
                 Section(en ? "How can we reach you? (optional)" : "كيف نتواصل معك؟ (اختياري)") {
-                    TextField(en ? "Email or phone" : "بريد أو هاتف", text: $contact).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+                    TextField(en ? "Email or phone" : "بريد أو هاتف", text: $contact).tContactField()
                         .onChange(of: contact) { if $0.count > 200 { contact = String($0.prefix(200)) } }
                 }
                     .listRowBackground(KitTheme.surface)
@@ -456,7 +456,7 @@ struct ReportSheet: View {
             .scrollContentBackground(.hidden)
             .background(KitBackdrop().ignoresSafeArea())
             .navigationTitle(en ? "Report an error" : "بلّغ عن خطأ")
-            .navigationBarTitleDisplayMode(.inline)
+            .tInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(en ? "Close" : "إغلاق") { dismiss() } } }
         }
         .environment(\.layoutDirection, en ? .leftToRight : .rightToLeft)

@@ -30,6 +30,8 @@
 		59A8D816C2EC7F7D3CE5A0F7 /* TebyanUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FDC7C220F3652990364AE45 /* TebyanUI.swift */; };
 		65262ABECE1B11DF38863FE4 /* KitSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64D7F2E861EA1615F34101E /* KitSession.swift */; };
 		66970D0902F466AF04B45B56 /* NetworkWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */; };
+		7A11C0DE5A5B1E0000000002 /* TebyanAskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */; };
+		7A11C0DE5A5B1E0000000003 /* TebyanAskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */; };
 		67E2518DE6D624DC0833229D /* TebyanBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */; };
 		6CA183D59E46AD669B8E7186 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2047B674A9A0E164288AD79D /* MainViewController.swift */; };
 		7803254EA2F36CD8DD60488F /* KitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFCDDA58F07BD28491C89DDC /* KitStore.swift */; };
@@ -111,6 +113,7 @@
 		94ACC52F4CAB44228AE55D7B /* KitMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitMotion.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanAskIntent.swift; sourceTree = "<group>"; };
 		99AB34188F2C055080DCFBB5 /* TebyanShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanShared.swift; sourceTree = "<group>"; };
 		9C721CE7A18865376F53614F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		9D8B5791F751196C989CEB28 /* KitContinuity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KitContinuity.swift; sourceTree = "<group>"; };
@@ -243,6 +246,7 @@
 			children = (
 				DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */,
 				99AB34188F2C055080DCFBB5 /* TebyanShared.swift */,
+				7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */,
 			);
 			name = Shared;
 			path = Shared;
@@ -426,6 +430,7 @@
 				F3985E4B15628680F0CBF859 /* AnswerExtras.swift in Sources */,
 				67E2518DE6D624DC0833229D /* TebyanBriefing.swift in Sources */,
 				B05E5C1E386BC02A3E3C2A94 /* TebyanShared.swift in Sources */,
+				7A11C0DE5A5B1E0000000002 /* TebyanAskIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -436,6 +441,7 @@
 				114A598E153F6CBE47AE039A /* TebyanWidgets.swift in Sources */,
 				8455493765198869272595B3 /* TebyanBriefing.swift in Sources */,
 				B14A65D0778C4005C5EC18D8 /* TebyanShared.swift in Sources */,
+				7A11C0DE5A5B1E0000000003 /* TebyanAskIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -650,6 +656,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.widgets;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) TEBYAN_WIDGETS_EXTENSION";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -677,6 +684,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.widgets;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) TEBYAN_WIDGETS_EXTENSION";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

@@ -25,7 +25,7 @@ struct ServicesScreen: View {
                 .refreshable { await data.load(force: true) }
             }
             .navigationTitle(en ? "All services" : "كل الخدمات")
-            .navigationBarTitleDisplayMode(.inline)
+            .tInlineTitle()
             .toolbar { TMenu(screen: .services) { Task { await data.load(force: true) } } }
         }
         .task(id: native.english) { await data.load() }
