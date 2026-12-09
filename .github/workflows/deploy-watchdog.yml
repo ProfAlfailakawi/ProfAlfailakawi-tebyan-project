@@ -1,16 +1,11 @@
 name: Deploy watchdog
 
-# Every push to main must reach the live site. Deploys run in the deploy job
-# of ci.yml; this is the outside check that the site actually moved. This compares the
-# commit the live site serves (build-id.json) with main and fails loudly —
-# GitHub then emails the failure.
-#
-# Hourly, not on push: broken deploys already fail inside ci.yml (its last
-# step checks the live site); this only has to catch a deploy that never ran,
-# and an hour is soon enough for that.
+# Manual check that the live site serves the latest main commit (build-id.json).
+# Hosting deploys are manual since 2026-12-09 (deploy-hosting.yml), so main is
+# expected to run ahead of the live site between deploys; an hourly cron would
+# fail after every merge. Run it after a deploy if in doubt:
+#   gh workflow run deploy-watchdog.yml --ref main
 on:
-  schedule:
-    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -42,5 +37,5 @@ jobs:
             echo "Live site is on main (${sha:0:8})."
             exit 0
           fi
-          echo "::error::The live site is not on the latest main. Live build: $live, main: ${sha:0:8} ($when). Check the latest CI run's deploy job: https://github.com/$GITHUB_REPOSITORY/actions/workflows/ci.yml"
+          echo "::error::The live site is not on the latest main. Live build: $live, main: ${sha:0:8} ($when). Deploy it: gh workflow run deploy-hosting.yml --ref main (runs: https://github.com/$GITHUB_REPOSITORY/actions/workflows/deploy-hosting.yml)"
           exit 1
