@@ -5,7 +5,9 @@
     "ignore": [
       "firebase.json",
       "**/.!(well-known)",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "server.js",
+      "server.js.map"
     ],
     "redirects": [
       {
