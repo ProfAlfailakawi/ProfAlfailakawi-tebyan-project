@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import ClientProfilePanel from './ClientProfilePanel';
 import { TebyanTooltip } from './TebyanTooltip';
+import { isAdminIdentity } from '../lib/adminAccess';
 
 export default function UserMenu() {
   const { profile, user } = useAuth();
@@ -124,7 +125,7 @@ export default function UserMenu() {
                 <span className="text-sm font-bold flex-1">حسابي</span>
               </button>
 
-              {(profile.role === 'admin' || user?.uid === 'VfYbpLBoYFQGoVyBVOlMfVCESdm1' || user?.email?.toLowerCase() === 'ah_f@hotmail.com' || user?.email?.toLowerCase().includes('alfailakawidrahmad') || user?.email?.toLowerCase().includes('dr.ahmad')) && (
+              {(profile.role === 'admin' || isAdminIdentity(user)) && (
                 <button 
                   onClick={() => {
                     setIsOpen(false);

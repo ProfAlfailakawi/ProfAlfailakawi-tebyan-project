@@ -29,8 +29,13 @@ function setup() {
   };
   const users: Record<string, any> = {
     'good-token': { uid: 'uid-A' },
-    'admin-token': { uid: 'uid-X', email: 'ah_f@hotmail.com', firebase: { sign_in_provider: 'google.com' } },
+    'owner-token': { uid: 'VfYbpLBoYFQGoVyBVOlMfVCESdm1' },
+    'claim-token': { uid: 'uid-C', admin: true, firebase: { sign_in_provider: 'password' } },
+    'google-admin-email': { uid: 'uid-X', email: 'ah_f@hotmail.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } },
+    'apple-admin-email': { uid: 'uid-Z', email: 'alfailakawidrahmad@gmail.com', email_verified: true, firebase: { sign_in_provider: 'apple.com' } },
+    'verified-password-admin-email': { uid: 'uid-V', email: 'ah_f@hotmail.com', email_verified: true, firebase: { sign_in_provider: 'password' } },
     'unverified-admin-email': { uid: 'uid-Y', email: 'ah_f@hotmail.com', email_verified: false, firebase: { sign_in_provider: 'password' } },
+    'claim-string': { uid: 'uid-S', admin: 'true' },
     'admin-doc-token': { uid: 'uid-admin-doc' },
   };
   const services = {
@@ -111,23 +116,23 @@ test('signed-in report is stored with the token uid, never a body-supplied one',
   assert.equal(stored[0].id, 'r-1__uid-A');
 });
 
-test('admin list: no token 401, non-admin 403 with no data, unverified password email 403', async () => {
+test('admin list: no token 401; non-admins, admin e-mails on any provider and legacy admins/{uid} markers 403', async () => {
   const { report, list, stored } = setup();
   await run(report, { body: { rippleId: 'r-1', reason: 'spam' } });
   assert.equal(stored.length, 1);
   assert.equal((await run(list)).status, 401);
   assert.equal((await run(list, { token: 'forged' })).status, 401);
-  for (const token of ['good-token', 'unverified-admin-email']) {
+  for (const token of ['good-token', 'unverified-admin-email', 'verified-password-admin-email', 'google-admin-email', 'apple-admin-email', 'claim-string', 'admin-doc-token']) {
     const r = await run(list, { token });
     assert.equal(r.status, 403);
     assert.equal(r.json.reports, undefined);
   }
 });
 
-test('admin list: admins (identity or admins/{uid}) can read reports', async () => {
+test('admin list: the owner uid and the admin custom claim can read reports', async () => {
   const { report, list } = setup();
   await run(report, { body: { rippleId: 'r-1', reason: 'spam' } });
-  for (const token of ['admin-token', 'admin-doc-token']) {
+  for (const token of ['owner-token', 'claim-token']) {
     const r = await run(list, { token });
     assert.equal(r.status, 200);
     assert.equal(r.json.reports.length, 1);

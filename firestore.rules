@@ -8,24 +8,14 @@ service cloud.firestore {
 
     // Helper: Validations
     function isSignedIn() { return request.auth != null; }
+    // Admin = the owner's fixed Firebase UID, or a custom claim `admin: true` that only
+    // firebase-admin can set (scripts/set-admin-claim.mjs). Never the e-mail address:
+    // an e-mail is controlled by whoever holds that mailbox or a Google/Apple account
+    // carrying it, so an e-mail match must not grant anything (docs/LINKED-SIGN-IN.md).
     function isAdmin() {
-      let email = request.auth.token.get('email', '').lower();
       return isSignedIn() && (
         request.auth.uid == "VfYbpLBoYFQGoVyBVOlMfVCESdm1" ||
-        (email in [
-          "alfailakawidrahmad@gmail.com",
-          "alfailakawidrahmad@outlook.com",
-          "dr.ahmad@gmail.com",
-          "dr.ahmad.alfailakawi@gmail.com",
-          "ah_f@hotmail.com"
-        ] && (
-          // Email/password sign-up is open, so anyone can register an UNVERIFIED account
-          // with an admin address. Federated providers (Google, ...) verify the email
-          // themselves; password accounts must have a verified email to count as admin.
-          request.auth.token.firebase.sign_in_provider != 'password' ||
-          request.auth.token.get('email_verified', false) == true
-        )) ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        request.auth.token.get('admin', false) == true
       );
     }
     
@@ -150,9 +140,8 @@ service cloud.firestore {
       // (Admin management of OTHER users is already blocked by request.auth.uid == userId.)
       //
       // The `|| isAdmin()` escape is NOT a hole: isAdmin() is not self-grantable.
-      // It resolves only via the hard-coded owner UID, the fixed owner e-mail list,
-      // or an /admins/{uid} document — and writing that document is itself gated on
-      // the same fixed e-mail list below. Without this escape the owner's own
+      // It resolves only via the hard-coded owner UID or an `admin` custom claim,
+      // which only firebase-admin can set. Without this escape the owner's own
       // profile sync (src/components/AuthProvider.tsx, which writes role:'admin'
       // onto the owner's user doc at sign-in) would be permanently denied.
       //
@@ -171,15 +160,12 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Legacy admin markers. They no longer grant anything (isAdmin() ignores them) and no
+    // client may create or change them: they used to be self-written by any account whose
+    // e-mail matched an admin address.
     match /admins/{userId} {
       allow read: if isSignedIn() && request.auth.uid == userId;
-      allow write: if isSignedIn() && request.auth.uid == userId && (
-        request.auth.token.get('email', '').lower() == "alfailakawidrahmad@gmail.com" ||
-        request.auth.token.get('email', '').lower() == "alfailakawidrahmad@outlook.com" ||
-        request.auth.token.get('email', '').lower() == "dr.ahmad@gmail.com" ||
-        request.auth.token.get('email', '').lower() == "dr.ahmad.alfailakawi@gmail.com" ||
-        request.auth.token.get('email', '').lower() == "ah_f@hotmail.com"
-      );
+      allow write: if false;
     }
 
     match /ripples/{rippleId} {
