@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { ADMIN_EMAILS, OWNER_UID, isAdminIdentity } from '../src/lib/adminAccess';
+import { OWNER_UID, hasAdminClaim, isAdminIdentity } from '../src/lib/adminAccess';
+import { readFileSync } from 'node:fs';
 import { cn, formatDisplayDate } from '../src/lib/utils';
 import { migrateLegacyData } from '../src/lib/migration';
 
@@ -10,20 +11,49 @@ test('isAdminIdentity rejects missing users and unknown identities', () => {
   assert.equal(isAdminIdentity(null), false);
   assert.equal(isAdminIdentity(undefined), false);
   assert.equal(isAdminIdentity({}), false);
-  assert.equal(isAdminIdentity({ uid: 'someone-else', email: 'nobody@example.com' }), false);
-  assert.equal(isAdminIdentity({ uid: null, email: null }), false);
+  assert.equal(isAdminIdentity({ uid: 'someone-else', email: 'nobody@example.com' } as any), false);
+  assert.equal(isAdminIdentity({ uid: null, email: null } as any), false);
 });
 
-test('isAdminIdentity accepts the owner uid and every listed admin email, case-insensitively', () => {
-  assert.equal(isAdminIdentity({ uid: OWNER_UID, email: null }), true);
-  for (const email of ADMIN_EMAILS) {
-    assert.equal(isAdminIdentity({ uid: 'x', email }), true);
-    assert.equal(isAdminIdentity({ uid: 'x', email: email.toUpperCase() }), true);
+test('isAdminIdentity accepts the owner uid only', () => {
+  assert.equal(isAdminIdentity({ uid: OWNER_UID }), true);
+});
+
+test('an admin e-mail address grants nothing, whatever the provider', () => {
+  // Former admin addresses: a Google/Apple account (or mailbox) carrying them must not be admin.
+  for (const email of ['ah_f@hotmail.com', 'alfailakawidrahmad@gmail.com', 'dr.ahmad@gmail.com']) {
+    assert.equal(isAdminIdentity({ uid: 'attacker', email } as any), false);
+    assert.equal(isAdminIdentity({ uid: 'attacker', email: email.toUpperCase() } as any), false);
   }
 });
 
-test('the admin email list is lower-case so the lower-cased lookup can match it', () => {
-  for (const email of ADMIN_EMAILS) assert.equal(email, email.toLowerCase());
+test('hasAdminClaim needs the boolean claim admin === true', () => {
+  assert.equal(hasAdminClaim({ admin: true }), true);
+  for (const claims of [null, undefined, {}, { admin: 'true' }, { admin: 1 }, { email: 'ah_f@hotmail.com' }]) {
+    assert.equal(hasAdminClaim(claims as any), false);
+  }
+});
+
+test('no source decides admin rights by e-mail', () => {
+  const files = [
+    'firestore.rules',
+    'functions/rippleModeration.js',
+    'src/lib/adminAccess.ts',
+    'src/App.tsx',
+    'src/components/AdminRoute.tsx',
+    'src/components/AdminUsersDashboard.tsx',
+    'src/components/AuthProvider.tsx',
+    'src/components/UserMenu.tsx',
+    'src/components/tabs/RippleEffectTab.tsx',
+  ];
+  for (const file of files) {
+    const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /ah_f@hotmail\.com|alfailakawidrahmad@|dr\.ahmad@|includes\(['"](dr\.ahmad|alfailakawidrahmad)/, file);
+  }
+  const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+  const isAdmin = rules.slice(rules.indexOf('function isAdmin()'), rules.indexOf('function privilegedUserFields'));
+  assert.doesNotMatch(isAdmin, /email|sign_in_provider|admins\//);
+  assert.match(rules, /match \/admins\/\{userId\} \{\s*allow read: if isSignedIn\(\) && request\.auth\.uid == userId;\s*allow write: if false;/);
 });
 
 // ---- utils ----

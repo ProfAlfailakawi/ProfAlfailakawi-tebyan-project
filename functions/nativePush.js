@@ -195,13 +195,12 @@ function createPushService({ sender, getServices, crypto, now = Date.now, log = 
         return summary;
     }
 
+    // Admin alerts go to the owner only. /admins/{uid} markers no longer mean
+    // "admin" (they could be self-written by any account whose e-mail matched an
+    // admin address), so they must not receive moderation notifications.
+    // eslint-disable-next-line no-unused-vars
     async function adminUids(firestore, ownerUid) {
-        const uids = new Set([ownerUid]);
-        try {
-            const snap = await firestore.collection("admins").limit(50).get();
-            for (const d of snap.docs || []) uids.add(d.id);
-        } catch (_) { /* owner only */ }
-        return Array.from(uids);
+        return [ownerUid];
     }
 
     return { tokenId, saveToken, sendToUsers, adminUids };

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { isAdminIdentity } from "../lib/adminAccess";
+import { hasAdminClaim, isAdminIdentity } from "../lib/adminAccess";
 import { IS_DEMO_MODE } from "../lib/demoMode";
 import type { User } from "firebase/auth";
 import {
@@ -31,7 +31,15 @@ const AuthContext = createContext<{
   userGender: "neutral",
 });
 
-const isAdminUser = (user: User) => isAdminIdentity(user);
+/** Owner UID or the `admin` custom claim (same rule as isAdmin() in firestore.rules). */
+const isAdminUser = async (user: User): Promise<boolean> => {
+  if (isAdminIdentity(user)) return true;
+  try {
+    return hasAdminClaim((await user.getIdTokenResult()).claims);
+  } catch {
+    return false;
+  }
+};
 
 /**
  * جلسة العرض: مستخدمة خيالية (وليّة الأمر «أم سعود») مسجَّلة الدخول محليًا.
@@ -96,7 +104,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return;
           }
 
-          const admin = isAdminUser(nextUser);
+          const admin = await isAdminUser(nextUser);
+          if (cancelled) return;
           const fallbackProfile: UserProfile = {
             email: nextUser.email || "",
             role: admin ? "admin" : "user",
@@ -111,24 +120,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               ? (userSnap.data() as UserProfile)
               : fallbackProfile;
 
-            if (admin) {
-              profileData = { ...profileData, role: "admin" };
-              try {
-                const adminRef = firestore.doc(db, "admins", nextUser.uid);
-                const adminSnap = await firestore.getDoc(adminRef);
-                if (!adminSnap.exists()) {
-                  await setDoc(adminRef, {
-                    email: nextUser.email,
-                    registeredAt: firestore.serverTimestamp(),
-                    source: userSnap.exists()
-                      ? "self-registration"
-                      : "self-registration-new",
-                  });
-                }
-              } catch (adminError) {
-                console.warn("Admin self-registration failed:", adminError);
-              }
-            }
+            // The role shown in the UI follows the real rule (owner UID or
+            // `admin` claim), never a role string stored on the profile.
+            profileData = { ...profileData, role: admin ? "admin" : "user" };
 
             if (
               !userSnap.exists() ||

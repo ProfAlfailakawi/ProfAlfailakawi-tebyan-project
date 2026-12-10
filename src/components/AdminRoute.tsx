@@ -3,6 +3,7 @@ import { useAuth } from './AuthProvider';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { publishNativeNav } from '../native/nativeNav';
 import { IS_DEMO_MODE } from '../lib/demoMode';
+import { isAdminIdentity } from '../lib/adminAccess';
 
 export default function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user, profile, loading } = useAuth();
@@ -33,7 +34,7 @@ export default function AdminRoute({ children }: { children: React.ReactNode }) 
 
   console.log("AdminRoute Check:", { user: user?.email, profile, loading });
 
-  const isAdmin = profile?.role === 'admin' || user?.uid === 'VfYbpLBoYFQGoVyBVOlMfVCESdm1' || user?.email?.toLowerCase() === 'ah_f@hotmail.com' || user?.email?.toLowerCase().includes('alfailakawidrahmad') || user?.email?.toLowerCase().includes('dr.ahmad');
+  const isAdmin = profile?.role === 'admin' || isAdminIdentity(user);
 
   if (loading) return <div className="p-10 text-center font-bold text-slate-500">جاري التحقق من صلاحياتك... (لحظات)</div>;
   

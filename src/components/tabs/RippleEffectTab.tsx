@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { isAdminIdentity } from '../../lib/adminAccess';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sparkles, Network, Globe, Plus, Share2, Search, ArrowRight, ArrowLeft, UserCircle, Activity, Trash2, X, ChevronDown, ChevronUp, Brain, Lock, Ghost, Award, HelpCircle, Languages, Eye, Zap, GitBranch, Loader2, Heart, Flag, Ban } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -97,10 +98,7 @@ const RippleNodeComponent = React.memo(({ node, level = 0, language, ripplesFlat
     const isUserIdea = node.authorId === auth.currentUser?.uid || 
                         (rootOwnerId === auth.currentUser?.uid && !!rootOwnerId) ||
                         (node.author === (language === 'ar' ? 'أنت' : 'You') && !node.authorId) ||
-                        auth.currentUser?.uid === 'VfYbpLBoYFQGoVyBVOlMfVCESdm1' ||
-                        auth.currentUser?.email?.toLowerCase() === 'ah_f@hotmail.com' ||
-                        auth.currentUser?.email?.toLowerCase().includes('alfailakawidrahmad') || 
-                        auth.currentUser?.email?.toLowerCase().includes('dr.ahmad');
+                        isAdminIdentity(auth.currentUser);
     
     // Time Capsule Logic
     const isLocked = (node as any).isTimeCapsule && (

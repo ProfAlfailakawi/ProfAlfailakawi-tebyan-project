@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { collection, onSnapshot, doc } from 'firebase/firestore';
-import { updateDoc, deleteDoc, setDoc } from '../lib/firestoreWrites';
+import { updateDoc, deleteDoc } from '../lib/firestoreWrites';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { db, auth } from '../lib/firebase';
 import { useAuth } from './AuthProvider';
 import { IS_DEMO_MODE } from '../lib/demoMode';
+import { isAdminIdentity } from '../lib/adminAccess';
 import { DEMO_USERS } from '../data/demoAdmin';
 import { Users, Trash2, Edit2, Shield, X, KeyRound, Save, Activity, FileText, Ban, CheckCircle, Award, Lightbulb } from 'lucide-react';
 import { notify } from '../lib/notify';
@@ -13,7 +14,7 @@ import { hapticError, hapticSuccess } from '../lib/nativeHaptics';
 export default function AdminUsersDashboard() {
   const { profile, user, loading: authLoading } = useAuth();
   
-  const isAuthorized = IS_DEMO_MODE || profile?.role === 'admin' || user?.uid === 'VfYbpLBoYFQGoVyBVOlMfVCESdm1' || user?.email?.toLowerCase() === 'ah_f@hotmail.com' || user?.email?.toLowerCase().includes('alfailakawidrahmad') || user?.email?.toLowerCase().includes('dr.ahmad');
+  const isAuthorized = IS_DEMO_MODE || profile?.role === 'admin' || isAdminIdentity(user);
   const [users, setUsers] = useState<any[]>(() => (IS_DEMO_MODE ? DEMO_USERS : []));
   const [loading, setLoading] = useState(!IS_DEMO_MODE);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -94,10 +95,8 @@ export default function AdminUsersDashboard() {
     if (IS_DEMO_MODE) return;
     if (authLoading) return;
     
-    // Allow if either profile role is admin OR email matches hardcoded admins
-    const isAdminByEmail = user?.uid === 'VfYbpLBoYFQGoVyBVOlMfVCESdm1' || user?.email?.toLowerCase() === 'ah_f@hotmail.com' || user?.email?.toLowerCase().includes('alfailakawidrahmad') || user?.email?.toLowerCase().includes('dr.ahmad');
-    
-    if (profile?.role === 'admin' || isAdminByEmail) {
+    // UX only: Firestore rules decide (owner UID or `admin` claim, never the e-mail).
+    if (profile?.role === 'admin' || isAdminIdentity(user)) {
       const unsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
         const usersList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         setUsers(usersList);
@@ -129,32 +128,17 @@ export default function AdminUsersDashboard() {
           </div>
           <button 
             onClick={async () => {
+              // Admin rights come only from the owner UID or the `admin` custom claim
+              // (scripts/set-admin-claim.mjs). A client can no longer grant itself
+              // anything, so the repair just refreshes the ID token to pick up a claim
+              // the owner has just set, then reloads.
               try {
                 setLoading(true);
-                const adminRef = doc(db, 'admins', user!.uid);
-                await setDoc(adminRef, { 
-                  email: user!.email, 
-                  registeredAt: new Date().toISOString(),
-                  source: 'manual-repair'
-                });
-                
-                // The /admins document above is what actually grants access in
-                // firestore.rules. Mirroring role:'admin' onto the profile is a
-                // convenience only, and the role-escalation guard in the rules
-                // legitimately rejects it for anyone who is not already an admin —
-                // so a failure here must not be reported as a failed repair.
-                try {
-                  const userRef = doc(db, 'users', user!.uid);
-                  await updateDoc(userRef, { role: 'admin' });
-                } catch (roleError) {
-                  console.warn('Profile role mirror skipped (blocked by security rules):', roleError);
-                }
-
-                notify('تم تحديث الصلاحيات بنجاح. يرجى تحديث الصفحة.', 'success');
+                await auth.currentUser?.getIdToken(true);
                 window.location.reload();
               } catch (e: any) {
                 console.error(e);
-                notify(`فشل الإصلاح التلقائي: ${e.message}`, 'error');
+                notify(`فشل تحديث الصلاحيات: ${e.message}`, 'error');
               } finally {
                 setLoading(false);
               }

@@ -9,7 +9,7 @@
 // Firestore rules deny every client read/write of that collection (default
 // deny), so nobody can read or forge reports from the browser. Admins read them
 // through GET /api/admin/ripple-reports, which verifies the ID token and the
-// same admin identities as isAdmin() in firestore.rules.
+// same admin rule as isAdmin() in firestore.rules (owner UID or `admin` claim).
 
 const REASONS = ["spam", "abuse", "inappropriate", "other"];
 const NOTE_MAX = 500;
@@ -17,13 +17,6 @@ const EXCERPT_MAX = 300;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 
 const OWNER_UID = "VfYbpLBoYFQGoVyBVOlMfVCESdm1";
-const ADMIN_EMAILS = [
-    "alfailakawidrahmad@gmail.com",
-    "alfailakawidrahmad@outlook.com",
-    "dr.ahmad@gmail.com",
-    "dr.ahmad.alfailakawi@gmail.com",
-    "ah_f@hotmail.com",
-];
 
 function bearerToken(req) {
     const authz = String(req.header("Authorization") || "");
@@ -89,13 +82,17 @@ function createReportRippleHandler({ getServices, now = () => Date.now(), onRepo
     };
 }
 
+// Same rule as isAdmin() in firestore.rules: the owner's fixed UID, or the `admin`
+// custom claim that only firebase-admin sets (scripts/set-admin-claim.mjs). The
+// e-mail address is never consulted: whoever controls a mailbox, or a Google or
+// Apple account carrying that address, must not become admin. /admins/{uid}
+// markers are legacy and grant nothing. `firestore` stays in the signature so
+// callers do not change.
+// eslint-disable-next-line no-unused-vars
 async function isAdminToken(firestore, decoded) {
+    if (!decoded || typeof decoded.uid !== "string" || !decoded.uid) return false;
     if (decoded.uid === OWNER_UID) return true;
-    const email = String(decoded.email || "").toLowerCase();
-    const provider = decoded.firebase && decoded.firebase.sign_in_provider;
-    if (ADMIN_EMAILS.includes(email) && (provider !== "password" || decoded.email_verified === true)) return true;
-    const marker = await firestore.collection("admins").doc(decoded.uid).get();
-    return !!marker.exists;
+    return decoded.admin === true;
 }
 
 // Read-only list for the admin area. Non-admins get 403 and no data.

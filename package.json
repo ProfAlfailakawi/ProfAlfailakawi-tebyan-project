@@ -14,6 +14,7 @@
     "verify:pwa": "PWA_GUARD_SPLASH_IN_ROOT=ok node scripts/verify-pwa.mjs",
     "verify:demo": "node scripts/verify-demo-write-guard.mjs",
     "test": "tsx --test tests/*.test.ts",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-tebyan-rules \"tsx --test tests/rules/*.test.ts\"",
     "test:duo-widget": "node tests/duo-widget-guard.cjs"
   },
   "dependencies": {
@@ -45,6 +46,7 @@
   },
   "devDependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",

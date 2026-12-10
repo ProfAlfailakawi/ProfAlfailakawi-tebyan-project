@@ -500,10 +500,7 @@ const AppContent: React.FC = () => {
   const isAdminViewer =
     IS_DEMO_MODE ||
     profile?.role === "admin" ||
-    user?.uid === "VfYbpLBoYFQGoVyBVOlMfVCESdm1" ||
-    user?.email?.toLowerCase() === "ah_f@hotmail.com" ||
-    !!user?.email?.toLowerCase().includes("alfailakawidrahmad") ||
-    !!user?.email?.toLowerCase().includes("dr.ahmad");
+    isAdminIdentity(user);
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const isInternalPage = activeTab !== "home" && activeTab !== "discover";
   const [themePref, setThemePref] = useThemePref();
