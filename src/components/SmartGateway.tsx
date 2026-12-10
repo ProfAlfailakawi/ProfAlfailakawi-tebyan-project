@@ -834,6 +834,7 @@ const MoodBackgroundEffect = (_props: { mood: string }) => null;
 
 import { useSmartSearch } from "../hooks/useSmartSearch";
 import { useGamification } from "../hooks/useGamification";
+import { hapticSuccess } from '../lib/nativeHaptics';
 
 export const SmartGateway: React.FC<
   SmartGatewayProps & { initialQuery?: string; onQueryUsed?: () => void }
@@ -965,6 +966,7 @@ export const SmartGateway: React.FC<
         type: "concept",
       });
     } else {
+      hapticSuccess();
       addToLibrary(
         {
           id: `concept-${Date.now()}`,

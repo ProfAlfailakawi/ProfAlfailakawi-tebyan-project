@@ -13,6 +13,7 @@ import { proxyGenerateContent } from '../../lib/aiProxy';
 import { ToolEmptyHint } from '../common/ToolEmptyHint';
 import { ResultCard } from '../common/ResultCard';
 import { getServiceName, getServiceNameBilingual } from '../../constants/serviceRegistry';
+import { hapticSuccess } from '../../lib/nativeHaptics';
 
 const personas = [
   { id: 'parent', ar: 'الوالد/الوالدة', en: 'Parent/Guardian' },
@@ -200,6 +201,7 @@ export const OracleTab = React.memo(({ language, initialValue, onValueUsed, hand
                     const savedItem = preferences.savedLibrary.find(s => s.content === oracleResult);
                     if (savedItem) removeFromLibrary(savedItem);
                   } else {
+                    hapticSuccess();
                     addToLibrary(item, 'oracle');
                   }
                 }}
