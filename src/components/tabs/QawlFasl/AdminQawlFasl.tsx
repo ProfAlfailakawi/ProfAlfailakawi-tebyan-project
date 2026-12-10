@@ -11,6 +11,7 @@ import AdminQawlFaslUpload from './AdminQawlFaslUpload';
 import { IS_DEMO_MODE } from '../../../lib/demoMode';
 import { loadDemoLibrary } from '../../../data/demoLibrary';
 import { DEMO_MISSING_QUESTIONS, DEMO_ANSWER_REPORTS } from '../../../data/demoAdmin';
+import { hapticError, hapticSuccess } from '../../../lib/nativeHaptics';
 
 export default function AdminQawlFasl() {
   const [questions, setQuestions] = useState<QawlFaslQuestion[]>([]);
@@ -167,9 +168,11 @@ export default function AdminQawlFasl() {
         ...formData,
         updatedAt: serverTimestamp()
       }, { merge: true });
+      hapticSuccess();
       setEditingId(null);
     } catch (e) {
       console.error(e);
+      hapticError();
       showAlert('Error saving data');
     }
   };

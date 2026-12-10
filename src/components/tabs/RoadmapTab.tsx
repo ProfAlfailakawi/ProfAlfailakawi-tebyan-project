@@ -11,6 +11,7 @@ import { TabHeader } from '../TabHeader';
 import { ToolEmptyHint } from '../common/ToolEmptyHint';
 import { TebyanButtonLoader } from '../ui/TebyanLoader';
 import { getServiceName, getServiceNameBilingual } from '../../constants/serviceRegistry';
+import { hapticSuccess } from '../../lib/nativeHaptics';
 
 export const RoadmapTab = ({ language, initialValue, onValueUsed, handleTabChange, inDoor }: { language: 'ar' | 'en', initialValue?: string, onValueUsed?: () => void, handleTabChange: any, inDoor?: boolean }) => {
   const { preferences, addToLibrary, removeFromLibrary } = useUser();
@@ -154,6 +155,7 @@ export const RoadmapTab = ({ language, initialValue, onValueUsed, handleTabChang
                       const itemToRemove = preferences.savedLibrary.find((s: any) => s.type === 'roadmap' && s.title === roadmap.title);
                       if (itemToRemove) removeFromLibrary(itemToRemove);
                     } else {
+                      hapticSuccess();
                       addToLibrary({
                         id: `roadmap-${Date.now()}`,
                         type: 'roadmap',

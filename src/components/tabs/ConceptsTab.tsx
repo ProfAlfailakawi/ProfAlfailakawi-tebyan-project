@@ -9,6 +9,7 @@ import { TebyanLoader, TebyanButtonLoader } from '../ui/TebyanLoader';
 import { ToolEmptyHint } from '../common/ToolEmptyHint';
 import { ResultCard } from '../common/ResultCard';
 import { getServiceName, getServiceNameBilingual } from '../../constants/serviceRegistry';
+import { hapticSuccess } from '../../lib/nativeHaptics';
 
 interface ConceptsTabProps {
   input: string;
@@ -159,6 +160,7 @@ export const ConceptsTab = React.memo(({ language, initialValue, onValueUsed, ha
                   const itemToRemove = preferences.savedLibrary.find((s: any) => s.type === 'concept' && s.content === output);
                   if (itemToRemove) removeFromLibrary(itemToRemove);
                 } else {
+                  hapticSuccess();
                   addToLibrary({
                     id: `concept-${Date.now()}`,
                     type: 'concept',

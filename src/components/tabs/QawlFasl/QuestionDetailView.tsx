@@ -15,6 +15,7 @@ import AnswerTrustPanel from './AnswerTrustPanel';
 import { DnaStatusHeader, DnaStepper, DnaHubMap, DnaTimeline } from '../../dna/DnaKit';
 import type { DnaStepState } from '../../dna/DnaKit';
 import { getAnswerTrust, formatArabicDate, getQawlAudience, qawlSayLabel, qawlReassurance } from '../../../lib/qawlTrust';
+import { hapticSuccess } from '../../../lib/nativeHaptics';
 
 interface Props {
   questions: QawlFaslQuestion[];
@@ -188,6 +189,7 @@ export default function QuestionDetailView({ questions, onBack, questionId, onQu
                       if (isSaved) {
                         removeFromLibrary(question);
                       } else {
+                        hapticSuccess();
                         addToLibrary({
                           ...question,
                           type: 'qawlfasl',
