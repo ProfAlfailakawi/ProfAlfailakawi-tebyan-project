@@ -93,7 +93,10 @@ html.theme-dark .tb-today { --g: var(--gate-dark, var(--tb-primary)); }
   font: 700 12px/1 var(--font-sans); color: var(--tbe-gold-ink);
   background: color-mix(in srgb, var(--tbe-gold) 14%, transparent);
 }
-.tb-today__text { font: 600 13.5px/1.5 var(--font-sans); color: var(--tb-muted); min-width: 0; }
+.tb-today__text { font: 600 13.5px/1.5 var(--font-sans); color: var(--tb-muted); min-width: 0; overflow-wrap: normal; word-break: normal; }
+/* The chip's label and its button are single words: in a narrow pane (iPhone Duo open, ~200px) they shrank and broke
+   mid-word («اليو/م», «ادخ/ل»). They keep their width; only the sentence between them wraps, between words. */
+.tb-today__label, .tb-today__go { flex-shrink: 0; white-space: nowrap; }
 .tb-today__text strong { color: var(--tb-text); font-weight: 700; }
 .tb-today__quote { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.6 var(--font-sans); color: var(--tb-text); }
 .tb-today__go {
