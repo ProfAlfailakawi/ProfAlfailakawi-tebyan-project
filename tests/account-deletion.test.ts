@@ -18,7 +18,10 @@ function setup(tokenUid = 'uid-A', authTimeAgoSec = 10) {
   const firestore = {
     collection: (name: string) => ({
       where: (_f: string, _op: string, v: string) => ({ get: async () => { calls.push(`query:${name}:${v}`); return { docs: [] }; } }),
-      doc: (id: string) => ({ delete: async () => { calls.push(`delete:${name}/${id}`); } }),
+      doc: (id: string) => ({
+        delete: async () => { calls.push(`delete:${name}/${id}`); },
+        set: async () => { calls.push(`set:${name}/${id}`); },
+      }),
     }),
     collectionGroup: () => ({ where: () => ({ get: async () => ({ docs: [] }) }) }),
     recursiveDelete: async () => {},
@@ -89,6 +92,10 @@ test('own uid with a fresh sign-in deletes only that uid', async () => {
   assert.deepEqual(deletedUsers, ['uid-A']);
   assert.ok(calls.includes('delete:users/uid-A'));
   assert.ok(calls.includes('delete:admins/uid-A'));
+  // Linked Apple/Google identities: revocation mark first, then the links are looked up and removed.
+  const mark = calls.indexOf('set:identityGuards/uid-A');
+  const links = calls.indexOf('query:identityLinks:uid-A');
+  assert.ok(mark >= 0 && links > mark);
   assert.ok(calls.every((c) => !c.includes('uid-B')));
 });
 
@@ -98,7 +105,8 @@ test('the route is mounted in both the function and the server, and Google sign-
   assert.match(fn, /app\.delete\("\/api\/account"/);
   assert.match(srv, /app\.delete\("\/api\/account"/);
   const login = readFileSync(new URL('../src/components/Login.tsx', import.meta.url), 'utf8');
-  assert.match(login, /\{!hideThirdPartySignIn && \(/);
+  // The old Firebase Google button stays hidden in the iOS shell (and gives way to linked sign-in).
+  assert.match(login, /const showFirebaseGoogle = !hideThirdPartySignIn && !linkedProviders\.includes\('google'\);/);
 });
 
 test('isAppleNativeShell: false without window, true only for native iOS', () => {

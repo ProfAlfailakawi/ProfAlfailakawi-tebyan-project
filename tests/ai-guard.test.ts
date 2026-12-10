@@ -62,6 +62,8 @@ test('guestKey: two people behind one shared egress get different keys; a lone h
 test('every limiter in functions/index.js uses the guest key and /api/_xff returns a count only', () => {
   const fn = readFileSync(new URL('../functions/index.js', import.meta.url), 'utf8');
   assert.match(fn, /const callerIp = \(req\) => guestKey\(req, TRUSTED_PROXY_HOPS\);/);
-  assert.equal((fn.match(/keyGenerator: \(req\) => callerIp\(req\)/g) || []).length, 3);
+  // 3 AI/contact limiters + the linked sign-in module (functions/identityLinks.js).
+  assert.equal((fn.match(/keyGenerator: \(req\) => callerIp\(req\)/g) || []).length, 4);
+  assert.equal((fn.match(/keyGenerator:/g) || []).length, 4);
   assert.match(fn, /res\.json\(\{ count: xffCount\(req\), hops: TRUSTED_PROXY_HOPS \}\)/);
 });

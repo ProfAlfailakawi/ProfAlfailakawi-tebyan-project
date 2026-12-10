@@ -10,6 +10,8 @@ import fs from "fs";
 import { createDeleteAccountHandler } from "./functions/accountDeletion.js";
 import { createReportRippleHandler, createListRippleReportsHandler, isAdminToken, OWNER_UID } from "./functions/rippleModeration.js";
 import { bearerUid, createDailyQuota, guestKey, xffCount } from "./functions/aiGuard.js";
+import { createIdentityLinks } from "./functions/identityLinks.js";
+import * as jose from "jose";
 import http2 from "node:http2";
 import {
     createApnsSender,
@@ -997,6 +999,17 @@ async function startServer() {
     };
     app.post("/api/ripple-reports", rippleReportRateLimit, createReportRippleHandler({ getServices: getModerationServices, onReported: notifyAdminsOfReport }));
     app.get("/api/admin/ripple-reports", rippleReportRateLimit, createListRippleReportsHandler({ getServices: getModerationServices }));
+
+    // «حسابٌ واحد»: linked Apple/Google sign-in, mirrors functions/index.js. See functions/identityLinks.js.
+    createIdentityLinks({
+        getServices: getModerationServices,
+        jose,
+        crypto,
+        rateLimit,
+        env: process.env,
+        production: IS_PRODUCTION,
+        keyGenerator: (req: any) => guestKey(req, 1), // same key as functions/index.js
+    }).register(app);
 
     app.get("/api/version", (_req, res) => {
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");

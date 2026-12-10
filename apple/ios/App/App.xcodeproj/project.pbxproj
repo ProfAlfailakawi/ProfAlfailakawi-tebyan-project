@@ -31,6 +31,8 @@
 		59A8D816C2EC7F7D3CE5A0F7 /* TebyanUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FDC7C220F3652990364AE45 /* TebyanUI.swift */; };
 		65262ABECE1B11DF38863FE4 /* KitSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64D7F2E861EA1615F34101E /* KitSession.swift */; };
 		66970D0902F466AF04B45B56 /* NetworkWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */; };
+		7A11C0DE5A5B1E0000000022 /* IdentitySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000021 /* IdentitySheet.swift */; };
+		7A11C0DE5A5B1E0000000024 /* IdentitySheetLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE5A5B1E0000000023 /* IdentitySheetLogic.swift */; };
 		67E2518DE6D624DC0833229D /* TebyanBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */; };
 		6CA183D59E46AD669B8E7186 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2047B674A9A0E164288AD79D /* MainViewController.swift */; };
 		7803254EA2F36CD8DD60488F /* KitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFCDDA58F07BD28491C89DDC /* KitStore.swift */; };
@@ -100,6 +102,8 @@
 /* Begin PBXFileReference section */
 		01AB55D372401B1B86D01817 /* ServicesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesScreen.swift; sourceTree = "<group>"; };
 		02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkWatcher.swift; sourceTree = "<group>"; };
+		7A11C0DE5A5B1E0000000021 /* IdentitySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentitySheet.swift; sourceTree = "<group>"; };
+		7A11C0DE5A5B1E0000000023 /* IdentitySheetLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentitySheetLogic.swift; sourceTree = "<group>"; };
 		078A8BD6B7D068A763E20B36 /* AskScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskScreen.swift; sourceTree = "<group>"; };
 		0CEE3A01CC0DC2267B3D9593 /* OfflineBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineBanner.swift; sourceTree = "<group>"; };
 		0D6CD9C8B90F715EE215BD5F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -235,6 +239,7 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				2047B674A9A0E164288AD79D /* MainViewController.swift */,
 				02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */,
+				7A11C0DE5A5B1E0000000021 /* IdentitySheet.swift */,
 				48F48DC2E1FF4E46BE5478BA /* NativeShell.swift */,
 				FFC33C5344D1AE6D7F09EC6E /* NativeBridge.swift */,
 				0CEE3A01CC0DC2267B3D9593 /* OfflineBanner.swift */,
@@ -315,6 +320,7 @@
 				25C046AFA69D7873F7845421 /* TebyanText.swift */,
 				CAEFFA23738C0885293705D1 /* TebyanBriefingBuild.swift */,
 				7A11C0DE5A5B1E0000000013 /* TebyanSystem.swift */,
+				7A11C0DE5A5B1E0000000023 /* IdentitySheetLogic.swift */,
 			);
 			path = Logic;
 			sourceTree = "<group>";
@@ -473,6 +479,8 @@
 			files = (
 				BED86A6F05E4EA98FF599AC8 /* OfflineBanner.swift in Sources */,
 				66970D0902F466AF04B45B56 /* NetworkWatcher.swift in Sources */,
+				7A11C0DE5A5B1E0000000022 /* IdentitySheet.swift in Sources */,
+				7A11C0DE5A5B1E0000000024 /* IdentitySheetLogic.swift in Sources */,
 				D570AAE1DECE476C827A2378 /* NativeShell.swift in Sources */,
 				F59B4260F7481C33BC9BFD50 /* NativeBridge.swift in Sources */,
 				6CA183D59E46AD669B8E7186 /* MainViewController.swift in Sources */,
@@ -693,7 +701,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -719,7 +727,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -745,7 +753,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TebyanWidgets/TebyanWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TebyanWidgets/Info.plist;
@@ -773,7 +781,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TebyanShare/TebyanShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TebyanShare/Info.plist;
@@ -801,7 +809,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TebyanShare/TebyanShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TebyanShare/Info.plist;
@@ -830,7 +838,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TebyanWidgets/TebyanWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TebyanWidgets/Info.plist;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { 
   signInWithPopup,
   signInWithRedirect,
@@ -12,6 +12,8 @@ import { shouldFallbackToRedirect } from '../lib/authDomain';
 import { isAppleNativeShell } from '../lib/appleNativeShell';
 import { LogIn, Mail, Lock, UserPlus, AlertCircle, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { LinkedSignInButtons } from './LinkedSignIn';
+import type { IdentityProvider } from '../shared/linked-sign-in';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -22,6 +24,11 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   // App Store 4.8: no Google sign-in inside the iOS app; email + password stays.
   const hideThirdPartySignIn = isAppleNativeShell();
+  // Linked Apple/Google sign-in (signs in to an existing, linked account only; never creates one).
+  // When linked Google is on, it replaces the old Firebase Google button, which could create accounts.
+  const [linkedProviders, setLinkedProviders] = useState<IdentityProvider[]>([]);
+  const onLinkedShown = useCallback((list: IdentityProvider[]) => setLinkedProviders(list), []);
+  const showFirebaseGoogle = !hideThirdPartySignIn && !linkedProviders.includes('google');
 
   const handleGoogleLogin = async () => {
     const provider = new GoogleAuthProvider();
@@ -196,14 +203,22 @@ export default function Login() {
             </button>
           </form>
 
-          {!hideThirdPartySignIn && (
-          <>
+          {(showFirebaseGoogle || (!isSignUp && linkedProviders.length > 0)) && (
           <div className="relative flex items-center gap-4 py-1">
             <div className="h-px bg-zinc-100 flex-1"></div>
             <span className="text-ink-mute font-bold text-sm">أو</span>
             <div className="h-px bg-zinc-100 flex-1"></div>
           </div>
 
+          )}
+
+          {!isSignUp && (
+            <div className={showFirebaseGoogle ? '' : 'mb-2 md:mb-6'}>
+              <LinkedSignInButtons onShown={onLinkedShown} />
+            </div>
+          )}
+
+          {showFirebaseGoogle && (
           <div className="flex flex-col gap-3 mb-2 md:mb-6">
             <button 
               onClick={handleGoogleLogin}
@@ -219,7 +234,6 @@ export default function Login() {
             </button>
 
           </div>
-          </>
           )}
 
           <div className="text-center pb-2">

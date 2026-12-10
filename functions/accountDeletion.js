@@ -12,7 +12,8 @@
 
 const REAUTH_WINDOW_SECONDS = 5 * 60;
 
-// Deleted: the user's profile (users/{uid}), admin marker (admins/{uid}), the
+// Deleted: the user's profile (users/{uid}), admin marker (admins/{uid}), linked
+// Apple/Google identities (identityLinks, after an identityGuards revocation mark), the
 // ripples they authored (with their likes subcollections) and the like markers
 // they left on other ripples. Their reporterUid on ripple_reports is cleared.
 // Kept: anonymous logs (search_logs, ai_logs, analytics) and contact_requests /
@@ -37,6 +38,12 @@ async function eraseUserData(firestore, uid) {
     } catch (err) {
         console.warn("[AccountDeletion] reporter ids not cleared:", err && err.code ? err.code : err);
     }
+
+    // Linked Apple/Google sign-in (functions/identityLinks.js): the revocation mark first, then the
+    // links, so an identity can never sign in to (or be re-linked by) this uid again.
+    await firestore.collection("identityGuards").doc(uid).set({ revokedAtMs: Date.now() }, { merge: true });
+    const links = await firestore.collection("identityLinks").where("uid", "==", uid).get();
+    for (const doc of links.docs || []) await doc.ref.delete();
 
     await firestore.collection("users").doc(uid).delete();
     await firestore.collection("admins").doc(uid).delete();

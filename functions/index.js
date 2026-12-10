@@ -6,6 +6,8 @@ const crypto = require("crypto");
 const rateLimit = require("express-rate-limit");
 const { createDeleteAccountHandler } = require("./accountDeletion");
 const { createReportRippleHandler, createListRippleReportsHandler, isAdminToken, OWNER_UID } = require("./rippleModeration");
+const { createIdentityLinks } = require("./identityLinks");
+const jose = require("jose");
 const http2 = require("http2");
 const {
     createApnsSender,
@@ -305,6 +307,19 @@ const notifyAdminsOfReport = async () => {
 };
 app.post("/api/ripple-reports", rippleReportRateLimit, createReportRippleHandler({ getServices: getModerationServices, onReported: notifyAdminsOfReport }));
 app.get("/api/admin/ripple-reports", rippleReportRateLimit, createListRippleReportsHandler({ getServices: getModerationServices }));
+
+// «حسابٌ واحد»: sign-in with a LINKED Apple/Google identity (never creates an account, never
+// matches by e-mail). Off until IDENTITY_GOOGLE_CLIENT_ID / IDENTITY_APPLE_SERVICES_ID are set.
+// See functions/identityLinks.js and docs/LINKED-SIGN-IN.md.
+createIdentityLinks({
+    getServices: getModerationServices,
+    jose,
+    crypto,
+    rateLimit,
+    env: process.env,
+    production: IS_PRODUCTION,
+    keyGenerator: (req) => callerIp(req),
+}).register(app);
 
 const getGeminiApiKey = () => {
     let apiKey = (process.env.GEMINI_API_KEY || "").trim();

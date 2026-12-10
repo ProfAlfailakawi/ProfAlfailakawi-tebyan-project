@@ -18,6 +18,7 @@ import { installAppUpdate } from './lib/app-update';
 import { IS_DEMO_MODE } from './lib/demoMode';
 
 import { AuthProvider } from './components/AuthProvider';
+import { IdentityReturnHandler } from './components/LinkedSignIn';
 import AdminRoute from './components/AdminRoute';
 import AiConsentDialog from './components/AiConsentDialog';
 import { initNativePush } from './lib/nativePush';
@@ -84,6 +85,7 @@ try {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
+      <IdentityReturnHandler />
       <BrowserRouter>
         <Suspense fallback={
           <div className="flex h-dvh w-full items-center justify-center">

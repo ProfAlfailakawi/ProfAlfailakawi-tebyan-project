@@ -8,6 +8,7 @@
  * password account or anything else — grants nothing, and nobody can self-write an
  * /admins/{uid} marker any more.
  */
+import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, test } from 'node:test';
 import {
@@ -104,4 +105,12 @@ test('a user with an admin e-mail cannot give their own profile role admin', asy
   // The owner may still mirror role:'admin' onto his own profile (AuthProvider does this).
   const owner = as(OWNER_UID, {});
   await assertSucceeds(setDoc(doc(owner, `users/${OWNER_UID}`), { role: 'admin', displayName: 'o', email: 'o@x' }));
+});
+test('linked sign-in state is never readable or writable from a client', async () => {
+  const owner = as(OWNER_UID, {});
+  for (const path of ['identityLinks/google.abc', 'identityFlows/f', 'identityTickets/t', 'identityIntents/i', 'identityGuards/u']) {
+    await assertFails(getDoc(doc(owner, path)));
+    await assertFails(setDoc(doc(owner, path), { uid: OWNER_UID }));
+  }
+  assert.ok(true);
 });
