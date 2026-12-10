@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { proxyGenerateContent } from '../lib/aiProxy';
 
+// Same text → same suggestion: never pay for (or wait on) the model twice in one visit.
+const suggestionCache = new Map<string, string>();
+
 export function useSmartSearch(searchValue: string, minLength: number = 2, enabled: boolean = true) {
   const [smartSuggestion, setSmartSuggestion] = useState("");
   const [isSuggestionLoading, setIsSuggestionLoading] = useState(false);
@@ -23,6 +26,13 @@ export function useSmartSearch(searchValue: string, minLength: number = 2, enabl
     const requestId = ++requestIdRef.current;
     const textForThisRequest = currentText;
     
+    const known = suggestionCache.get(currentText);
+    if (known !== undefined) {
+      setSmartSuggestion(known && known !== currentText ? known : "");
+      setIsSuggestionLoading(false);
+      return;
+    }
+
     setIsSuggestionLoading(true);
 
     const timer = window.setTimeout(async () => {
@@ -89,6 +99,8 @@ ${latestText}`;
           console.error("Failed to parse JSON for smart suggestion:", e, suggestion);
         }
 
+        if (suggestionCache.size > 200) suggestionCache.clear();
+        suggestionCache.set(latestText, suggestion);
         if (requestId !== requestIdRef.current) return;
         if (latestInputRef.current.trim() !== latestText) return;
 
@@ -116,7 +128,7 @@ ${latestText}`;
           setIsSuggestionLoading(false);
         }
       }
-    }, 240);
+    }, 650);
 
     return () => clearTimeout(timer);
   }, [searchValue, minLength, enabled]);

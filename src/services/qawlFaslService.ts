@@ -33,6 +33,27 @@ function removeUndefined(obj: any): any {
   );
 }
 
+let publishedCache: { at: number; items: Question[] } | null = null;
+let publishedInFlight: Promise<Question[]> | null = null;
+
+async function loadPublishedQuestions(): Promise<Question[]> {
+  if (publishedCache && Date.now() - publishedCache.at < 5 * 60_000) return publishedCache.items;
+  if (publishedInFlight) return publishedInFlight;
+  publishedInFlight = (async () => {
+    // Add where clause to satisfy firestore security rules for list operations
+    const qSnapshot = await getDocs(query(collection(db, QUESTIONS_COLLECTION), where('status', '==', 'published')));
+    const items: Question[] = [];
+    qSnapshot.forEach((d) => {
+      items.push({ id: d.id, ...d.data() } as Question);
+    });
+    publishedCache = { at: Date.now(), items };
+    return items;
+  })().finally(() => {
+    publishedInFlight = null;
+  });
+  return publishedInFlight;
+}
+
 export const qawlFaslService = {
   // Database Management
   async backupAndResetQuestions() {
@@ -255,14 +276,9 @@ export const qawlFaslService = {
   async searchQuestions(searchTerm: string, filters?: { categorySlug?: string; ageGroup?: string; riskLevel?: string }) {
     // Basic search functionality. For semantic, we'd need a different approach or vector search.
     // For now, doing keyword-based fetch and client-side filtering/matching.
-    const questionsRef = collection(db, QUESTIONS_COLLECTION);
-    // Add where clause to satisfy firestore security rules for list operations
-    const qSnapshot = await getDocs(query(questionsRef, where('status', '==', 'published')));
-    
-    let results: Question[] = [];
-    qSnapshot.forEach((doc) => {
-      results.push({ id: doc.id, ...doc.data() } as Question);
-    });
+    // The published library is read once and kept for 5 minutes: every search used to download the
+    // whole collection again (slow, and billed per document read).
+    let results: Question[] = [...(await loadPublishedQuestions())];
 
     // Simple keyword/content matching
     results = results.filter(q => 

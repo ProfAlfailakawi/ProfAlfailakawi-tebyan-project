@@ -205,12 +205,12 @@ export default function HomeView({ onEmergency, onQuestion, onCategory, lastView
         // first, with Arabic-tolerant matching: «اين الله» finds «أين الله؟».
         const localMatch = findLocalQawlMatch(questions, cleanQuery);
         if (localMatch) {
-          await qawlFaslService.logSearch(cleanQuery, true);
+          void qawlFaslService.logSearch(cleanQuery, true);
           onQuestion(localMatch);
           return;
         }
         const results = await qawlFaslService.searchQuestions(cleanQuery);
-        await qawlFaslService.logSearch(cleanQuery, results.length > 0);
+        void qawlFaslService.logSearch(cleanQuery, results.length > 0);
         
         if (results.length > 0) {
           onQuestion(results[0]);
