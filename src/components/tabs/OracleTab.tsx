@@ -91,7 +91,7 @@ export const OracleTab = React.memo(({ language, initialValue, onValueUsed, hand
   }, [isLoading, oracleResult]);
 
   return (
-  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-8 px-2">
+  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-3 md:space-y-5 px-2">
     <TabHeader 
       icon={Command}
       title={getServiceNameBilingual('oracle')}
@@ -103,7 +103,7 @@ export const OracleTab = React.memo(({ language, initialValue, onValueUsed, hand
       onBack={() => handleTabChange('discover', '')}
       onClose={() => handleTabChange('discover', '', true)}
     />
-    <div className="tebyan-tab-surface bg-white rounded-[32px] p-8 border border-[color:var(--tb-sky)]/40 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-8">
+    <div className="tebyan-tab-surface bg-white rounded-[32px] p-4 md:p-6 border border-[color:var(--tb-sky)]/40 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-4 md:space-y-5">
       <div className="flex flex-wrap gap-3 items-center justify-center">
         {personas.map(p => (
           <button

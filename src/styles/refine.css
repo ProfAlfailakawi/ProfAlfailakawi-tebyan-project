@@ -87,11 +87,22 @@ html:has(.tebyan-page-controls, .tebyan-orb-dock)::after { display: none !import
     padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
     pointer-events: none; /* الزجاج وحده يستقبل اللمس */
   }
+  /* ستار بلون الورق تحت الشريط العائم: لا يظهر نص مقصوص في الفراغ أسفله وحوله. */
+  .tb-tabbar::before {
+    content: ""; position: absolute; z-index: -1; inset: -14px 0 0;
+    background: linear-gradient(to bottom, transparent, var(--tbe-paper, #f5f6f9) 55%);
+  }
   /* لا يُغطّى الحقل أثناء الكتابة */
   body:has(:is(input:not([type="checkbox"]):not([type="radio"]), textarea):focus) .tb-tabbar { display: none; }
 }
 /* داخل تطبيق iPhone Duo تتولّى كبسولة الدوو التنقّل */
 html[data-device="duo"][data-shell="app"] .tb-tabbar { display: none !important; }
+/* الشريط معتم فعلياً: زجاج glisse نصف شفاف (50%) وضبابه 3px فقط، فكان نص الصفحة يُقرأ من خلاله. */
+.tb-tabbar .lg-tab-bar > .lg-tab-bar-glass {
+  background-color: color-mix(in srgb, var(--tb-surface) 96%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(16px) !important;
+}
 .tb-tabbar .lg-tab-bar[data-icons] {
   pointer-events: auto;
   --lg-fill: var(--tb-primary);
