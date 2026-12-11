@@ -69,10 +69,23 @@ final class ShellModel: ObservableObject {
     /// Marks the page (data-duo-rail, DuoRail.attributeScript) only while it is shown in a top-level web tab whose
     /// rail bar is visible; «المزيد» and native screens' web layers never. `force` after a load or a reload.
     func syncDuoRailAttribute(force: Bool = false) {
+        if force { applySplitSidebarAttribute() }
         let mark = DuoRail.marksPage(bar: duoRailBar, place: railPlace)
         guard force || mark != duoRailAttribute else { return }
         duoRailAttribute = mark
         bridge.webView?.evaluateJavaScript(DuoRail.attributeScript(mark: mark), completionHandler: nil)
+    }
+
+    /// iPad, Mac and Duo open: the split shell's sidebar is on screen. Its toolbar already has search and its list
+    /// already has «كل الخدمات» and the theme picker, so the page drops its own copies (html[data-split-sidebar],
+    /// ShellScript STYLE) and a native screen's toolbar drops its search (ShellRailButtons): no control twice.
+    @Published var splitSidebar = false { didSet { if splitSidebar != oldValue { applySplitSidebarAttribute() } } }
+    /// Also re-applied after every load (syncDuoRailAttribute(force:)): a new document starts without it.
+    func applySplitSidebarAttribute() {
+        let js = splitSidebar
+            ? "document.documentElement.setAttribute('data-split-sidebar','1')"
+            : "document.documentElement.removeAttribute('data-split-sidebar')"
+        bridge.webView?.evaluateJavaScript(js, completionHandler: nil)
     }
 
     /// The places on screen, last appeared last (a tab can appear before the previous one disappears).
@@ -307,12 +320,16 @@ enum ShellScript {
       //   window.__nativeNavActions = { open(id), account(), search() }
       // and fires 'native-nav' whenever they change. Signed out (or a role that gets no
       // native chrome) = no items: the page is shown bare.
-      var STYLE = [".tb-tabbar"];
+      // A selector that starts with '[' is one more attribute of <html> itself: with the split shell's sidebar on
+      // screen (data-split-sidebar) its «كل الخدمات» row and theme picker stand in for the page's top-bar copies.
+      var STYLE = [".tb-tabbar",
+                   "[data-native-shell=\"split\"][data-split-sidebar] .tebyan-services-button",
+                   "[data-native-shell=\"split\"][data-split-sidebar] .tb-header-theme"];
       function ensureStyle() {
         if (document.getElementById('native-shell-style')) return;
         var s = document.createElement('style');
         s.id = 'native-shell-style';
-        s.textContent = STYLE.map(function (sel) { return 'html[data-native-shell] ' + sel + '{display:none!important}'; }).join('\n');
+        s.textContent = STYLE.map(function (sel) { return 'html' + (sel.charAt(0) === '[' ? '' : '[data-native-shell] ') + sel + '{display:none!important}'; }).join('\n');
         (document.head || root).appendChild(s);
       }
       function place(p) {
@@ -849,6 +866,10 @@ struct SplitShell: View {
             guard let r else { return }
             choose(r.id)
         }
+        // The sidebar on screen owns search, «كل الخدمات» and the theme: the page and native toolbars drop theirs.
+        .onAppear { model.splitSidebar = visibility != .detailOnly }
+        .onChange(of: visibility) { v in model.splitSidebar = v != .detailOnly }
+        .onDisappear { model.splitSidebar = false }
     }
 
     private func choose(_ id: String?) {
@@ -1118,7 +1139,8 @@ struct ShellRailButtons: View {
     }
 
     var body: some View {
-        if shell.canSearch {
+        // The split shell's sidebar already shows search in its own toolbar: never a second magnifier beside it.
+        if shell.canSearch && !shell.splitSidebar {
             Button {
                 UISelectionFeedbackGenerator().selectionChanged()
                 shell.openSearch()
