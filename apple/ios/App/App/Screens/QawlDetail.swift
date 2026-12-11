@@ -53,7 +53,7 @@ struct QuestionDetailScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: KitTheme.Space.l) {
+            TDuoPanes(maxWidth: 760) {
                 header
                 trustBadge
                 AnswerHubMap(question: question, trust: trust) { target in
@@ -64,6 +64,7 @@ struct QuestionDetailScreen: View {
                     case .resources: tab = .resources
                     }
                 }
+            } second: {
                 tabBar
                 content
                     .id(tab)
@@ -71,7 +72,6 @@ struct QuestionDetailScreen: View {
                 trustPanel
                 if !related.isEmpty { relatedSection }
             }
-            .padding(KitTheme.Space.l).tReadable(760)
             .animation(reduceMotion ? nil : KitMotion.spring, value: tab)
         }
         .tInlineTitle()
@@ -104,7 +104,7 @@ struct QuestionDetailScreen: View {
                     KitChip(text: (en ? "Ages: " : "الأعمار: ") + TTrustLogic.ageLine(question.ageGroups, english: en), tint: KitTheme.info)
                 }
             }
-            HStack(spacing: 10) {
+            TFlow(spacing: 10) {
                 TSecondaryButton(title: saved ? (en ? "Saved" : "محفوظ") : (en ? "Save to library" : "حفظ في المكتبة"), symbol: saved ? "bookmark.fill" : "bookmark", tint: TTheme.gold) {
                     Task { await toggleSave() }
                 }

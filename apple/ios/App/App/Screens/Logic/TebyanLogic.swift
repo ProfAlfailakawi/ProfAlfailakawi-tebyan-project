@@ -625,6 +625,22 @@ enum TAskModes {
 /// The only gate for the rail's top capsule on web tabs: UIKit's own report (iOS 27.1+, `reservedRegions`), never a
 /// guess from the window's shape (which misfires on iPad Split View, Stage Manager, the app on a Mac, the keyboard).
 /// Duo closed = an active occlusion region (the system's clock/battery column) at the top trailing corner, and no hinge.
+/// iPhone Duo open flat and sideways (951 × 669): the fold runs down the middle, so a wide screen is two pages
+/// meeting at it. Widths are physical (left / right of the fold) inside the column; nil = one column, as before.
+enum DuoPanes {
+    struct Widths: Equatable { var left: CGFloat; var right: CGFloat }
+
+    static func widths(window: CGSize, phone: Bool, contentMinX: CGFloat, contentWidth: CGFloat, divisionX: CGFloat?) -> Widths? {
+        // Only a phone this wide and this tall is the Duo's inner screen (no other iPhone passes 520 sideways).
+        guard phone, window.width >= 860, window.width <= 1000, window.height >= 600, window.height <= 720 else { return nil }
+        let fold = (divisionX ?? window.width / 2) - contentMinX
+        let left = fold, right = contentWidth - fold
+        // Too little room on either side (a sidebar is up, so the column already ends at the fold): one column.
+        guard left >= 320, right >= 320 else { return nil }
+        return Widths(left: left, right: right)
+    }
+}
+
 enum DuoRail {
     /// Only the column-shaped occlusions may stand for Duo's clock column. A window (unlike the page's own view) also
     /// reports the status bar strip on a regular iPhone: {0, 0, 402, 54} in portrait and {820, 0, 54, 402} in one

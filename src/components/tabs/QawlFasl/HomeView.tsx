@@ -484,6 +484,7 @@ export default function HomeView({ onEmergency, onQuestion, onCategory, lastView
                   {displayedDaily.length > 0 ? displayedDaily.map((q, i) => (
                     <button 
                       key={q.id || i} 
+                      data-qid={q.id}
                       onClick={() => onQuestion(q)}
                       className="w-full text-right p-3 rounded-xl hover:bg-white transition-all border border-transparent hover:border-lilac-soft/20 group flex gap-3 items-start"
                     >
@@ -506,6 +507,7 @@ export default function HomeView({ onEmergency, onQuestion, onCategory, lastView
 
             {/* Last Viewed - Bento 3 */}
             <button
+               data-qid={lastViewedQuestion?.id}
                onClick={() => lastViewedQuestion && onQuestion(lastViewedQuestion)}
                disabled={!lastViewedQuestion}
                className={cn(

@@ -1,4 +1,6 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
+import { useDuoStand } from '../../hooks/useDuoStand';
 import { DemoStarters } from '../../components/ui/DemoStarters';
 import { motion } from 'motion/react';
 import { ClipboardCheck, RefreshCw, Crown, PartyPopper, CheckCircle2, XCircle } from 'lucide-react';
@@ -13,6 +15,7 @@ import { getServiceName, getServiceNameBilingual } from '../../constants/service
 
 export const QuizTab = React.memo(({ language, initialValue, onValueUsed, handleTabChange }: { language: 'ar' | 'en', initialValue?: string, onValueUsed?: () => void, handleTabChange: any }) => {
   const { userGender } = useAuth();
+  const standing = useDuoStand();
   const [quizTopic, setQuizTopic] = React.useState(initialValue || '');
 
   React.useEffect(() => {
@@ -80,8 +83,62 @@ export const QuizTab = React.memo(({ language, initialValue, onValueUsed, handle
     setScore(0);
   };
 
+  // «وضع الوقفة» (iPhone Duo half open, standing): the question above the fold, the choices below it. A layer
+  // over the page, from the same state, so closing the posture shows the page exactly as it was.
+  const quizStand = () => {
+    const ar = language === 'ar';
+    const current = questions[currentQuestionIndex];
+    const right = selectedAnswers[currentQuestionIndex] === current.answer;
+    return createPortal(
+      <div className="tebyan-stand" dir={ar ? 'rtl' : 'ltr'} role="group" aria-label={ar ? 'الاختبار' : 'Quiz'}>
+        <div className="tebyan-stand__show">
+          <p className="tebyan-stand__count">
+            {isFinished ? (ar ? 'اكتمل الاختبار!' : 'Quiz Completed!') : (ar ? `السؤال ${currentQuestionIndex + 1} من ${questions.length}` : `Question ${currentQuestionIndex + 1} of ${questions.length}`)}
+          </p>
+          <p className="tebyan-stand__text">
+            {isFinished ? (ar ? `نتيجتك النهائية: ${score} من ${questions.length}` : `Your final score: ${score} out of ${questions.length}`) : current.question}
+          </p>
+          {!isFinished && showFeedback && (
+            <p className="tebyan-stand__verdict" data-right={right ? '' : undefined} role="status">
+              {right ? (ar ? 'إجابة رائعة! استمر هكذا.' : 'Great job! Keep going.') : (ar ? `للأسف إجابة خاطئة. الإجابة الصحيحة هي: ${current.answer}` : `Wrong answer. The correct one is: ${current.answer}`)}
+            </p>
+          )}
+        </div>
+        <div className="tebyan-stand__control">
+          {isFinished ? (
+            <button type="button" className="tebyan-stand__primary" onClick={reset}>{ar ? 'اختبار جديد' : 'New Quiz'}</button>
+          ) : (
+            <>
+              <div className="tebyan-stand__options">
+                {current.options?.map((opt: string, i: number) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className="tebyan-stand__option"
+                    data-state={!showFeedback ? undefined : opt === current.answer ? 'right' : selectedAnswers[currentQuestionIndex] === opt ? 'wrong' : 'other'}
+                    disabled={showFeedback}
+                    onClick={() => handleSelect(opt)}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+              {showFeedback && (
+                <button type="button" className="tebyan-stand__primary" onClick={handleNext}>
+                  {currentQuestionIndex === questions.length - 1 ? (ar ? 'عرض النتيجة النهائية' : 'Show Final Results') : (ar ? 'السؤال التالي' : 'Next Question')}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>,
+      document.body,
+    );
+  };
+
    return (
   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-8 px-2">
+     {standing && questions.length > 0 && !isLoading && quizStand()}
      <TabHeader 
        icon={ClipboardCheck}
        title={getServiceNameBilingual('quizzes')}

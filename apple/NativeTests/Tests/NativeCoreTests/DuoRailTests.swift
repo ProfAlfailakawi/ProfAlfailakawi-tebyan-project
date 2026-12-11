@@ -78,3 +78,25 @@ final class DuoRailTests: XCTestCase {
         XCTAssertTrue(DuoRail.isClosed(occlusions: DuoRail.sideColumns(duoWindow, in: duoSize), divisions: [], bounds: duoSize))
     }
 }
+
+final class DuoPanesTests: XCTestCase {
+    private let duo = CGSize(width: 951, height: 669)
+
+    func testOpenFlatSidewaysMeetsAtTheFold() {
+        // The column stops before the 84 pt clock column; the two pages meet in the middle of the screen.
+        let p = DuoPanes.widths(window: duo, phone: true, contentMinX: 0, contentWidth: 867, divisionX: nil)
+        XCTAssertEqual(p, DuoPanes.Widths(left: 475.5, right: 391.5))
+        XCTAssertEqual(DuoPanes.widths(window: duo, phone: true, contentMinX: 84, contentWidth: 867, divisionX: 475.5),
+                       DuoPanes.Widths(left: 391.5, right: 475.5))
+    }
+
+    func testEverywhereElseStaysOneColumn() {
+        // Sidebar up (half open): the column already ends at the fold.
+        XCTAssertNil(DuoPanes.widths(window: duo, phone: true, contentMinX: 0, contentWidth: 475, divisionX: 475))
+        // Duo closed, Duo open upright, an iPhone sideways, an iPad.
+        for (size, phone) in [(CGSize(width: 466, height: 678), true), (CGSize(width: 669, height: 951), true),
+                              (CGSize(width: 956, height: 440), true), (CGSize(width: 980, height: 680), false)] {
+            XCTAssertNil(DuoPanes.widths(window: size, phone: phone, contentMinX: 0, contentWidth: size.width, divisionX: nil), "\(size)")
+        }
+    }
+}

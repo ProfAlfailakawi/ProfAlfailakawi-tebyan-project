@@ -133,7 +133,7 @@ export default function EmergencyView({ questions, onBack, onQuestion }: Props) 
               {filteredQuestions.map(q => {
                 const cat = CATEGORIES.find(c => c.id === q.categorySlug);
                 return (
-                  <div key={q.id} className="bg-white flex flex-col justify-between border border-[color:var(--tb-c-ebeae4)] rounded-[28px] p-6 lg:p-10 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all group cursor-pointer h-full" onClick={() => onQuestion(q)}>
+                  <div key={q.id} data-qid={q.id} className="bg-white flex flex-col justify-between border border-[color:var(--tb-c-ebeae4)] rounded-[28px] p-6 lg:p-10 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all group cursor-pointer h-full" onClick={() => onQuestion(q)}>
                     <div className="space-y-4 md:space-y-6 w-full mb-6">
                        <ExpandableText text={q.question || q.title || ''} className="text-lg md:text-xl font-black text-[color:var(--tb-c-2a2925)] leading-snug lg:leading-tight group-hover:text-[color:var(--tb-c-5a5a40)] transition-colors" lineClamp={3} />
                        <div className="flex items-center gap-2 text-xs md:text-xs font-bold flex-wrap uppercase tracking-widest">

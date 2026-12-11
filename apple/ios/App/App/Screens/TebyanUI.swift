@@ -62,6 +62,7 @@ struct TebyanContent: View {
         ZStack {
             WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
                 .ignoresSafeArea(edges: ignoredEdges)
+                .modifier(TWebLoading())
                 .accessibilityHidden(screen != nil)
                 .allowsHitTesting(screen == nil)
                 .tWebCovered(screen != nil)
@@ -149,6 +150,86 @@ struct TReadable: ViewModifier {
     func body(content: Content) -> some View { content.frame(maxWidth: maxWidth).frame(maxWidth: .infinity) }
 }
 extension View { func tReadable(_ width: CGFloat = 860) -> some View { modifier(TReadable(maxWidth: width)) } }
+
+/// The loading mark for web tab switches (Duo rules q16); the Mac window has its own progress.
+struct TWebLoading: ViewModifier {
+    func body(content: Content) -> some View {
+        #if canImport(UIKit)
+        content.duoTabLoading()
+        #else
+        content
+        #endif
+    }
+}
+
+/// iPhone Duo open flat and sideways: one wide column would be cut by the fold, so the screen becomes two pages that
+/// meet at it. `first` comes first in reading order (the right page in Arabic). Everywhere else, and on the Mac, it is
+/// the single reading column it always was. One layout, switched: folding keeps typed text and the scroll position.
+struct TDuoPanes<First: View, Second: View>: View {
+    var maxWidth: CGFloat = 860
+    var spacing: CGFloat = KitTheme.Space.l
+    @ViewBuilder var first: () -> First
+    @ViewBuilder var second: () -> Second
+    @Environment(\.tbEnglish) var en
+    @State var pages: DuoPanes.Widths?
+
+    var body: some View {
+        let split = pages != nil
+        let layout = split ? AnyLayout(HStackLayout(alignment: .top, spacing: 0)) : AnyLayout(VStackLayout(spacing: spacing))
+        layout {
+            VStack(alignment: .leading, spacing: spacing) { first() }
+                .padding(.horizontal, split ? KitTheme.Space.l : 0)
+                .frame(width: pages.map { en ? $0.left : $0.right })
+                .frame(maxWidth: split ? nil : .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: spacing) { second() }
+                .padding(.horizontal, split ? KitTheme.Space.l : 0)
+                .frame(width: pages.map { en ? $0.right : $0.left })
+                .frame(maxWidth: split ? nil : .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, split ? 0 : KitTheme.Space.l)
+        .padding(.vertical, KitTheme.Space.l)
+        .frame(maxWidth: split ? .infinity : maxWidth)
+        .frame(maxWidth: .infinity)
+        #if canImport(UIKit)
+        .background(DuoPaneProbe { pages = $0 })
+        #endif
+    }
+}
+
+#if canImport(UIKit)
+/// Where the column sits in the window (physical coordinates, whatever the reading direction) and where the fold is.
+private struct DuoPaneProbe: UIViewRepresentable {
+    let report: (DuoPanes.Widths?) -> Void
+    func makeUIView(context: Context) -> Probe { Probe(report) }
+    func updateUIView(_ uiView: Probe, context: Context) {}
+
+    final class Probe: UIView {
+        private let report: (DuoPanes.Widths?) -> Void
+        private var last: DuoPanes.Widths??
+        init(_ report: @escaping (DuoPanes.Widths?) -> Void) {
+            self.report = report
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+        }
+        required init?(coder: NSCoder) { fatalError() }
+        override func didMoveToWindow() { super.didMoveToWindow(); setNeedsLayout() }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard let window else { return }
+            let frame = convert(bounds, to: window)
+            var divisionX: CGFloat?
+            if #available(iOS 27.1, *) {
+                divisionX = window.reservedRegions(kind: .division).map(\.frame).first { $0.height > $0.width }?.midX
+            }
+            let next = DuoPanes.widths(window: window.bounds.size, phone: traitCollection.userInterfaceIdiom == .phone,
+                                       contentMinX: frame.minX, contentWidth: frame.width, divisionX: divisionX)
+            if case .some(let previous) = last, previous == next { return }
+            last = .some(next)
+            DispatchQueue.main.async { [report] in report(next) }
+        }
+    }
+}
+#endif
 
 /// Refresh (⌘R on a keyboard) and «open on the web» in every native screen's bar.
 struct TMenu: ToolbarContent {

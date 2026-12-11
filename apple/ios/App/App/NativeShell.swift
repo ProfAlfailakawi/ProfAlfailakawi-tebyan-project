@@ -243,6 +243,7 @@ final class ShellModel: ObservableObject {
     // MARK: Native → web
 
     func openDestination(_ id: String) {
+        DuoTabLoading.shared.track(bridge.webView)
         if id == ShellScript.accountID { run("window.__nativeShell && window.__nativeShell.account()") }
         else if id == ShellScript.searchID { openSearch() }
         else {
@@ -283,6 +284,7 @@ enum ShellScript {
     static let moreID = "__more"
     static let accountID = "__account"
     static let searchID = "__search"
+    static let guideID = "__guide"
     /// Read at document start so a reload keeps the right chrome hidden.
     static var placement: ShellPlacement = .bare
     private static var handler: Handler?
@@ -324,12 +326,26 @@ enum ShellScript {
       // screen (data-split-sidebar) its «كل الخدمات» row and theme picker stand in for the page's top-bar copies.
       var STYLE = [".tb-tabbar",
                    "[data-native-shell=\"split\"][data-split-sidebar] .tebyan-services-button",
-                   "[data-native-shell=\"split\"][data-split-sidebar] .tb-header-theme"];
+                   "[data-native-shell=\"split\"][data-split-sidebar] .tb-header-theme",
+                   // One control once (rules q11/q12): home and services are in the tab bar / sidebar, account, search and
+                   // the guide are native, and the theme lives in «المزيد» / the sidebar. The demo mark stays.
+                   "header.tebyan-app-header .tebyan-floating-nav",
+                   "header.tebyan-app-header .tebyan-action-pill",
+                   ".duo-dock"];
+      // The room the header held goes back to the page (not while the demo mark is shown there).
+      var NODEMO = 'html[data-native-shell]:not(#_) body:not(:has(.tebyan-header-actions > :not(.tebyan-action-pill))) ';
+      var LAYOUT = [NODEMO + 'main.tebyan-route-shell[class*="tebyan-route-"]{padding-top:8px!important}',
+                    NODEMO + '{--book-top:8px!important}',
+                    // The emptied header is only a fading band over the first lines of the page.
+                    NODEMO + 'header.tebyan-app-header{background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none}',
+                    NODEMO + 'header.tebyan-app-header::after{display:none!important}',
+                    'html[data-native-shell]:not(#_) .tebyan-page-back{top:8px!important}',
+                    'html[data-native-shell]:not(#_)[data-device="duo"] body main.tebyan-route-shell[class*="tebyan-route-"]{padding-bottom:12px!important}'];
       function ensureStyle() {
         if (document.getElementById('native-shell-style')) return;
         var s = document.createElement('style');
         s.id = 'native-shell-style';
-        s.textContent = STYLE.map(function (sel) { return 'html' + (sel.charAt(0) === '[' ? '' : '[data-native-shell] ') + sel + '{display:none!important}'; }).join('\n');
+        s.textContent = STYLE.map(function (sel) { return 'html' + (sel.charAt(0) === '[' ? '' : '[data-native-shell] ') + sel + '{display:none!important}'; }).concat(LAYOUT).join('\n');
         (document.head || root).appendChild(s);
       }
       function place(p) {
@@ -541,6 +557,7 @@ enum ShellSymbols {
         case ShellScript.searchID: return "magnifyingglass"
         case ShellScript.moreID: return "ellipsis.circle"
         case ShellScript.accountID: return "person.crop.circle"
+        case ShellScript.guideID: return "questionmark.circle"
         default: return ShellModel.shared.destinations.first { $0.id == id }?.symbol ?? "square.grid.2x2"
         }
     }
@@ -574,6 +591,7 @@ struct ShellRoot: View {
                     .zIndex(1)
             }
         }
+        .duoTypeCap()
         .onReceive(model.$pageReady) { ready in if ready { lift(after: 0.35) } }
         .onAppear { lift(after: 15) }   // never hold the page hostage
         .tint(Color("ShellAccent"))
@@ -709,6 +727,13 @@ struct MoreView: View {
                 }
                 Section { ShellThemePicker(model: model) }
                 Section {
+                    Button {
+                        model.open("home")
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { ShellRailButtons.openGuide() }
+                    } label: {
+                        ShellRow(item: ShellNavItem(id: ShellScript.guideID, label: native.english ? "Getting started guide" : "دليل البداية", badge: 0), neutral: true)
+                    }
+                    .foregroundStyle(.primary)
                     NavigationLink(value: ShellScript.accountID) {
                         ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: native.english ? "Account & settings" : "الحساب والإعدادات", badge: 0), neutral: true)
                     }
@@ -762,34 +787,6 @@ struct ShellRow: View {
     }
 }
 
-/// Brings the sidebar back when it has slid away. Glass, like the system chrome.
-struct SidebarButton: View {
-    let action: () -> Void
-    var body: some View {
-        Button(action: { selectionHaptic(); action() }) {
-            Image(systemName: "sidebar.right")
-                .font(.system(size: 18, weight: .semibold))
-                .frame(width: 48, height: 48)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Color("ShellAccent"))
-        .modifier(GlassCircle())
-        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
-        .accessibilityLabel("القائمة")
-        .accessibilityHint("يُظهر الشريط الجانبي بكل الصفحات")
-    }
-}
-
-private struct GlassCircle: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: .circle)
-        } else {
-            content.background(.regularMaterial, in: Circle())
-        }
-    }
-}
-
 /// iPad, Mac and Duo open: a sidebar with every destination.
 struct SplitShell: View {
     @ObservedObject var model: ShellModel
@@ -826,6 +823,14 @@ struct SplitShell: View {
                             .accessibilityLabel("بحث سريع")
                     }
                 }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        // A native screen hands its place to the page underneath, where the guide is drawn.
+                        if TebyanNative.shared.showsNative(for: model.active) != nil, let id = model.active { TebyanNative.shared.forceWeb(id) }
+                        ShellRailButtons.openGuide()
+                    } label: { Image(systemName: "questionmark.circle") }
+                        .accessibilityLabel("دليل البداية")
+                }
             }
             .navigationSplitViewColumnWidth(min: 240, ideal: hingeSidebarWidth ?? 280, max: max(340, hingeSidebarWidth ?? 0))
         } detail: {
@@ -834,13 +839,20 @@ struct SplitShell: View {
             GeometryReader { g in
                 TebyanContent(model: model, id: model.active ?? "", placement: .split, ignoredEdges: SplitDetailEdges.ignored(g.safeAreaInsets))
             }
-                .overlay(alignment: .bottom) {
-                    if visibility == .detailOnly && TebyanNative.shared.showsNative(for: model.active) == nil {
-                        SidebarButton { withAnimation(.easeInOut(duration: 0.25)) { visibility = .all } }
-                            .padding(16)
-                            .transition(.scale.combined(with: .opacity))
-                    }
+            // A web page has no title bar of its own: while the sidebar is away it gets one, with the button inside it.
+            // Native screens keep the system's own bar and sidebar button.
+            .duoMenuBar(shown: visibility == .detailOnly && TebyanNative.shared.showsNative(for: model.active) == nil,
+                        title: model.label(for: model.active ?? ""),
+                        open: { selectionHaptic(); withAnimation(.easeInOut(duration: 0.25)) { visibility = .all } }) {
+                if model.canSearch {
+                    Button { model.openSearch() } label: { Image(systemName: "magnifyingglass") }
+                        .accessibilityLabel("بحث سريع")
                 }
+                Button { ShellRailButtons.openGuide() } label: { Image(systemName: "questionmark.circle") }
+                    .accessibilityLabel("دليل البداية")
+                Button { model.openDestination(ShellScript.accountID) } label: { Image(systemName: "person.crop.circle") }
+                    .accessibilityLabel("الحساب والإعدادات")
+            }
         }
         .navigationSplitViewStyle(.balanced)
         .background(HingeReader(sidebarWidth: $hingeSidebarWidth))
@@ -1147,7 +1159,7 @@ struct ShellRailButtons: View {
             } label: { Image(systemName: "magnifyingglass") }
             .accessibilityLabel(native.english ? "Search" : "بحث")
         }
-        if shell.signedIn {
+        if shell.signedIn && !shell.splitSidebar {
             Button {
                 UISelectionFeedbackGenerator().selectionChanged()
                 guide()

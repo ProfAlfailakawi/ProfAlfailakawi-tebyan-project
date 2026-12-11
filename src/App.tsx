@@ -3,6 +3,7 @@ import AiConsentDialog from "./components/AiConsentDialog";
 import { NativeBridge } from "./native/NativeBridge";
 import { isAdminIdentity } from "./lib/adminAccess";
 import { isAppleNativeShell } from "./lib/appleNativeShell";
+import { isInNativeShell } from "./native/nativeNav";
 import { UserProvider } from "./contexts/UserContext";
 import { CognitiveModeProvider } from "./contexts/CognitiveModeContext";
 import { useAmbientIntelligence } from "./hooks/useAmbientIntelligence";
@@ -536,6 +537,8 @@ const AppContent: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showLogin, setShowLogin] = useState(false);
+  // The destination that asked for sign-in: inside the app its tab stays the selected one while the card shows.
+  const [loginFor, setLoginFor] = useState<Tab | null>(null);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [showGlobalCommand, setShowGlobalCommand] = useState(false);
   const [initialContext, setInitialContext] = useState<string>("");
@@ -863,7 +866,11 @@ const AppContent: React.FC = () => {
         targetTab === "home" || (targetTab as string) === "dashboard"
           ? "home"
           : targetTab;
-      if (checkAuth(actualTab as Tab)) {
+      const allowed = checkAuth(actualTab as Tab);
+      setLoginFor(allowed ? null : (actualTab as Tab));
+      if (allowed) {
+        // Another destination was chosen (a native tab sits outside the card): the sign-in card goes.
+        setShowLogin(false);
         setIsLoading(false);
         setError(null);
         setInitialContext(targetContext);
@@ -1565,7 +1572,7 @@ const AppContent: React.FC = () => {
 
       <MobileTabBar
         language={language}
-        activeTab={activeTab}
+        activeTab={showLogin && !user && loginFor && isInNativeShell() ? loginFor : activeTab}
         onNavigate={(id) => handleTabChange(id as Tab)}
         onSearch={() => setShowGlobalCommand(true)}
         themePref={themePref}
@@ -1573,7 +1580,7 @@ const AppContent: React.FC = () => {
         account={{
           signedIn: !!user,
           admin: isAdminViewer && !IS_DEMO_MODE,
-          onLogin: () => setShowLogin(true),
+          onLogin: () => { setLoginFor(null); setShowLogin(true); },
           onProfile: () => window.dispatchEvent(new Event("tebyan_open_profile")),
           onAdmin: () => navigate("/admin"),
         }}
@@ -1961,7 +1968,7 @@ const AppContent: React.FC = () => {
               bottom: 0,
               zIndex: 99999,
             }}
-            className="tebyan-book-overlay tebyan-keepout-overlay flex items-center justify-center p-4 bg-zinc-900/40"
+            className="tebyan-book-overlay tebyan-keepout-overlay tebyan-login-overlay flex items-center justify-center p-4 bg-zinc-900/40"
             dir={language === "ar" ? "rtl" : "ltr"}
             onClick={() => setShowLogin(false)}
           >
@@ -1971,7 +1978,8 @@ const AppContent: React.FC = () => {
             >
               <button
                 onClick={() => setShowLogin(false)}
-                className="absolute -top-12 right-0 z-10 p-2.5 bg-white/20 hover:bg-white/40 rounded-full text-white transition-all backdrop-blur-md"
+                aria-label={language === "ar" ? "إغلاق" : "Close"}
+                className="tebyan-login-close absolute -top-12 right-0 z-10 p-2.5 bg-white/20 hover:bg-white/40 rounded-full text-white transition-all backdrop-blur-md"
               >
                 <X className="w-5 h-5" />
               </button>
