@@ -139,6 +139,8 @@ motion: { tbm-ease: "cubic-bezier(.2, .7, .2, 1)", tbm-d1: "120ms", tbm-d2: "180
 على المكتب زرّ الترويسة `ThemeToggleButton` (`MobileTabBar.tsx:218`) يدور نهاري ← ليلي ← تلقائي.
 التخزين `localStorage["tebyan_theme_pref_v1"]`، والتطبيق قبل أول رسم من `index.html:15-20`.
 
+**بطاقة الترحيب** `.tebyan-tour` (`src/components/OnboardingTour.tsx`): طبقة واحدة على أرضية `--tbe-paper` الصافية؛ أُزيلت الكتل الملوّنة المموّهة والحلقات الخلفية والبطاقات الأربع العائمة المائلة. الفعل الأساسي «التالي» لازوردي `--tb-primary` بنص `--tb-primary-ink` وظل `--tb-shadow-1`؛ وسهم حقل المعاينة غير التفاعلي محايد `--tbe-lapis-mist`.
+
 **صفّ الصفحة** `.tb-pagebar`: «رجوع | شرح» داخل التدفّق بدل الكبسولة العائمة؛ حدّ سفلي `--tb-line` وشرطة 56×2px بلون الباب.
 
 **الزرّ الأساسي:** `--tb-primary` بنص `--tb-primary-ink` وظلّ `0 6px 16px rgba(53, 83, 154, .22)`؛ الأصناف القديمة
