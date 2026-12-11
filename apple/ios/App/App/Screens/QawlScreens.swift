@@ -78,14 +78,14 @@ private struct QawlHome: View {
     var body: some View {
         KitResourceView(resource: data.library, skeletonRows: 4, retry: { Task { await data.load(force: true) } }) { payload in
             ScrollView {
-                VStack(spacing: KitTheme.Space.xl) {
+                TDuoPanes(spacing: KitTheme.Space.xl) {
                     hero
+                    if !isSearching && !payload.questions.isEmpty { quickHelp(payload.questions) }
+                } second: {
                     if isSearching { searchResults }
                     else { browse(payload.questions) }
                     QawlDisclaimer()
                 }
-                .padding(KitTheme.Space.l)
-                .tReadable()
             }
             .scrollDismissesKeyboard(.interactively)
             .refreshable { await data.load(force: true); await data.loadTrends(force: true) }
@@ -182,13 +182,17 @@ private struct QawlHome: View {
                          message: en ? "No published answers yet." : "لا توجد أجوبة منشورة بعد.",
                          actionTitle: en ? "Refresh" : "تحديث") { Task { await data.load(force: true) } }.frame(minHeight: 240)
         } else {
-            emergencyCard
-            if let last = questions.first(where: { $0.id == data.lastViewedId }) { lastViewed(last) }
-            trends(questions)
             daily(questions)
             categories(questions)
             statRow(questions)
         }
+    }
+
+    /// The first page: rapid help, where the person stopped, and what others are asking.
+    @ViewBuilder private func quickHelp(_ questions: [QawlQuestion]) -> some View {
+        emergencyCard
+        if let last = questions.first(where: { $0.id == data.lastViewedId }) { lastViewed(last) }
+        trends(questions)
     }
 
     /// The web bento's «خدمة التدخل السريع» card: a warm, hero-sized entry to the emergency guide.
@@ -409,8 +413,9 @@ struct QawlCategoryScreen: View {
         let cat = TCategories.standard(id: categoryId) ?? TCategories.standard(title: categoryId)
         let list = TCategories.questions(in: categoryId, from: data.questions)
         ScrollView {
-            VStack(alignment: .leading, spacing: KitTheme.Space.m) {
-                if let d = cat?.detail, !d.isEmpty { Text(d).font(.subheadline).foregroundStyle(KitTheme.textSecondary) }
+            TDuoPanes(spacing: KitTheme.Space.m) {
+                if let d = cat?.detail, !d.isEmpty { Text(d).font(.subheadline).foregroundStyle(KitTheme.textSecondary).frame(maxWidth: .infinity, alignment: .leading) }
+            } second: {
                 if list.isEmpty {
                     KitEmptyView(symbol: "tray", title: en ? "No answers in this topic yet" : "لا توجد أجوبة في هذا الباب بعد",
                                  message: en ? "Try the search on the first page." : "جرّب البحث من الصفحة الرئيسية.").frame(minHeight: 260)
@@ -420,7 +425,6 @@ struct QawlCategoryScreen: View {
                     }
                 }
             }
-            .padding(KitTheme.Space.l).tReadable()
         }
         .navigationTitle(cat?.title ?? categoryId)
         .tInlineTitle()
@@ -439,10 +443,11 @@ struct QawlEmergencyScreen: View {
     var body: some View {
         let list = TSearch.emergency(data.questions, search: search.trimmingCharacters(in: .whitespaces), age: age)
         ScrollView {
-            VStack(alignment: .leading, spacing: KitTheme.Space.m) {
+            TDuoPanes(spacing: KitTheme.Space.m) {
                 Text(en ? "Don't worry… pick the closest case" : "لا تقلق… اختر أقرب حالة")
                     .font(.system(.title2, design: .serif).weight(.heavy)).foregroundStyle(KitTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 TSearchField(text: $search, prompt: en ? "Search: bullying, fear…" : "ابحث: تنمر، خوف…")
                 THScroll {
                     HStack(spacing: 8) {
@@ -452,6 +457,7 @@ struct QawlEmergencyScreen: View {
                         }
                     }
                 }
+            } second: {
                 if list.isEmpty {
                     KitEmptyView(symbol: "magnifyingglass", title: en ? "No matching case" : "لا توجد حالة مطابقة",
                                  message: en ? "Try another word or another age." : "جرّب كلمة أخرى أو عمرًا آخر.",
@@ -462,7 +468,6 @@ struct QawlEmergencyScreen: View {
                     }
                 }
             }
-            .padding(KitTheme.Space.l).tReadable()
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(en ? "Emergency guide" : "دليل الطوارئ")

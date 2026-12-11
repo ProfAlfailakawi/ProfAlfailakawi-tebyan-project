@@ -19,6 +19,9 @@ import { MessageCircleQuestion } from 'lucide-react';
 import { TabHeader } from '../../TabHeader';
 import { getServiceNameBilingual } from '../../../constants/serviceRegistry';
 
+// The shared «book» window (index.css, «Book spread»).
+const BOOK_SPREAD = 'screen and (min-width: 721px) and (max-width: 1000px) and (min-height: 520px) and (max-height: 960px) and (orientation: landscape)';
+
 export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, handleTabChange }: { language: 'ar' | 'en', initialValue?: string, onValueUsed?: () => void, onSearch?: (query: string) => void, handleTabChange: any }) => {
   const [currentView, setCurrentView] = useState<'home' | 'emergency' | 'question' | 'category'>('home');
   // ... (rest of the component)
@@ -126,7 +129,23 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
     return () => unsub();
   }, []);
 
+  const listScroll = useRef(0);
+  const seenList = useRef('');
+  const isSpread = () => duo && window.matchMedia(BOOK_SPREAD).matches;
+
   useEffect(() => {
+    const list = `${lastList.current}:${selectedCategoryId}`;
+    const sameList = seenList.current === list;
+    seenList.current = list;
+    // Two pages: choosing an answer leaves the list where it is. One column: coming back finds the same place.
+    if (duo && sameList) {
+      if (isSpread()) return;
+      if (currentView !== 'question') {
+        const top = listScroll.current;
+        setTimeout(() => document.querySelector('main')?.scrollTo({ top, behavior: 'auto' }), 50);
+        return;
+      }
+    }
     setTimeout(() => {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.documentElement.scrollTo({ top: 0, behavior: 'auto' });
@@ -137,6 +156,15 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
   }, [currentView, selectedQuestionId, selectedCategoryId]);
 
   const goToHome = () => setCurrentView('home');
+
+  // iPhone Duo reads as an open book: the list on one page, the chosen answer on the facing page (index.css,
+  // «قول فصل: كتاب مفتوح»). The list stays mounted, so folding and unfolding keeps the typed search, the open
+  // topic and the chosen answer. Everywhere else the screens replace each other as before.
+  const duo = typeof document !== 'undefined' && document.documentElement.dataset.device === 'duo';
+  const reading = currentView === 'question' && !!selectedQuestionId;
+  const lastList = useRef<'home' | 'emergency' | 'category'>('home');
+  if (currentView !== 'question') lastList.current = currentView;
+  const listView = duo && reading ? lastList.current : currentView;
   
   const handleExit = () => {
     localStorage.removeItem('tebyan_last_query');
@@ -157,6 +185,7 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
 
   const goToQuestion = (question: QawlFaslQuestion) => {
     console.log("goToQuestion called with:", question.id);
+    if (duo && currentView !== 'question' && !isSpread()) listScroll.current = document.querySelector('main')?.scrollTop ?? 0;
     setSelectedQuestionId(question.id);
     setLastViewedId(question.id);
 
@@ -196,8 +225,9 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
         onClose={handleExit}
       />
       <div className="rounded-[24px] md:rounded-[2rem]">
+        <div className="tebyan-qf-list" data-reading={duo && reading ? '' : undefined}>
         <AnimatePresence mode="wait">
-        {currentView === 'home' && (
+        {listView === 'home' && (
           <motion.div 
             key="home" 
             initial={{ opacity: 0, y: 35, filter: 'blur(10px)', scale: 0.98 }} 
@@ -219,7 +249,7 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
           </motion.div>
         )}
         
-        {currentView === 'emergency' && (
+        {listView === 'emergency' && (
           <motion.div 
             key="emergency" 
             initial={{ opacity: 0, y: 35, filter: 'blur(10px)', scale: 0.98 }} 
@@ -231,7 +261,7 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
           </motion.div>
         )}
 
-        {currentView === 'question' && selectedQuestionId && (
+        {!duo && currentView === 'question' && selectedQuestionId && (
           <motion.div 
             key={`question-${selectedQuestionId}`} 
             initial={{ opacity: 0, x: 50, filter: 'blur(8px)' }} 
@@ -252,7 +282,7 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
           </motion.div>
         )}
 
-        {currentView === 'category' && selectedCategoryId && (
+        {listView === 'category' && selectedCategoryId && (
           <motion.div 
             key="category" 
             initial={{ opacity: 0, y: 35, filter: 'blur(10px)', scale: 0.98 }} 
@@ -265,6 +295,23 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
         )}
         
       </AnimatePresence>
+        </div>
+        {duo && reading && (
+          <section className="tebyan-qf-facing tebyan-book-main" aria-label={language === 'ar' ? 'الجواب' : 'Answer'}>
+            <div key={selectedQuestionId} className="tebyan-qf-facing__page">
+              <QuestionDetailView
+                questionId={selectedQuestionId!}
+                questions={questions}
+                onQuestion={goToQuestion}
+                onBack={() => setCurrentView(lastList.current === 'category' && !selectedCategoryId ? 'home' : lastList.current)}
+                language={language}
+              />
+            </div>
+            {/^[A-Za-z0-9_-]{1,128}$/.test(selectedQuestionId!) && (
+              <style>{`@media ${BOOK_SPREAD}{.tebyan-qf-list [data-qid="${selectedQuestionId}"]{outline:2px solid var(--tb-primary);outline-offset:-2px;background:var(--tbe-lapis-mist)!important}}`}</style>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );
