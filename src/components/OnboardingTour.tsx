@@ -174,10 +174,6 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
         tagline: "Your system for understanding the world",
         skipTop: "Skip intro",
       };
-  const floatCard =
-    "tebyan-tour-float absolute hidden rounded-[26px] border border-white/75 bg-white/60 p-5 text-start text-sm text-[#1c2333] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_24px_60px_-28px_rgba(20,30,50,.35)]";
-  const tag = "text-xs font-medium text-[#9a7a3a]";
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -185,17 +181,9 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="tebyan-book-overlay tebyan-tour fixed inset-0 z-[100000] flex items-center justify-center overflow-hidden bg-[#f3eee6] p-4"
+          className="tebyan-book-overlay tebyan-tour fixed inset-0 z-[100000] flex items-center justify-center overflow-hidden bg-[var(--tbe-paper)] p-4"
           dir={isAr ? "rtl" : "ltr"}
         >
-          {/* Soft colour blobs — clipped by overflow:hidden on the overlay */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -right-[120px] -top-[140px] h-[520px] w-[520px] rounded-full bg-[#c9d6f2] blur-[60px]" />
-            <div className="absolute -left-[120px] -bottom-[160px] h-[480px] w-[480px] rounded-full bg-[#f2dcb5] blur-[60px]" />
-            <div className="absolute left-[40%] -top-[120px] h-[300px] w-[300px] rounded-full bg-[#e9d2e6] opacity-60 blur-[60px]" />
-            <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_50%_46%,transparent_300px,rgba(51,80,143,.07)_301px,transparent_302px),radial-gradient(circle_at_50%_46%,transparent_420px,rgba(51,80,143,.06)_421px,transparent_422px),radial-gradient(circle_at_50%_46%,transparent_540px,rgba(51,80,143,.05)_541px,transparent_542px)]" />
-          </div>
-
           {/* Top bar */}
           <div className="tebyan-tour-top absolute inset-x-4 top-4 md:inset-x-[60px] md:top-7 z-10 flex items-center gap-3 text-[15px] text-[#5a6276]">
             <img src="/icon.svg" alt="" className="h-10 w-10 md:h-11 md:w-11 rounded-xl bg-white/70" />
@@ -210,61 +198,6 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
               <span>{preview.skipTop}</span>
               <X className="h-4 w-4" />
             </button>
-          </div>
-
-          {/* Floating previews (wide screens only) */}
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className={cn(floatCard, "right-[70px] top-[190px] w-[290px] rotate-2")}>
-              <div className={tag}>{preview.planTag}</div>
-              <b className="mt-1 block text-base">{preview.planTitle}</b>
-              <div className="mt-3 grid gap-2">
-                {preview.planSteps.map((label, i) => (
-                  <div key={label} className="flex items-center gap-2.5 text-[13px]">
-                    <i className={cn("grid h-[22px] w-[22px] flex-none place-items-center rounded-lg text-[11px] not-italic", i < 2 ? "bg-[#33508f] text-white" : "bg-[#e5ebf6] text-[#33508f]")}>
-                      {i < 2 ? "✓" : i + 1}
-                    </i>
-                    {label}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className={cn(floatCard, "left-[70px] top-[170px] w-[290px] -rotate-2")}>
-              <div className={tag}>{preview.mapTag}</div>
-              <b className="mt-1 block text-base">{preview.mapTitle}</b>
-              <div className="relative mt-2 h-[150px]">
-                <svg viewBox="0 0 250 150" className="absolute inset-0 h-full w-full">
-                  <g stroke="#c8cfdf" strokeWidth="1.2">
-                    <line x1="125" y1="75" x2="40" y2="22" />
-                    <line x1="125" y1="75" x2="210" y2="25" />
-                    <line x1="125" y1="75" x2="45" y2="128" />
-                    <line x1="125" y1="75" x2="205" y2="125" />
-                  </g>
-                </svg>
-                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-xl bg-[#33508f] px-3.5 py-2 text-[13px] text-white">{preview.mapCenter}</span>
-                {preview.mapNodes.map((n, i) => (
-                  <span
-                    key={n}
-                    className={cn(
-                      "absolute whitespace-nowrap rounded-xl border border-[#e6e0d4] bg-white px-2.5 py-1.5 text-xs",
-                      ["left-0 top-2", "right-0 top-2.5", "left-1 bottom-1.5", "right-1.5 bottom-2"][i],
-                    )}
-                  >
-                    {n}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className={cn(floatCard, "right-[120px] bottom-[70px] w-[260px] -rotate-[1.5deg] tebyan-tour-float--row items-center gap-3.5")}>
-              <div className="font-serif text-[54px] leading-none text-[#33508f]">{isAr ? "٣" : "3"}</div>
-              <div>
-                <b className="block text-base">{preview.stepsTitle}</b>
-                <span className="text-[13px] text-[#6a7184]">{preview.stepsSub}</span>
-              </div>
-            </div>
-            <div className={cn(floatCard, "left-[96px] bottom-[64px] w-[290px] rotate-[1.5deg]")}>
-              <div className={tag}>{preview.reviewTag}</div>
-              <div className="mt-2.5 rounded-[14px] bg-[#f6f2ea] px-3 py-2.5 text-[13px] leading-7 text-[#4a5164]">{preview.reviewQuote}</div>
-            </div>
           </div>
 
           <motion.div
@@ -292,7 +225,7 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
               {step === 0 && (
                 <div aria-hidden className="tebyan-tour-ask mt-5 flex h-[60px] md:h-[68px] items-center rounded-[22px] border-[1.5px] border-[#e4ddd0] bg-white pe-2.5 ps-5 text-start text-[15px] md:text-[17px] shadow-[0_14px_30px_-20px_rgba(51,80,143,.5)]">
                   <span className="truncate text-[#a0a6b5]">{preview.ask}</span>
-                  <b className="ms-auto grid h-11 w-11 md:h-[50px] md:w-[50px] flex-none place-items-center rounded-2xl bg-[#33508f] text-white">
+                  <b className="ms-auto grid h-11 w-11 md:h-[50px] md:w-[50px] flex-none place-items-center rounded-2xl bg-[var(--tbe-lapis-mist)] text-[var(--tb-primary)]">
                     <ArrowLeft className={cn("h-5 w-5", !isAr && "rotate-180")} />
                   </b>
                 </div>
@@ -321,7 +254,7 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
                   onClick={() =>
                     step < steps.length - 1 ? setStep(step + 1) : closeTour()
                   }
-                  className="inline-flex items-center justify-center gap-2 rounded-[14px] bg-[#1c2333] px-6 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(28,35,51,.45)] transition hover:bg-[#33508f] active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-2 rounded-[14px] bg-[var(--tb-primary)] px-6 py-3 text-sm font-bold text-[var(--tb-primary-ink)] shadow-[var(--tb-shadow-1)] transition hover:bg-[var(--tbe-ink-2)] active:scale-[0.98]"
                 >
                   {current.action}
                   <ArrowLeft className={cn("h-4 w-4", !isAr && "rotate-180")} />
