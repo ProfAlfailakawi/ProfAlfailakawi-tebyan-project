@@ -12,6 +12,6 @@ let package = Package(
         .target(name: "TebyanLogic", path: "Sources/TebyanLogic"),
         // The Mac app's navigation rule (apple/macos/MacNavigationPolicy.swift), Foundation only.
         .target(name: "TebyanMac", path: "Sources/TebyanMac"),
-        .testTarget(name: "NativeCoreTests", dependencies: ["NativeKit", "TebyanLogic", "TebyanMac"], path: "Tests/NativeCoreTests"),
+        .testTarget(name: "NativeCoreTests", dependencies: ["NativeKit", "TebyanLogic", "TebyanMac"], path: "Tests/NativeCoreTests", exclude: ["tebyan-live-contract.json"]),
     ]
 )

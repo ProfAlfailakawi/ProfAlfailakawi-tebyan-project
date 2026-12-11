@@ -132,6 +132,10 @@ struct QuestionDetailScreen: View {
             TSecondaryButton(title: en ? "Preparing…" : "جارٍ التجهيز", symbol: "hourglass", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate, category: question.category, highRisk: question.isHighRisk) }
         case .playing:
             TSecondaryButton(title: en ? "Stop" : "إيقاف", symbol: "stop.circle", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate, category: question.category, highRisk: question.isHighRisk) }
+        case .paused:
+            // Paused from the Lock Screen or the Island: continue, or stop for good.
+            TSecondaryButton(title: en ? "Resume" : "استئناف", symbol: "play.circle", tint: KitTheme.info) { voice.resume() }
+            TSecondaryButton(title: en ? "Stop" : "إيقاف", symbol: "stop.circle", tint: KitTheme.info) { voice.stop() }
         default:
             TSecondaryButton(title: en ? "Listen to the answer" : "استمع للجواب", symbol: "speaker.wave.2", tint: KitTheme.info) { voice.toggle(questionID: question.id, gate: gate, category: question.category, highRisk: question.isHighRisk) }
         }

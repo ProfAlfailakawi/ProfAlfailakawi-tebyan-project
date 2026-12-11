@@ -94,30 +94,141 @@ enum TebyanLink {
 /// What the Lock Screen and the Dynamic Island show while an answer is read aloud: the kind of question (its public category),
 /// never the question's words, and nothing of the person. A child's question can be a private matter, so the Lock Screen
 /// does not carry it; a high-risk question carries not even its category. Foundation only, so tests run it.
+///
+/// The card lives only on this device: the player is in the app, so nothing here is ever sent to a server and no push
+/// updates it (see apple/LIVE_ACTIVITY.md).
 struct TebyanListenState: Codable, Hashable {
+    enum Phase: String, Codable { case playing, paused, finished }
+
     /// The question's public category («السلوك»); empty when none is shown.
     var category: String
     var english: Bool
     /// When the audio started, and how long it is (seconds). The system counts down on its own in between.
     var start: Date
     var duration: Double
+    /// The person's own button put the clip on pause, or it has run to its end.
+    var phase: Phase
+    /// Seconds into the clip when it is paused or finished (a playing card counts from `start`).
+    var position: Double
+
+    init(category: String, english: Bool, start: Date, duration: Double, phase: Phase = .playing, position: Double = 0) {
+        self.category = category; self.english = english; self.start = start; self.duration = duration
+        self.phase = phase; self.position = position
+    }
+
+    /// A card written by an older build has no phase: it was playing.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        category = try c.decode(String.self, forKey: .category)
+        english = try c.decode(Bool.self, forKey: .english)
+        start = try c.decode(Date.self, forKey: .start)
+        duration = try c.decode(Double.self, forKey: .duration)
+        phase = (try? c.decode(Phase.self, forKey: .phase)) ?? .playing
+        position = (try? c.decode(Double.self, forKey: .position)) ?? 0
+    }
+    private enum CodingKeys: String, CodingKey { case category, english, start, duration, phase, position }
 
     /// The category is shown only for an ordinary question, and only up to a short line.
-    static func make(category: String, highRisk: Bool, english: Bool, start: Date, duration: Double) -> TebyanListenState {
+    static func make(category: String, highRisk: Bool, english: Bool, start: Date, duration: Double,
+                     phase: Phase = .playing, position: Double = 0) -> TebyanListenState {
         let c = category.trimmingCharacters(in: .whitespacesAndNewlines)
-        return TebyanListenState(category: highRisk ? "" : String(c.prefix(40)), english: english, start: start, duration: duration)
+        return TebyanListenState(category: highRisk ? "" : String(c.prefix(40)), english: english, start: start, duration: duration,
+                                 phase: phase, position: position)
     }
 
     var end: Date { start.addingTimeInterval(max(0, duration)) }
 
-    /// Only audio of a known length that has not run out starts a card.
-    func isLive(at now: Date = Date()) -> Bool { duration > 0 && duration.isFinite && now < end }
+    /// A playing card needs audio of a known length that has not run out; a paused one needs a known length.
+    /// A finished card is not live: it only stays a while to say so.
+    func isLive(at now: Date = Date()) -> Bool {
+        guard duration > 0, duration.isFinite else { return false }
+        switch phase {
+        case .playing: return now < end
+        case .paused: return position < duration
+        case .finished: return false
+        }
+    }
 
-    /// The system dims the card shortly after the clip ends (the app ends it at once when playback stops).
-    var staleDate: Date { end.addingTimeInterval(15) }
+    /// Past this moment the system dims the card (the app moves it before: it ends it at once when playback stops). A playing
+    /// card goes stale just after its clip ends; a paused one after a quarter of an hour; a finished one never.
+    func staleDate(now: Date = Date()) -> Date? {
+        switch phase {
+        case .playing: return end.addingTimeInterval(15)
+        case .paused: return now.addingTimeInterval(Self.pauseLimit)
+        case .finished: return nil
+        }
+    }
+
+    /// A paused card the app has not touched for this long is ended.
+    static let pauseLimit: TimeInterval = 15 * 60
+    /// The finished card stays this long so the person can ask a new question from it.
+    static let finishedLinger: TimeInterval = 5 * 60
+    /// «تقديم 15 ثانية».
+    static let skip: TimeInterval = 15
 
     func fraction(at now: Date = Date()) -> Double {
         guard duration > 0 else { return 0 }
-        return min(1, max(0, now.timeIntervalSince(start) / duration))
+        switch phase {
+        case .playing: return min(1, max(0, now.timeIntervalSince(start) / duration))
+        case .paused: return min(1, max(0, position / duration))
+        case .finished: return 1
+        }
+    }
+
+    /// Seconds left, frozen for a paused card.
+    func remaining(at now: Date = Date()) -> Double {
+        switch phase {
+        case .playing: return max(0, end.timeIntervalSince(now))
+        case .paused: return max(0, duration - position)
+        case .finished: return 0
+        }
+    }
+
+    /// What the card says. `isStale` is the system's own flag (the card was not refreshed in time).
+    enum Mode: Equatable { case playing, paused, finished, stale }
+
+    func mode(isStale: Bool, now: Date = Date()) -> Mode {
+        switch phase {
+        case .finished: return .finished
+        // The clip ran out while the app could not say so (it was killed): it has finished, whatever the card last said.
+        case .playing: return now >= end ? .finished : (isStale ? .stale : .playing)
+        case .paused: return isStale ? .stale : .paused
+        }
+    }
+
+    /// «3:07», Latin digits in both languages.
+    static func clock(_ seconds: Double) -> String {
+        let s = Int(max(0, seconds.isFinite ? seconds : 0).rounded(.up))
+        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
+    }
+
+    // MARK: Words (the widget draws them; tests read them)
+
+    func title() -> String { english ? "Qawl Fasl" : "قول فصل" }
+
+    func line(_ mode: Mode) -> String {
+        switch mode {
+        case .playing: return english ? "The answer is being read" : "يُقرأ الجواب"
+        case .paused: return english ? "Reading paused" : "القراءة متوقفة"
+        case .finished: return english ? "Finished. Ask a new question" : "انتهى، اسأل سؤالاً جديداً"
+        case .stale: return english ? "Open the app to continue" : "افتح التطبيق للمتابعة"
+        }
+    }
+
+    func detail(_ mode: Mode) -> String {
+        guard mode != .finished, mode != .stale else { return english ? "Tebyan" : "تبيان" }
+        return [category, english ? "Tebyan" : "تبيان"].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// One sentence for VoiceOver, for the whole card.
+    func spoken(_ mode: Mode, now: Date = Date()) -> String {
+        var parts = [title(), line(mode)]
+        if mode == .playing || mode == .paused {
+            let left = Self.clock(remaining(at: now))
+            parts.append(english ? "\(left) left" : "المتبقي \(left)")
+        }
+        let c = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !c.isEmpty, mode == .playing || mode == .paused { parts.append(c) }
+        return parts.filter { !$0.isEmpty }.joined(separator: english ? ". " : "، ")
     }
 }
