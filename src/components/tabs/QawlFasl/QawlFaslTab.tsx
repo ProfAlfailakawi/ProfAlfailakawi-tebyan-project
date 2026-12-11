@@ -177,7 +177,7 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
 
   return (
     <div 
-      className="w-full min-h-[80vh] relative z-10 border border-transparent space-y-4 px-2"
+      className="w-full min-h-[80vh] relative z-10 space-y-4 px-2"
       onClick={(e) => {
         if (e.target === e.currentTarget && currentView !== 'home') {
           goToHome();

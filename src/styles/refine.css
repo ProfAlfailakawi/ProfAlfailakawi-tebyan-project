@@ -470,6 +470,22 @@ html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
   html.theme-dark main .text-stone-400 { color: #b5afa8 !important; }
   /* the framed note keeps its own paragraph ink; at night it follows the frame */
   html.theme-dark .tbn-frame-text :is(p, strong, em, li, span) { color: inherit !important; }
+  /* قول فصل: ستار بطاقة «التدخل السريع» تدرّج أبيض لا تلتقطه قاعدة السطوح، ورقاقات rose-50 تبقى فاتحة */
+  html.theme-dark main .tebyan-qf-urgent-veil { background: radial-gradient(circle at 80% 20%, rgba(198, 139, 106, .2), transparent 40%) !important; }
+  html.theme-dark main.tebyan-route-qawlfasl .bg-rose-50 { background-color: rgba(251, 113, 133, .14) !important; }
+  html.theme-dark main.tebyan-route-qawlfasl :is(.text-rose-600, .text-rose-700, .text-rose-800) { color: #fda4af !important; }
+  /* قول فصل: رموز DNA (لوحة المراجعة، خريطة الجواب، أيقونات الأقسام) كانت نهارية دائمًا */
+  html.theme-dark main.tebyan-route-qawlfasl {
+    --dna-canvas: #0f1630; --dna-surface: #172142; --dna-surface-2: #1f2b52;
+    --dna-ink: #e8ecf7; --dna-muted: #a8b3d1; --dna-line: rgba(201, 211, 239, .14); --dna-line-2: rgba(201, 211, 239, .24);
+    --dna-accent: #8fa8e0; --dna-accent-soft: #1f2b52; --dna-on-accent: #0b1124; --dna-core: #8fa8e0; --dna-on-core: #0b1124;
+    --dna-warn: #e6c27a; --dna-warn-soft: #3a3020; --dna-danger: #fda4af; --dna-danger-soft: #3d2430; --dna-info: #93c5fd; --dna-info-soft: #1c3347;
+  }
+  html.theme-dark main.tebyan-route-qawlfasl [data-dna-tone] { --t-bg: color-mix(in srgb, var(--t-fg) 22%, transparent); --t-fgc: color-mix(in srgb, var(--t-fg) 55%, #ffffff); }
+  /* بطاقات الأقسام والطوارئ: بلا لمعة بيضاء قطرية، وزرّ «عرض الإجابة» ورقاقة العمر مقروءان */
+  html.theme-dark main.tebyan-route-qawlfasl .luxury-ceramic-sheen::after { display: none !important; }
+  html.theme-dark main.tebyan-route-qawlfasl button.bg-lilac-mist.text-lilac { background: #2a3a6e !important; color: #e8ecf7 !important; }
+  html.theme-dark main.tebyan-route-qawlfasl .bg-\[color\:var\(--tb-c-eaece6\)\] { background-color: #1f2b52 !important; color: #c9d3ef !important; }
   /* the qawl-fasl category tiles (dna-surface) stayed white under night ink */
   html.theme-dark main .dna-surface { background: #172142 !important; border-color: rgba(201, 211, 239, .14) !important; }
   /* a disabled primary keeps its mist fill; its ink follows, not the dark "on primary" ink */
