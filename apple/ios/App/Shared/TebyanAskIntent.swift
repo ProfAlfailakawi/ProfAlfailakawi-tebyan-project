@@ -45,11 +45,46 @@ struct OpenExplainTebyanIntent: AppIntent {
     }
 }
 
-// MARK: - Live Activity button: «إخفاء»
+// MARK: - Live Activity buttons: «إيقاف مؤقت / تشغيل», «تقديم 15 ثانية», «إخفاء»
 
 #if os(iOS)
+/// The buttons of the read-aloud card. Each is the person's own tap on a clip they started; none starts a clip. The app runs
+/// them (a Live Activity intent runs in the app's process); the extension compiles an empty body. When the clip's player is
+/// gone (the app was killed) a button can obey nothing, so it ends the card.
+@available(iOS 17.0, *)
+struct ToggleTebyanLiveActivityIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "إيقاف الاستماع مؤقتاً أو متابعته"
+    static var description = IntentDescription("يوقف قراءة الجواب مؤقتاً أو يتابعها، من شاشة القفل والجزيرة التفاعلية.")
+    static var isDiscoverable = false
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        #if !TEBYAN_WIDGETS_EXTENSION && canImport(ActivityKit)
+        await MainActor.run { TebyanLive.shared.togglePause() }
+        #endif
+        return .result()
+    }
+}
+
+@available(iOS 17.0, *)
+struct SkipTebyanLiveActivityIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "تقديم القراءة 15 ثانية"
+    static var description = IntentDescription("يقدّم قراءة الجواب خمس عشرة ثانية.")
+    static var isDiscoverable = false
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        #if !TEBYAN_WIDGETS_EXTENSION && canImport(ActivityKit)
+        await MainActor.run { TebyanLive.shared.skip() }
+        #endif
+        return .result()
+    }
+}
+
 /// Ends the read-aloud Live Activity on this device. The clip itself is not touched (the person stops it in the app);
-/// the next clip they play shows a new card. The app runs it; the extension compiles an empty body.
+/// the next clip they play shows a new card.
 @available(iOS 17.0, *)
 struct HideTebyanLiveActivityIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "إخفاء بطاقة الاستماع"
@@ -60,7 +95,7 @@ struct HideTebyanLiveActivityIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         #if !TEBYAN_WIDGETS_EXTENSION && canImport(ActivityKit)
-        await MainActor.run { TebyanLive.shared.end() }
+        await MainActor.run { TebyanLive.shared.hide() }
         #endif
         return .result()
     }

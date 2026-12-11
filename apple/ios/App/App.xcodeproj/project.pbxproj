@@ -65,6 +65,13 @@
 		D5DE0FDDE026CF057387D4DB /* QawlScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC3060CA635A18269828503 /* QawlScreens.swift */; };
 		F3985E4B15628680F0CBF859 /* AnswerExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1FBBECAE08032F1AA4FE87B /* AnswerExtras.swift */; };
 		F59B4260F7481C33BC9BFD50 /* NativeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC33C5344D1AE6D7F09EC6E /* NativeBridge.swift */; };
+		C06EACDA16CD2A6B37CAC371 /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F268BB05A611B10E26E3468A /* LiveKitCore.swift */; };
+		CB4777867347AD66C0CB82AF /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86E2FE81534E225C48571E8E /* LiveKitViews.swift */; };
+		1C9DD8D31BD5A27309D0D849 /* LiveKitOutbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A294AC0ECAA9FD2CB8130CE /* LiveKitOutbox.swift */; };
+		2871AF7B5F7EBAF445D52362 /* LiveKitCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F8CB7B7036EF087E5F17F5C /* LiveKitCoordinator.swift */; };
+		0DC07C6CF8982BFAC1026229 /* TebyanLiveController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD161F7C30125B10D475DC4B /* TebyanLiveController.swift */; };
+		348F4AEBD0FE7051DB1D51CD /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F268BB05A611B10E26E3468A /* LiveKitCore.swift */; };
+		56AB0352393718CAED75B368 /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86E2FE81534E225C48571E8E /* LiveKitViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -161,6 +168,11 @@
 		F64D7F2E861EA1615F34101E /* KitSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitSession.swift; sourceTree = "<group>"; };
 		FD7223CE84E63F5AF3D035FE /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		FFC33C5344D1AE6D7F09EC6E /* NativeBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBridge.swift; sourceTree = "<group>"; };
+		F268BB05A611B10E26E3468A /* LiveKitCore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitCore.swift; sourceTree = "<group>"; };
+		86E2FE81534E225C48571E8E /* LiveKitViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitViews.swift; sourceTree = "<group>"; };
+		1A294AC0ECAA9FD2CB8130CE /* LiveKitOutbox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitOutbox.swift; sourceTree = "<group>"; };
+		6F8CB7B7036EF087E5F17F5C /* LiveKitCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitCoordinator.swift; sourceTree = "<group>"; };
+		BD161F7C30125B10D475DC4B /* TebyanLiveController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanLiveController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -219,6 +231,7 @@
 				C2D24D3B8A0AA4F218A5081D /* Frameworks */,
 				0B496AC5DA878153BA3D1BAF /* TebyanWidgets */,
 				E6A23F40FE53673AB18CEC34 /* TebyanShare */,
+				082C6D85655F35DA51144C72 /* LiveActivityKit */,
 			);
 			sourceTree = "<group>";
 		};
@@ -277,6 +290,7 @@
 				E7C5680726776FA707CCD802 /* Logic */,
 				BB082E9CB94DB9D275E43D27 /* TebyanCompanion.swift */,
 				D1FBBECAE08032F1AA4FE87B /* AnswerExtras.swift */,
+				BD161F7C30125B10D475DC4B /* TebyanLiveController.swift */,
 			);
 			path = Screens;
 			sourceTree = "<group>";
@@ -338,6 +352,18 @@
 				9D8B5791F751196C989CEB28 /* KitContinuity.swift */,
 			);
 			path = NativeKit;
+			sourceTree = "<group>";
+		};
+		082C6D85655F35DA51144C72 /* LiveActivityKit */ = {
+			isa = PBXGroup;
+			children = (
+				F268BB05A611B10E26E3468A /* LiveKitCore.swift */,
+				86E2FE81534E225C48571E8E /* LiveKitViews.swift */,
+				1A294AC0ECAA9FD2CB8130CE /* LiveKitOutbox.swift */,
+				6F8CB7B7036EF087E5F17F5C /* LiveKitCoordinator.swift */,
+			);
+			name = LiveActivityKit;
+			path = ../../LiveActivityKit/Sources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -513,6 +539,11 @@
 				7A11C0DE5A5B1E0000000012 /* TebyanAppIntents.swift in Sources */,
 				7A11C0DE5A5B1E0000000014 /* TebyanSystem.swift in Sources */,
 				F3985E4B15628680F0CBF859 /* AnswerExtras.swift in Sources */,
+				C06EACDA16CD2A6B37CAC371 /* LiveKitCore.swift in Sources */,
+				CB4777867347AD66C0CB82AF /* LiveKitViews.swift in Sources */,
+				1C9DD8D31BD5A27309D0D849 /* LiveKitOutbox.swift in Sources */,
+				2871AF7B5F7EBAF445D52362 /* LiveKitCoordinator.swift in Sources */,
+				0DC07C6CF8982BFAC1026229 /* TebyanLiveController.swift in Sources */,
 				67E2518DE6D624DC0833229D /* TebyanBriefing.swift in Sources */,
 				B05E5C1E386BC02A3E3C2A94 /* TebyanShared.swift in Sources */,
 				7A11C0DE5A5B1E0000000002 /* TebyanAskIntent.swift in Sources */,
@@ -528,6 +559,8 @@
 				8455493765198869272595B3 /* TebyanBriefing.swift in Sources */,
 				B14A65D0778C4005C5EC18D8 /* TebyanShared.swift in Sources */,
 				7A11C0DE5A5B1E0000000003 /* TebyanAskIntent.swift in Sources */,
+				348F4AEBD0FE7051DB1D51CD /* LiveKitCore.swift in Sources */,
+				56AB0352393718CAED75B368 /* LiveKitViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

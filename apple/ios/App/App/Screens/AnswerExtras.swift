@@ -1,8 +1,5 @@
 import SwiftUI
 import AVFoundation
-#if canImport(ActivityKit) && os(iOS)
-import ActivityKit
-#endif
 
 // MARK: - The AI consent, asked from any screen (Apple 5.1.1(i)); the words are the page's own
 
@@ -63,21 +60,31 @@ struct TAudioAnswer: Decodable {
     enum K: String, CodingKey { case audioData, mimeType }
 }
 
+/// What the Live Activity's buttons ask of the player (the person's own taps; nothing starts by itself).
 @MainActor
-final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
-    enum Phase: Equatable { case idle, preparing, playing, failed(String) }
+protocol TebyanLiveTransport: AnyObject {
+    func liveTogglePause()
+    func liveSkip(_ seconds: TimeInterval)
+}
+
+@MainActor
+final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, TebyanLiveTransport {
+    enum Phase: Equatable { case idle, preparing, playing, paused, failed(String) }
     @Published private(set) var phase = Phase.idle
     private var player: AVAudioPlayer?
     private var prepared: Data?
     private var task: Task<Void, Never>?
     private var pressedAt = Date.distantPast
     private var interruptionTokens: [NSObjectProtocol] = []
+    /// What the card may say about the clip being read (its public category; nothing for a high-risk question).
+    private var cardInfo = (category: "", highRisk: false)
     private var native: TebyanNative { TebyanNative.shared }
 
     /// The one press: prepare the audio (the page asks the same service the web's button does), then play it. A second press stops it.
     func toggle(questionID: String, gate: ConsentGate, category: String = "", highRisk: Bool = false) {
         switch phase {
         case .playing: stop(); return
+        case .paused: resume(); return
         case .preparing:
             // A double tap must not cancel what the first tap just started.
             if Date().timeIntervalSince(pressedAt) > 0.8 { stop() }
@@ -120,9 +127,11 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
             guard p.play() else { throw KitError.server(0, nil) }
             player = p
             phase = .playing
+            cardInfo = (category, highRisk)
             watchInterruptions()
-            TebyanLive.shared.start(TebyanListenState.make(category: category, highRisk: highRisk, english: KitConfig.english,
-                                                           start: Date().addingTimeInterval(-p.currentTime), duration: p.duration))
+            TebyanLive.shared.transport = self
+            TebyanLive.shared.begin()
+            publish(.playing)
         } catch {
             prepared = nil   // a clip the device cannot play is not kept
             phase = .failed(KitConfig.say("تعذّر تشغيل الصوت على هذا الجهاز. أعد المحاولة.", "The audio could not be played on this device. Try again."))
@@ -146,11 +155,77 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
         #endif
     }
 
+    /// The card for the clip as it is now (nil when nothing is loaded).
+    private func card(_ phase: TebyanListenState.Phase) -> TebyanListenState? {
+        guard let p = player else { return nil }
+        let position = phase == .finished ? p.duration : p.currentTime
+        return TebyanListenState.make(category: cardInfo.category, highRisk: cardInfo.highRisk, english: KitConfig.english,
+                                      start: Date().addingTimeInterval(-p.currentTime), duration: p.duration,
+                                      phase: phase, position: position)
+    }
+
+    private func publish(_ phase: TebyanListenState.Phase) {
+        if let state = card(phase) { TebyanLive.shared.show(state) }
+    }
+
+    /// The Live Activity's «إيقاف مؤقت» and «تشغيل», and the in-app «استئناف».
+    func liveTogglePause() {
+        switch phase {
+        case .playing: pause()
+        case .paused: resume()
+        default: TebyanLive.shared.end()   // no clip is loaded any more: a card that cannot be obeyed goes
+        }
+    }
+
+    func pause() {
+        guard phase == .playing, let p = player else { return }
+        p.pause()
+        phase = .paused
+        publish(.paused)
+    }
+
+    func resume() {
+        guard phase == .paused, let p = player else { return }
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
+        guard p.play() else { stop(); return }
+        phase = .playing
+        publish(.playing)
+    }
+
+    /// «تقديم 15 ثانية». Past the end it is the end.
+    func liveSkip(_ seconds: TimeInterval) {
+        guard let p = player, phase == .playing || phase == .paused else { return }
+        let target = p.currentTime + seconds
+        if target >= p.duration - 0.05 { finished(); return }
+        p.currentTime = max(0, target)
+        publish(phase == .paused ? .paused : .playing)
+    }
+
     func stop() {
         task?.cancel(); task = nil
         interruptionTokens.forEach { NotificationCenter.default.removeObserver($0) }; interruptionTokens = []
+        let hadClip = player != nil
         player?.stop(); player = nil
-        TebyanLive.shared.end()
+        // Only a clip that was loaded owns a card: an idle button (leaving a screen) must not end the finished card still
+        // waiting for the person's next question, nor another screen's.
+        if hadClip { TebyanLive.shared.end() }
+        if TebyanLive.shared.transport === self { TebyanLive.shared.transport = nil }
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #endif
+        phase = .idle
+    }
+
+    /// The clip ran to its end: the card says so and stays a few minutes (it asks for the next question) instead of «0:00».
+    private func finished() {
+        let done = card(.finished)
+        task?.cancel(); task = nil
+        interruptionTokens.forEach { NotificationCenter.default.removeObserver($0) }; interruptionTokens = []
+        player?.stop(); player = nil
+        if let done { TebyanLive.shared.finish(done) } else { TebyanLive.shared.end() }
+        if TebyanLive.shared.transport === self { TebyanLive.shared.transport = nil }
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         #endif
@@ -158,40 +233,60 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate {
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        Task { @MainActor in self.stop() }
+        Task { @MainActor in
+            guard self.player === player else { return }
+            if flag { self.finished() } else { self.stop() }
+        }
     }
 }
 
 // MARK: - Live Activity (Lock Screen and Dynamic Island) while an answer is read aloud
 
-/// Starts and ends the one Live Activity of the read-aloud button, locally (no push, no server, no App Group). It exists only
-/// while the audio plays: stopping, finishing, leaving the answer or a failure ends it at once.
+/// The one place the read-aloud button talks to its Live Activity. The card is local (no push, no server, no App Group) and
+/// exists only for a clip that is loaded: stopping, leaving the answer or a failure ends it at once; running to the end turns
+/// it into a few minutes of «انتهى، اسأل سؤالاً جديداً». The iOS work is in TebyanLiveController.swift; the Mac has no card.
 @MainActor
 final class TebyanLive {
     static let shared = TebyanLive()
+    /// The player the card's buttons drive. Weak: a card whose player is gone has nothing to obey.
+    weak var transport: TebyanLiveTransport?
 
     #if canImport(ActivityKit) && os(iOS)
-    func start(_ state: TebyanListenState) {
-        guard #available(iOS 16.2, *) else { return }
-        guard state.isLive(), ActivityAuthorizationInfo().areActivitiesEnabled else { end(); return }
-        let content = ActivityContent(state: state, staleDate: state.staleDate)
-        let running = Activity<TebyanLiveAttributes>.activities
-        if let current = running.first(where: { $0.activityState == .active }) {
-            for extra in running where extra.id != current.id { Task { await extra.end(nil, dismissalPolicy: .immediate) } }
-            Task { await current.update(content) }
-        } else {
-            _ = try? Activity.request(attributes: TebyanLiveAttributes(), content: content, pushType: nil)
-        }
-    }
-
-    func end() {
-        guard #available(iOS 16.2, *) else { return }
-        for a in Activity<TebyanLiveAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
-    }
+    /// Once, from didFinishLaunching: a card left by a run that was killed while an answer was read aloud goes (nothing plays
+    /// after a launch), and the observers start. Not later: a clip started by a link or Spotlight must keep its card.
+    func launch() { if #available(iOS 16.2, *) { TebyanLiveController.shared.launch() } }
+    /// A new clip: the person's earlier «إخفاء» does not apply to it.
+    func begin() { if #available(iOS 16.2, *) { TebyanLiveController.shared.begin() } }
+    func show(_ state: TebyanListenState) { if #available(iOS 16.2, *) { TebyanLiveController.shared.show(state) } }
+    func finish(_ state: TebyanListenState) { if #available(iOS 16.2, *) { TebyanLiveController.shared.finish(state) } }
+    func end() { if #available(iOS 16.2, *) { TebyanLiveController.shared.end() } }
+    /// «إخفاء»: the card only; the clip goes on.
+    func hide() { if #available(iOS 16.2, *) { TebyanLiveController.shared.hide() } }
     #else
-    func start(_ state: TebyanListenState) {}
+    func launch() {}
+    func begin() {}
+    func show(_ state: TebyanListenState) {}
+    func finish(_ state: TebyanListenState) {}
     func end() {}
+    func hide() {}
     #endif
+
+    #if DEBUG && canImport(ActivityKit) && os(iOS)
+    /// Debug builds only: a made-up clip (90 s, «السلوك») in the named state, for looking at the card. Nothing plays.
+    func debugShow(_ name: String, english: Bool) {
+        let phase: TebyanListenState.Phase = name == "paused" ? .paused : (name == "finished" ? .finished : .playing)
+        let now = Date()
+        let position: Double = phase == .playing ? 20 : (phase == .paused ? 45 : 90)
+        let state = TebyanListenState.make(category: "السلوك", highRisk: false, english: english, start: now.addingTimeInterval(-position),
+                                           duration: 90, phase: phase, position: position)
+        begin()
+        if phase == .finished { show(TebyanListenState.make(category: "السلوك", highRisk: false, english: english, start: now.addingTimeInterval(-20), duration: 90)); finish(state) }
+        else { show(state) }
+    }
+    #endif
+
+    func togglePause() { if let transport { transport.liveTogglePause() } else { end() } }
+    func skip(_ seconds: TimeInterval = TebyanListenState.skip) { if let transport { transport.liveSkip(seconds) } else { end() } }
 }
 
 // MARK: - «اسمع الرأي المخالف» (القرين الفلسفي)

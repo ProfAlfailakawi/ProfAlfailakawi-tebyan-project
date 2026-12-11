@@ -11,6 +11,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         if #available(iOS 17.0, *) { try? Tips.configure() }
         // Override point for customization after application launch.
         ShellNotifications.registerCategories()
+        // A read-aloud card left by a killed run goes now, before anything can play (not when the library loads, which a link
+        // or Spotlight can precede); the card's observers start here.
+        Task { @MainActor in TebyanLive.shared.launch() }
+        #if DEBUG
+        // Debug builds only (never the demo mode, never a release): `-TebyanLiveDemo playing|paused|finished` draws that card once so
+        // its layout can be looked at on a simulator. The clip is made up and nothing is played.
+        if let demo = UserDefaults.standard.string(forKey: "TebyanLiveDemo") {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                TebyanLive.shared.debugShow(demo, english: UserDefaults.standard.bool(forKey: "TebyanLiveDemoEnglish"))
+            }
+        }
+        #endif
         return true
     }
 

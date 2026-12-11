@@ -1,0 +1,53 @@
+{
+  "allowedKeys": [
+    "category",
+    "english",
+    "start",
+    "duration",
+    "phase",
+    "position"
+  ],
+  "forbiddenKeys": [
+    "question",
+    "title",
+    "answer",
+    "text",
+    "id",
+    "questionId",
+    "name",
+    "email",
+    "user",
+    "token",
+    "summary"
+  ],
+  "playing": {
+    "category": "السلوك",
+    "english": false,
+    "start": 787000000.0,
+    "duration": 90.0,
+    "phase": "playing",
+    "position": 0.0
+  },
+  "paused": {
+    "category": "السلوك",
+    "english": true,
+    "start": 787000000.0,
+    "duration": 90.0,
+    "phase": "paused",
+    "position": 30.0
+  },
+  "finished": {
+    "category": "",
+    "english": false,
+    "start": 787000000.0,
+    "duration": 90.0,
+    "phase": "finished",
+    "position": 90.0
+  },
+  "legacyPlaying": {
+    "category": "السلوك",
+    "english": false,
+    "start": 787000000.0,
+    "duration": 90.0
+  }
+}
