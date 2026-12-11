@@ -509,10 +509,20 @@ const AppContent: React.FC = () => {
     type: "info" | "error" | "success";
   } | null>(null);
   const [language, setLanguage] = useState<"ar" | "en">("ar");
-  // Show the opening mark once per session, long enough to actually be seen.
+  // Show the opening mark once per session, long enough to actually be seen —
+  // and only at the front door. A link straight to a service (?tab=…, /qawl/…)
+  // opens the service itself; the pre-React boot splash and the tab skeleton
+  // already cover the time something is really loading.
   const [showSplash, setShowSplash] = useState(() => {
     try {
-      return sessionStorage.getItem("tebyan_splash_seen") !== "true";
+      if (sessionStorage.getItem("tebyan_splash_seen") === "true") return false;
+      const tab = new URLSearchParams(window.location.search).get("tab");
+      if ((tab && tab !== "home") || window.location.pathname.startsWith("/qawl")) {
+        // The first-visit guide waits for this flag.
+        sessionStorage.setItem("tebyan_splash_seen", "true");
+        return false;
+      }
+      return true;
     } catch (e) {
       return false;
     }

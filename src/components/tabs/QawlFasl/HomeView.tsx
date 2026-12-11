@@ -266,7 +266,7 @@ export default function HomeView({ onEmergency, onQuestion, onCategory, lastView
   return (
     <div className="font-sans pb-20 md:pb-24 overflow-x-clip">
       {/* Header */}
-      <header className="pt-6 md:pt-10 pb-6 md:pb-8 px-4 md:px-8 max-w-7xl mx-auto">
+      <header className="pt-0 pb-4 md:pb-5 px-4 md:px-8 max-w-7xl mx-auto">
         <div className="tebyan-qf-hero flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 text-right">
           <div className="max-w-2xl">
             <h1 className="font-serif text-3xl md:text-5xl font-bold text-navy leading-[1.3]">
@@ -447,7 +447,7 @@ export default function HomeView({ onEmergency, onQuestion, onCategory, lastView
               <ShieldAlert className="w-16 h-16 md:w-32 md:h-32 text-[color:var(--tb-c-c68b6a)]" />
             </div>
             
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(198,139,106,0.22),transparent_32%),linear-gradient(135deg,rgba(255,255,255,0.88),rgba(248,245,239,0.72))] pointer-events-none"></div>
+            <div className="tebyan-qf-urgent-veil absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(198,139,106,0.22),transparent_32%),linear-gradient(135deg,rgba(255,255,255,0.88),rgba(248,245,239,0.72))] pointer-events-none"></div>
 
             <div className="relative z-10 space-y-6 md:space-y-8">
               <div className="inline-flex bg-white/74 backdrop-blur-md px-4 py-2 rounded-full border border-[color:var(--tb-c-e2d6c8)] text-xs md:text-sm font-bold text-[color:var(--tb-c-9a6042)] shadow-sm">
