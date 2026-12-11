@@ -150,7 +150,7 @@ struct TebyanListenState: Codable, Hashable {
     }
 
     /// Past this moment the system dims the card (the app moves it before: it ends it at once when playback stops). A playing
-    /// card goes stale just after its clip ends; a paused one after a quarter of an hour; a finished one never.
+    /// card goes stale just after its clip ends; a paused one after a quarter of an hour (it then reads «افتح التطبيق للمتابعة» and the next launch ends it); a finished one never.
     func staleDate(now: Date = Date()) -> Date? {
         switch phase {
         case .playing: return end.addingTimeInterval(15)
@@ -227,8 +227,7 @@ struct TebyanListenState: Codable, Hashable {
             let left = Self.clock(remaining(at: now))
             parts.append(english ? "\(left) left" : "المتبقي \(left)")
         }
-        let c = category.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !c.isEmpty, mode == .playing || mode == .paused { parts.append(c) }
+        // The category is never spoken: nothing about the question reaches VoiceOver on a locked screen.
         return parts.filter { !$0.isEmpty }.joined(separator: english ? ". " : "، ")
     }
 }

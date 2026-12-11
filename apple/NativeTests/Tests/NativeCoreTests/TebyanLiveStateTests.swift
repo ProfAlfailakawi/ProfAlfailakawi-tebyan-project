@@ -91,9 +91,9 @@ final class TebyanLiveStateTests: XCTestCase {
 
     func testOneSpokenSentenceCarriesTheStateAndTheTimeLeft() {
         let ar = state(.paused, position: 40)
-        XCTAssertEqual(ar.spoken(.paused, now: t0), "قول فصل، القراءة متوقفة، المتبقي 1:00، السلوك")
+        XCTAssertEqual(ar.spoken(.paused, now: t0), "قول فصل، القراءة متوقفة، المتبقي 1:00")
         let en = state(.paused, position: 40, english: true)
-        XCTAssertEqual(en.spoken(.paused, now: t0), "Qawl Fasl. Reading paused. 1:00 left. السلوك")
+        XCTAssertEqual(en.spoken(.paused, now: t0), "Qawl Fasl. Reading paused. 1:00 left")
         XCTAssertEqual(state(.finished, position: 100).spoken(.finished, now: t0), "قول فصل، انتهى، اسأل سؤالاً جديداً")
     }
 
@@ -114,6 +114,7 @@ final class TebyanLiveStateTests: XCTestCase {
         let risky = TebyanListenState.make(category: "السلوك", highRisk: true, english: false, start: t0, duration: 50, phase: .paused, position: 5)
         XCTAssertEqual(risky.category, "")
         XCTAssertFalse(risky.spoken(.paused, now: t0).contains("السلوك"))
+        XCTAssertFalse(state(.playing, position: 5).spoken(.playing, now: t0).contains("السلوك"), "the category is never spoken, locked or not")
         XCTAssertFalse(risky.detail(.paused).contains("السلوك"))
     }
 

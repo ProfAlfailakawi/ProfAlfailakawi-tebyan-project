@@ -14,7 +14,7 @@ The title «قول فصل», one line for the state, the time left, a progress t
 | stale (the app could not refresh it) | افتح التطبيق للمتابعة | a clock | افتح، إخفاء |
 
 The Apple Watch Smart Stack and CarPlay get a designed small view (time left and the line). The Always-On display gets
-quieter colours and a black ground. The whole card is one sentence to VoiceOver (state, time left, category). Text follows
+quieter colours and a black ground. The whole card is one sentence to VoiceOver (state and time left; the category is never spoken). Text follows
 Dynamic Type up to the first accessibility size, then the buttons become icons. The words and digits are laid out in the
 card's own language on every region, with Latin digits.
 
@@ -24,7 +24,7 @@ not even its category. The category is `privacySensitive`, so the system hides i
 ## When it starts, changes and ends
 - Starts only when the person presses «استمع للجواب» on an answer and the audio is ready. Nothing starts by itself, and the
   buttons on the card steer a clip that is already loaded; none of them fetches or starts audio.
-- Pause, resume and +15 s update the card in place. A paused card ends by itself after 15 minutes.
+- Pause, resume and +15 s update the card in place. A paused card is dimmed by the system after 15 minutes and then reads «افتح التطبيق للمتابعة»; the app ends it after 15 minutes while its process runs, and in any case the next launch ends it (a timer cannot run while the app is suspended).
 - The clip running to its end turns the card into «انتهى، اسأل سؤالاً جديداً» for 5 minutes (a final card is never ended
   again, so it keeps that time). The next clip removes it.
 - Stopping, leaving the answer, a call or unplugged headphones, a failure, «إخفاء», a swipe, or switching Live Activities
