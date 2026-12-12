@@ -225,6 +225,12 @@ struct TebyanDailyView: View {
 /// What it shows: the state in words, the time (counted by the system), the question's public category (privacy-sensitive; none for a
 /// high-risk question and none while an answer is being made). Never the question or the answer, never anything of the person.
 
+private extension View {
+    /// Phase 10: passes the system's tinted or clear rendering mode to the card's pictures (`LiveRenderStyle`). Best effort: on a Live
+    /// Activity it stays full colour unless the system sets the mode (not confirmed by Apple's documentation; unverified on a device).
+    func tebyanStyled() -> some View { LiveRenderStyleReader { self } }
+}
+
 /// Where a tap on the card goes: the Ask screen for everything about an answer being made or finished, the Qawl Fasl list otherwise.
 private func tebyanHome(_ state: TebyanListenState, _ mode: TebyanListenState.Mode) -> URL {
     switch state.phase {
@@ -243,20 +249,25 @@ struct TebyanListenLiveActivity: Widget {
             } full: {
                 TebyanLiveCardView(state: context.state, mode: mode)
             }
+            .tebyanStyled()
             .widgetURL(tebyanHome(context.state, mode))
         } dynamicIsland: { context in
             let s = context.state
             let mode = s.mode(isStale: context.isStale)
             let home = tebyanHome(s, mode)
+            // Ramadan's touch (nil the rest of the year): the expanded island only; the compact and minimal islands stay icon and one value.
+            let season = TebyanSeason.visual(now: Date())
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Link(destination: home) { TebyanCardGlyph(mode: mode).frame(width: 34, height: 34) }
+                    Link(destination: home) { TebyanCardGlyph(mode: mode, season: season).frame(width: 34, height: 34) }
+                        .tebyanStyled()
                         .accessibilityLabel(Text(verbatim: s.english ? "Open Tebyan" : "افتح تبيان"))
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Link(destination: home) {
                         TebyanCardClock(state: s, mode: mode).font(.title3.weight(.bold)).frame(maxWidth: 84, alignment: .trailing)
                     }
+                    .tebyanStyled()
                     .accessibilityHidden(true)
                 }
                 DynamicIslandExpandedRegion(.center) {
@@ -264,6 +275,7 @@ struct TebyanListenLiveActivity: Widget {
                         Text(verbatim: s.line(mode)).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
                             .minimumScaleFactor(0.8)
                     }
+                    .tebyanStyled()
                     .liveSpoken(s.spoken(mode))
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -272,19 +284,22 @@ struct TebyanListenLiveActivity: Widget {
                         HStack(spacing: 8) {
                             TebyanCardDetail(state: s, mode: mode)
                             if let chip = s.chip() { TebyanCardChip(text: chip) }
+                            if let season { TebyanSeasonMark(season: season) }
                         }
                         TebyanLiveButtons(state: s, mode: mode)
                     }
+                    .tebyanStyled()
                     .liveTypeCap()
                     .liveDirection(english: s.english)
                 }
             } compactLeading: {
-                TebyanCardCompactLeading(mode: mode).accessibilityLabel(Text(verbatim: s.spoken(mode)))
+                TebyanCardCompactLeading(mode: mode).tebyanStyled().accessibilityLabel(Text(verbatim: s.spoken(mode)))
             } compactTrailing: {
                 TebyanCardCompactTrailing(state: s, mode: mode)
+                    .tebyanStyled()
                     .liveDirection(english: s.english)
             } minimal: {
-                TebyanCardMinimal(mode: mode).accessibilityLabel(Text(verbatim: s.spoken(mode)))
+                TebyanCardMinimal(mode: mode).tebyanStyled().accessibilityLabel(Text(verbatim: s.spoken(mode)))
             }
             .keylineTint(TebyanPalette.gold)
             .widgetURL(home)
@@ -300,7 +315,7 @@ private struct TebyanLiveCardView: View {
     @Environment(\.isLuminanceReduced) private var dimmed
 
     var body: some View {
-        TebyanCardBody(state: state, mode: mode, dimmed: dimmed, spoken: state.spoken(mode)) { action in
+        TebyanCardBody(state: state, mode: mode, dimmed: dimmed, spoken: state.spoken(mode), season: TebyanSeason.visual(now: Date())) { action in
             TebyanLiveControl(action: action, state: state, mode: mode)
         }
         .liveTypeCap()
