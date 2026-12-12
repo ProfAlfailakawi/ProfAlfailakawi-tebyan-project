@@ -29,7 +29,7 @@ final class AskModel: ObservableObject {
         task = Task { await start() }
     }
 
-    func cancel() { task?.cancel(); if running { phase = .idle } }
+    func cancel() { task?.cancel(); if running { phase = .idle; TebyanLive.shared.answerEnded(success: false) } }
 
     private func start() async {
         declined = false
@@ -63,13 +63,17 @@ final class AskModel: ObservableObject {
         guard !text.isEmpty else { return }
         phase = .running
         let p = persona
+        // The wait for the answer: a Lock Screen card shows only if it lasts or the person leaves the app (nothing of the question is on it).
+        TebyanLive.shared.answerStarted()
+        var delivered = false
+        defer { TebyanLive.shared.answerEnded(success: delivered) }
         do {
             let a = try await native.api.send("POST", "/native/oracle", json: ["input": String(text.prefix(2000)), "persona": p], as: TOracleAnswer.self)
             guard !Task.isCancelled else { return }
             if a.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 phase = .failed(KitConfig.say("لم يصل جواب. أعد المحاولة.", "No answer came back. Try again."))
             } else {
-                askedText = text; askedPersona = p; phase = .done(a.text); KitHaptics.success()
+                askedText = text; askedPersona = p; phase = .done(a.text); delivered = true; KitHaptics.success()
             }
         } catch let e as KitError {
             guard e != .cancelled else { return }
@@ -98,6 +102,9 @@ struct AskScreen: View {
                         composer
                         if model.declined { declinedNote }
                         result.id("result")
+                        #if canImport(ActivityKit) && os(iOS)
+                        if #available(iOS 16.2, *) { TebyanCardsRow() }
+                        #endif
                     }
                     .padding(KitTheme.Space.l).tReadable(760)
                 }

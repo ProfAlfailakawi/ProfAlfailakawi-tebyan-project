@@ -89,34 +89,47 @@ enum TebyanLink {
     }
 }
 
-// MARK: - Live Activity: the answer being read aloud (started only by the person's own button)
+// MARK: - Live Activity: the answer being prepared, read aloud and ready (started only by the person's own action)
 
-/// What the Lock Screen and the Dynamic Island show while an answer is read aloud: the kind of question (its public category),
-/// never the question's words, and nothing of the person. A child's question can be a private matter, so the Lock Screen
-/// does not carry it; a high-risk question carries not even its category. Foundation only, so tests run it.
+/// What the Lock Screen and the Dynamic Island show: while an answer is read aloud, while the audio or the answer is being
+/// prepared (the person pressed a button and is waiting), and once the answer is ready. It carries the kind of question (its
+/// public category) only while the audio plays or waits, never the question's words, and nothing of the person. A child's
+/// question can be a private matter, so the Lock Screen does not carry it; a high-risk question carries not even its category.
+/// Foundation only, so tests run it.
 ///
-/// The card lives only on this device: the player is in the app, so nothing here is ever sent to a server and no push
-/// updates it (see apple/LIVE_ACTIVITY.md).
+/// The card lives only on this device: the player and the requests are in the app, so nothing here is ever sent to a server
+/// and no push updates it (see apple/LIVE_ACTIVITY.md).
 struct TebyanListenState: Codable, Hashable {
-    enum Phase: String, Codable { case playing, paused, finished }
+    enum Phase: String, Codable {
+        case playing, paused, finished
+        /// The audio of an answer is being made (up to 90 s). `start` is when the person pressed the button, `duration` the longest wait.
+        case preparingAudio
+        /// The answer to a question is being made. Same fields; no category (nothing about the question is carried).
+        case preparingAnswer
+        /// The answer arrived while the person was away. A final state: it stays a few minutes, then goes.
+        case answerReady
+    }
 
     /// The question's public category («السلوك»); empty when none is shown.
     var category: String
     var english: Bool
     /// When the audio started, and how long it is (seconds). The system counts down on its own in between.
+    /// For a card that is being prepared: when the wait began and the longest it can last.
     var start: Date
     var duration: Double
     /// The person's own button put the clip on pause, or it has run to its end.
     var phase: Phase
     /// Seconds into the clip when it is paused or finished (a playing card counts from `start`).
     var position: Double
+    /// How many other moments wait behind this card («و1 غيرها»). Absent (nil) in a card written by an older build.
+    var more: Int?
 
-    init(category: String, english: Bool, start: Date, duration: Double, phase: Phase = .playing, position: Double = 0) {
+    init(category: String, english: Bool, start: Date, duration: Double, phase: Phase = .playing, position: Double = 0, more: Int? = nil) {
         self.category = category; self.english = english; self.start = start; self.duration = duration
-        self.phase = phase; self.position = position
+        self.phase = phase; self.position = position; self.more = more
     }
 
-    /// A card written by an older build has no phase: it was playing.
+    /// A card written by an older build has no phase: it was playing; one with no chip has none.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         category = try c.decode(String.self, forKey: .category)
@@ -125,8 +138,9 @@ struct TebyanListenState: Codable, Hashable {
         duration = try c.decode(Double.self, forKey: .duration)
         phase = (try? c.decode(Phase.self, forKey: .phase)) ?? .playing
         position = (try? c.decode(Double.self, forKey: .position)) ?? 0
+        more = try? c.decode(Int.self, forKey: .more)
     }
-    private enum CodingKeys: String, CodingKey { case category, english, start, duration, phase, position }
+    private enum CodingKeys: String, CodingKey { case category, english, start, duration, phase, position, more }
 
     /// The category is shown only for an ordinary question, and only up to a short line.
     static func make(category: String, highRisk: Bool, english: Bool, start: Date, duration: Double,
@@ -136,26 +150,46 @@ struct TebyanListenState: Codable, Hashable {
                                  phase: phase, position: position)
     }
 
+    /// The longest the audio of an answer is awaited (the request's own limit), and the longest an answer is awaited (the request's own limit is 25 s).
+    static let audioWait: TimeInterval = 90
+    static let answerWait: TimeInterval = 30
+
+    /// A card for a wait. Never a category for an answer being made (nothing of the question), and none for a high-risk question.
+    static func preparing(_ phase: Phase, category: String = "", highRisk: Bool = false, english: Bool, since: Date) -> TebyanListenState {
+        precondition(phase == .preparingAudio || phase == .preparingAnswer)
+        let wait = phase == .preparingAudio ? audioWait : answerWait
+        let c = phase == .preparingAudio ? category.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+        return TebyanListenState(category: highRisk ? "" : String(c.prefix(40)), english: english, start: since, duration: wait, phase: phase)
+    }
+
+    /// The answer came while the person was elsewhere.
+    static func ready(english: Bool, at: Date) -> TebyanListenState {
+        TebyanListenState(category: "", english: english, start: at, duration: answerWait, phase: .answerReady, position: answerWait)
+    }
+
     var end: Date { start.addingTimeInterval(max(0, duration)) }
 
-    /// A playing card needs audio of a known length that has not run out; a paused one needs a known length.
-    /// A finished card is not live: it only stays a while to say so.
+    var isPreparing: Bool { phase == .preparingAudio || phase == .preparingAnswer }
+
+    /// A playing card needs audio of a known length that has not run out; a paused one needs a known length; a wait lasts until its
+    /// longest time. A finished or ready card is not live: it only stays a while to say so.
     func isLive(at now: Date = Date()) -> Bool {
         guard duration > 0, duration.isFinite else { return false }
         switch phase {
-        case .playing: return now < end
+        case .playing, .preparingAudio, .preparingAnswer: return now < end
         case .paused: return position < duration
-        case .finished: return false
+        case .finished, .answerReady: return false
         }
     }
 
     /// Past this moment the system dims the card (the app moves it before: it ends it at once when playback stops). A playing
-    /// card goes stale just after its clip ends; a paused one after a quarter of an hour (it then reads «افتح التطبيق للمتابعة» and the next launch ends it); a finished one never.
+    /// card goes stale just after its clip ends; a wait just after its longest time; a paused one after a quarter of an hour (it then reads «افتح التطبيق للمتابعة» and the next launch ends it); a final one never.
     func staleDate(now: Date = Date()) -> Date? {
         switch phase {
         case .playing: return end.addingTimeInterval(15)
+        case .preparingAudio, .preparingAnswer: return end.addingTimeInterval(10)
         case .paused: return now.addingTimeInterval(Self.pauseLimit)
-        case .finished: return nil
+        case .finished, .answerReady: return nil
         }
     }
 
@@ -172,6 +206,7 @@ struct TebyanListenState: Codable, Hashable {
         case .playing: return min(1, max(0, now.timeIntervalSince(start) / duration))
         case .paused: return min(1, max(0, position / duration))
         case .finished: return 1
+        case .preparingAudio, .preparingAnswer, .answerReady: return 0
         }
     }
 
@@ -180,19 +215,23 @@ struct TebyanListenState: Codable, Hashable {
         switch phase {
         case .playing: return max(0, end.timeIntervalSince(now))
         case .paused: return max(0, duration - position)
-        case .finished: return 0
+        case .finished, .preparingAudio, .preparingAnswer, .answerReady: return 0
         }
     }
 
     /// What the card says. `isStale` is the system's own flag (the card was not refreshed in time).
-    enum Mode: Equatable { case playing, paused, finished, stale }
+    enum Mode: Equatable { case playing, paused, finished, stale, preparingAudio, preparingAnswer, answerReady }
 
     func mode(isStale: Bool, now: Date = Date()) -> Mode {
         switch phase {
         case .finished: return .finished
+        case .answerReady: return isStale ? .stale : .answerReady
         // The clip ran out while the app could not say so (it was killed): it has finished, whatever the card last said.
         case .playing: return now >= end ? .finished : (isStale ? .stale : .playing)
         case .paused: return isStale ? .stale : .paused
+        // A wait past its longest time is never «still preparing»: nobody told the card, so it asks the person to open the app.
+        case .preparingAudio: return (isStale || now >= end) ? .stale : .preparingAudio
+        case .preparingAnswer: return (isStale || now >= end) ? .stale : .preparingAnswer
         }
     }
 
@@ -204,7 +243,15 @@ struct TebyanListenState: Codable, Hashable {
 
     // MARK: Words (the widget draws them; tests read them)
 
+    /// The card's title. The answer's own wait is «اسأل تبيان» (the screen it belongs to); everything of the read-aloud is «قول فصل».
     func title() -> String { english ? "Qawl Fasl" : "قول فصل" }
+
+    func title(_ mode: Mode) -> String {
+        switch mode {
+        case .preparingAnswer, .answerReady: return english ? "Ask Tebyan" : "اسأل تبيان"
+        default: return title()
+        }
+    }
 
     func line(_ mode: Mode) -> String {
         switch mode {
@@ -212,21 +259,31 @@ struct TebyanListenState: Codable, Hashable {
         case .paused: return english ? "Reading paused" : "القراءة متوقفة"
         case .finished: return english ? "Finished. Ask a new question" : "انتهى، اسأل سؤالاً جديداً"
         case .stale: return english ? "Open the app to continue" : "افتح التطبيق للمتابعة"
+        case .preparingAudio: return english ? "Preparing the audio" : "جارٍ تجهيز الصوت"
+        case .preparingAnswer: return english ? "Preparing your answer" : "جارٍ تجهيز الجواب"
+        case .answerReady: return english ? "Your answer is ready" : "الجواب جاهز"
         }
     }
 
     func detail(_ mode: Mode) -> String {
-        guard mode != .finished, mode != .stale else { return english ? "Tebyan" : "تبيان" }
+        guard mode != .finished, mode != .stale, mode != .answerReady, mode != .preparingAnswer else { return english ? "Tebyan" : "تبيان" }
         return [category, english ? "Tebyan" : "تبيان"].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// «و1 غيرها», or nil when nothing waits behind this card.
+    func chip() -> String? {
+        guard let n = more, n > 0 else { return nil }
+        return english ? "+\(n) more" : "و\(n) غيرها"
     }
 
     /// One sentence for VoiceOver, for the whole card.
     func spoken(_ mode: Mode, now: Date = Date()) -> String {
-        var parts = [title(), line(mode)]
+        var parts = [title(mode), line(mode)]
         if mode == .playing || mode == .paused {
             let left = Self.clock(remaining(at: now))
             parts.append(english ? "\(left) left" : "المتبقي \(left)")
         }
+        if let chip = chip() { parts.append(chip) }
         // The category is never spoken: nothing about the question reaches VoiceOver on a locked screen.
         return parts.filter { !$0.isEmpty }.joined(separator: english ? ". " : "، ")
     }

@@ -12,6 +12,10 @@ let package = Package(
         .target(name: "TebyanLogic", path: "Sources/TebyanLogic"),
         // The Mac app's navigation rule (apple/macos/MacNavigationPolicy.swift), Foundation only.
         .target(name: "TebyanMac", path: "Sources/TebyanMac"),
+        // The Lock Screen card (waiting, reading, ready): the kit's files, the state, the card's pictures and its calm rules as ONE module
+        // (the kit's types are internal), so the tests and the gallery run the code that ships.
+        .target(name: "TebyanLiveCard", path: "Sources/TebyanLiveCard"),
+        .testTarget(name: "TebyanLiveCardTests", dependencies: ["TebyanLiveCard"], path: "Tests/TebyanLiveCardTests"),
         .testTarget(name: "NativeCoreTests", dependencies: ["NativeKit", "TebyanLogic", "TebyanMac"], path: "Tests/NativeCoreTests", exclude: ["tebyan-live-contract.json"]),
     ]
 )

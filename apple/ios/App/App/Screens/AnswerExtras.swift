@@ -103,15 +103,18 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
                                                   "Nothing was sent. Reading aloud needs your agreement to share the answer text with the AI."))
                     return
                 }
+                // The wait of up to 90 s begins here (not while the consent sheet is open): a card shows only if it lasts or the person leaves.
+                TebyanLive.shared.prepareAudio(category: category, highRisk: highRisk)
                 let a = try await native.api.send("POST", "/native/qawl/audio", json: ["id": questionID], timeout: 90, as: TAudioAnswer.self)
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled else { TebyanLive.shared.endPreparation(); return }
                 guard let data = Data(base64Encoded: a.audioData), !data.isEmpty else { throw KitError.server(502, nil) }
                 prepared = data
                 play(data, category: category, highRisk: highRisk)
             } catch let e as KitError {
+                TebyanLive.shared.endPreparation()
                 guard e != .cancelled, !Task.isCancelled else { return }
                 phase = .failed(e.message); KitHaptics.error()
-            } catch { phase = .failed(KitError.server(0, nil).message) }
+            } catch { TebyanLive.shared.endPreparation(); phase = .failed(KitError.server(0, nil).message) }
         }
     }
 
@@ -207,6 +210,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
         task?.cancel(); task = nil
         interruptionTokens.forEach { NotificationCenter.default.removeObserver($0) }; interruptionTokens = []
         let hadClip = player != nil
+        if phase == .preparing { TebyanLive.shared.endPreparation() }
         player?.stop(); player = nil
         // Only a clip that was loaded owns a card: an idle button (leaving a screen) must not end the finished card still
         // waiting for the person's next question, nor another screen's.
@@ -257,6 +261,11 @@ final class TebyanLive {
     func launch() { if #available(iOS 16.2, *) { TebyanLiveController.shared.launch() } }
     /// A new clip: the person's earlier «إخفاء» does not apply to it.
     func begin() { if #available(iOS 16.2, *) { TebyanLiveController.shared.begin() } }
+    /// The audio of an answer is being made (up to 90 s), or the answer itself (up to 30 s): a card shows only if the wait lasts or the person leaves.
+    func prepareAudio(category: String, highRisk: Bool) { if #available(iOS 16.2, *) { TebyanLiveController.shared.prepareAudio(category: category, highRisk: highRisk) } }
+    func endPreparation() { if #available(iOS 16.2, *) { TebyanLiveController.shared.endPreparation() } }
+    func answerStarted() { if #available(iOS 16.2, *) { TebyanLiveController.shared.answerStarted() } }
+    func answerEnded(success: Bool) { if #available(iOS 16.2, *) { TebyanLiveController.shared.answerEnded(success: success) } }
     func show(_ state: TebyanListenState) { if #available(iOS 16.2, *) { TebyanLiveController.shared.show(state) } }
     func finish(_ state: TebyanListenState) { if #available(iOS 16.2, *) { TebyanLiveController.shared.finish(state) } }
     func end() { if #available(iOS 16.2, *) { TebyanLiveController.shared.end() } }
@@ -265,6 +274,10 @@ final class TebyanLive {
     #else
     func launch() {}
     func begin() {}
+    func prepareAudio(category: String, highRisk: Bool) {}
+    func endPreparation() {}
+    func answerStarted() {}
+    func answerEnded(success: Bool) {}
     func show(_ state: TebyanListenState) {}
     func finish(_ state: TebyanListenState) {}
     func end() {}

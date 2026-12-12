@@ -72,6 +72,12 @@
 		0DC07C6CF8982BFAC1026229 /* TebyanLiveController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD161F7C30125B10D475DC4B /* TebyanLiveController.swift */; };
 		348F4AEBD0FE7051DB1D51CD /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F268BB05A611B10E26E3468A /* LiveKitCore.swift */; };
 		56AB0352393718CAED75B368 /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86E2FE81534E225C48571E8E /* LiveKitViews.swift */; };
+		9E66C86C87EA6DDD3B4458C8 /* TebyanLiveCalm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FADBF4F0725A638C6674864 /* TebyanLiveCalm.swift */; };
+		77ABE95C5BA54546D19250F3 /* TebyanCalmStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 766B219BB023D31674D6A55B /* TebyanCalmStore.swift */; };
+		E66DACE6111A39EF7E9AEB9D /* TebyanCardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD119306B4061F5D5B7104E2 /* TebyanCardViews.swift */; };
+		E88EBD4DE002E8010B92F29C /* LiveKitCalm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82B6D62C4FFBBF1F96907238 /* LiveKitCalm.swift */; };
+		D8B8AE549CB77232364A0455 /* LiveKitCalmState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C036527FA255CECDFAC84582 /* LiveKitCalmState.swift */; };
+		1A3887E989B267ABFD4D1F8E /* LiveKitControlCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F7DE312B764B2E99319D326 /* LiveKitControlCenter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -173,6 +179,12 @@
 		1A294AC0ECAA9FD2CB8130CE /* LiveKitOutbox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitOutbox.swift; sourceTree = "<group>"; };
 		6F8CB7B7036EF087E5F17F5C /* LiveKitCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitCoordinator.swift; sourceTree = "<group>"; };
 		BD161F7C30125B10D475DC4B /* TebyanLiveController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanLiveController.swift; sourceTree = "<group>"; };
+		3FADBF4F0725A638C6674864 /* TebyanLiveCalm.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanLiveCalm.swift; sourceTree = "<group>"; };
+		766B219BB023D31674D6A55B /* TebyanCalmStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanCalmStore.swift; sourceTree = "<group>"; };
+		AD119306B4061F5D5B7104E2 /* TebyanCardViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanCardViews.swift; sourceTree = "<group>"; };
+		82B6D62C4FFBBF1F96907238 /* LiveKitCalm.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitCalm.swift; sourceTree = "<group>"; };
+		C036527FA255CECDFAC84582 /* LiveKitCalmState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitCalmState.swift; sourceTree = "<group>"; };
+		1F7DE312B764B2E99319D326 /* LiveKitControlCenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitControlCenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -279,6 +291,7 @@
 		626952A3C7577972B4587FF3 /* Screens */ = {
 			isa = PBXGroup;
 			children = (
+				766B219BB023D31674D6A55B /* TebyanCalmStore.swift */,
 				B61CA48E5515A9D72911F931 /* TebyanNative.swift */,
 				A378BEC43F5B9DCF80E651BD /* TebyanData.swift */,
 				4FDC7C220F3652990364AE45 /* TebyanUI.swift */,
@@ -298,6 +311,7 @@
 		B6C403552D0B9E4BA6669027 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				AD119306B4061F5D5B7104E2 /* TebyanCardViews.swift */,
 				DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */,
 				99AB34188F2C055080DCFBB5 /* TebyanShared.swift */,
 				7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */,
@@ -329,6 +343,7 @@
 		E7C5680726776FA707CCD802 /* Logic */ = {
 			isa = PBXGroup;
 			children = (
+				3FADBF4F0725A638C6674864 /* TebyanLiveCalm.swift */,
 				D3E8009C0CFB5F97F7A2BCB4 /* TebyanJSON.swift */,
 				3E1809B42F742304B9AA6FBF /* TebyanLogic.swift */,
 				E92B0D8C600B8B7B652AD65A /* TebyanModels.swift */,
@@ -357,6 +372,9 @@
 		082C6D85655F35DA51144C72 /* LiveActivityKit */ = {
 			isa = PBXGroup;
 			children = (
+				1F7DE312B764B2E99319D326 /* LiveKitControlCenter.swift */,
+				C036527FA255CECDFAC84582 /* LiveKitCalmState.swift */,
+				82B6D62C4FFBBF1F96907238 /* LiveKitCalm.swift */,
 				F268BB05A611B10E26E3468A /* LiveKitCore.swift */,
 				86E2FE81534E225C48571E8E /* LiveKitViews.swift */,
 				1A294AC0ECAA9FD2CB8130CE /* LiveKitOutbox.swift */,
@@ -503,6 +521,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1A3887E989B267ABFD4D1F8E /* LiveKitControlCenter.swift in Sources */,
+				D8B8AE549CB77232364A0455 /* LiveKitCalmState.swift in Sources */,
+				E88EBD4DE002E8010B92F29C /* LiveKitCalm.swift in Sources */,
+				77ABE95C5BA54546D19250F3 /* TebyanCalmStore.swift in Sources */,
+				9E66C86C87EA6DDD3B4458C8 /* TebyanLiveCalm.swift in Sources */,
 				BED86A6F05E4EA98FF599AC8 /* OfflineBanner.swift in Sources */,
 				66970D0902F466AF04B45B56 /* NetworkWatcher.swift in Sources */,
 				D570AAE1DECE476C827A2378 /* NativeShell.swift in Sources */,
@@ -555,6 +578,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E66DACE6111A39EF7E9AEB9D /* TebyanCardViews.swift in Sources */,
 				114A598E153F6CBE47AE039A /* TebyanWidgets.swift in Sources */,
 				8455493765198869272595B3 /* TebyanBriefing.swift in Sources */,
 				B14A65D0778C4005C5EC18D8 /* TebyanShared.swift in Sources */,
