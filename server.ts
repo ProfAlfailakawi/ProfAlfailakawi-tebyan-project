@@ -12,6 +12,7 @@ import { createReportRippleHandler, createListRippleReportsHandler, isAdminToken
 import { bearerUid, createDailyQuota, guestKey, xffCount } from "./functions/aiGuard.js";
 import http2 from "node:http2";
 import {
+    PUSH_COPY,
     createApnsSender,
     createPushService,
     createSubscribeNativeHandler,
@@ -989,8 +990,8 @@ async function startServer() {
         const services = await getModerationServices();
         if (!services || !apnsSender.configured()) return;
         await nativePush.sendToUsers(await nativePush.adminUids(services.firestore, OWNER_UID), {
-            title: "بلاغٌ جديد عن محتوى",
-            body: "وصل بلاغٌ عن فكرةٍ منشورة في «أثر الفراشة». راجِعه من لوحة الرسائل.",
+            title: PUSH_COPY.contentReport.title,
+            body: PUSH_COPY.contentReport.body,
             url: "/?tab=adminmessages",
             tag: "ripple-reports",
         });

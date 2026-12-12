@@ -6,7 +6,9 @@ import { test } from 'node:test';
 
 import {
   apnsConfigFromEnv,
+  PUSH_COPY,
   apnsPayload,
+  createAdminPushHandler,
   createApnsSender,
   createPushService,
   createRippleReplyPushHandler,
@@ -155,4 +157,61 @@ test('no APNS secret or key material is committed', () => {
     const src = readFileSync(f, 'utf8');
     assert.ok(!/BEGIN PRIVATE KEY/.test(src), f);
   }
+});
+
+/* Notification privacy: visible push text is fixed words only. */
+const SECRETS = ['سر-الرد-الخاص', 'أحمد الكاتب', '0551234567', 'user@example.com', 'عنوان-الرسالة-الإدارية', 'نص-حر-من-المدير'];
+
+function fullFakeServices(ripples: Record<string, any>) {
+  const firestore = { collection: () => ({ doc: (id: string) => ({ get: async () => ({ exists: id in ripples, data: () => ripples[id] }) }) }) };
+  return { auth: { verifyIdToken: async (t: string) => ({ uid: t }) }, firestore };
+}
+
+test('privacy: ripple reply push carries no reply text; route/tag/target unchanged', async () => {
+  const ripples: Record<string, any> = {
+    reply1: { authorId: 'u2', parentId: 'root1', rootId: 'rootX', text: SECRETS.join(' ') },
+    root1: { authorId: 'u1' },
+  };
+  const sent: any[] = [];
+  const push: any = { sendToUsers: async (uids: string[], msg: any) => { sent.push({ uids, msg }); return { sent: 1 }; } };
+  const handler = createRippleReplyPushHandler({ push, getServices: async () => fullFakeServices(ripples) });
+  const r = res(); await handler(req({ replyId: 'reply1' }, 'u2') as any, r);
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(sent[0].uids, ['u1']);
+  assert.equal(sent[0].msg.url, '/?tab=ripple');
+  assert.equal(sent[0].msg.tag, 'ripple-rootX');
+  const wire = apnsPayload(sent[0].msg);
+  for (const s of SECRETS) assert.ok(!wire.includes(s), s);
+  const aps = JSON.parse(wire).aps;
+  assert.equal(aps.alert.title, PUSH_COPY.rippleReply.title);
+  assert.equal(aps.alert.body, PUSH_COPY.rippleReply.body);
+  assert.equal(aps.category, 'TEBYAN_ALERT');
+  assert.equal(aps['thread-id'], 'ripple-rootX');
+  assert.equal(JSON.parse(wire).url, '/?tab=ripple');
+});
+
+test('privacy: admin push ignores caller title/body on the wire; url/tag unchanged', async () => {
+  const sent: any[] = [];
+  const push: any = { sendToUsers: async (uids: string[], msg: any) => { sent.push({ uids, msg }); return { sent: 1 }; } };
+  const services = fullFakeServices({});
+  const handler = createAdminPushHandler({ push, getServices: async () => services, isAdminToken: async () => true });
+  const r = res();
+  await handler(req({ uid: 'u9', title: 'عنوان-الرسالة-الإدارية', body: 'نص-حر-من-المدير 0551234567 user@example.com', url: '/?tab=adminmessages' }, 'admin1') as any, r);
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(sent[0].uids, ['u9']);
+  const wire = apnsPayload(sent[0].msg);
+  for (const s of SECRETS) assert.ok(!wire.includes(s), s);
+  const p = JSON.parse(wire);
+  assert.equal(p.aps.alert.title, PUSH_COPY.adminMessage.title);
+  assert.equal(p.aps['thread-id'], 'admin');
+  assert.equal(p.url, '/?tab=adminmessages');
+});
+
+test('privacy: content-report copy is fixed and the call sites use it', () => {
+  for (const f of ['server.ts', 'functions/index.js']) {
+    const src = readFileSync(f, 'utf8');
+    assert.ok(src.includes('PUSH_COPY.contentReport.title') && src.includes('PUSH_COPY.contentReport.body'), f);
+    assert.ok(!src.includes('أثر الفراشة». راجِعه'), f);
+  }
+  for (const k of Object.values(PUSH_COPY)) assert.ok(!/[A-Za-z0-9@]|\d/.test(`${k.title}${k.body}`));
 });
