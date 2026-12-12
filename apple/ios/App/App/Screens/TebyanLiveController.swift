@@ -27,6 +27,8 @@ final class TebyanLiveController: LiveHost {
     private var displayed: (key: String, kind: TebyanCardKind)?
     /// Jobs already counted as «shown» (one count per press or question).
     private var counted: Set<String> = []
+    /// Set by willResignActive, cleared by didBecomeActive: the app is leaving or gone, whatever `applicationState` still says.
+    private var resigned = false
     private var wake: Task<Void, Never>?
     private var observers: [NSObjectProtocol] = []
     private var launched = false
@@ -66,12 +68,26 @@ final class TebyanLiveController: LiveHost {
         }
         let nc = NotificationCenter.default
         // The person leaving the app while something is being made is the moment a card helps: show it at once, then keep it right.
+        // `applicationState` still reads `.active` inside willResignActive (it changes only by didEnterBackground), so the observer says
+        // "inactive" itself instead of reading it, and never asks for a card once in the background (the system refuses that).
         observers.append(nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.apply() }
+            Task { @MainActor in self?.resigned = true; self?.apply(forceInactive: true) }
         })
         observers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.apply() }
+            Task { @MainActor in self?.becameActive() }
         })
+    }
+
+    /// The person is back in front of the app: «الجواب جاهز» has done its job and goes, the one-time questions that fell due while the app
+    /// was away are shown now, and the card is brought in line with what is still going on.
+    private func becameActive() {
+        resigned = false
+        if moments[.answer]?.state.phase == .answerReady { moments[.answer] = nil }
+        for activity in coordinator.activities where activity.content.state.phase == .answerReady {
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        }
+        apply()
+        TebyanCalmStore.shared.presentNext()
     }
 
     // MARK: A clip's card (the read-aloud button)
@@ -139,7 +155,7 @@ final class TebyanLiveController: LiveHost {
     func answerEnded(success: Bool) {
         guard let m = moments[.answer], m.state.isPreparing else { return }
         let hadCard = displayed?.key == m.eventKey
-        let active = UIApplication.shared.applicationState == .active
+        let active = !TebyanAppPresence.inactive(resigned: resigned, forced: false, systemActive: UIApplication.shared.applicationState == .active)
         switch TebyanAnswerEnd.result(hadCard: hadCard, appActive: active, succeeded: success) {
         case .nothing, .endNow:
             moments[.answer] = nil
@@ -176,10 +192,10 @@ final class TebyanLiveController: LiveHost {
         coordinator.activities.filter { $0.activityState == .active || $0.activityState == .stale }
     }
 
-    private func apply() {
+    private func apply(forceInactive: Bool = false) {
         wake?.cancel(); wake = nil
         let now = Date()
-        let inactive = UIApplication.shared.applicationState != .active
+        let inactive = TebyanAppPresence.inactive(resigned: resigned, forced: forceInactive, systemActive: UIApplication.shared.applicationState == .active)
         let decision = TebyanLiveHub.decide(moments: moments, hide: calm.hide, settings: calm.settings, now: now, appInactive: inactive)
         for kind in decision.forget { moments[kind] = nil }
         let running = live()
@@ -217,6 +233,8 @@ final class TebyanLiveController: LiveHost {
                 // The final card of the moment before goes before this one's card appears.
                 for old in coordinator.activities where old.activityState == .ended { Task { await old.end(nil, dismissalPolicy: .immediate) } }
                 coordinator.request(TebyanLiveAttributes(), content: activityContent)
+                // A refused request (the system says no, for instance from the background) is no card: nothing is shown or counted.
+                guard !live().isEmpty else { displayed = nil; scheduleWake(now: now, inactive: inactive); return }
             }
             displayed = (primary.eventKey, primary.kind)
             if counted.insert(primary.eventKey).inserted { calm.record(.shown, kind: primary.kind) }

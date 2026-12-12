@@ -200,3 +200,8 @@ enum TebyanCardWords {
         }
     }
 }
+
+/// Is the app away? `applicationState` still reads active inside willResignActive, so the resign observer says so itself.
+enum TebyanAppPresence {
+    static func inactive(resigned: Bool, forced: Bool, systemActive: Bool) -> Bool { resigned || forced || !systemActive }
+}

@@ -113,3 +113,18 @@ test('the new files are in the targets that use them, the kit is untouched, and 
   const page = read('apple/ios/App/App/Screens/TebyanCalmStore.swift');
   assert.doesNotMatch(page, /quietEnabled|fallbackEnabled|alertBinding/, 'no dead alert, quiet-hours or fallback switch');
 });
+
+test('leaving the app asks for the card itself, and the questions that fell due while away are shown on return', () => {
+  const ctl = read('apple/ios/App/App/Screens/TebyanLiveController.swift');
+  const resign = ctl.slice(ctl.indexOf('willResignActiveNotification'), ctl.indexOf('didBecomeActiveNotification'));
+  assert.match(resign, /resigned = true; self\?\.apply\(forceInactive: true\)/, 'the resign observer says inactive itself');
+  assert.doesNotMatch(resign, /applicationState/, 'applicationState still reads active inside willResignActive');
+  assert.match(ctl, /TebyanAppPresence\.inactive\(resigned: resigned, forced: forceInactive/);
+  assert.doesNotMatch(ctl, /didEnterBackgroundNotification/, 'a card is never requested from the background');
+  const active = ctl.slice(ctl.indexOf('private func becameActive()'), ctl.indexOf('// MARK: A clip'));
+  assert.match(active, /TebyanCalmStore\.shared\.presentNext\(\)/, 'the one-time questions are flushed on activation');
+  assert.match(active, /\.answerReady/, 'the ready card ends when the person is back');
+  // A refused request is neither displayed nor counted.
+  const req = ctl.slice(ctl.indexOf('coordinator.request('), ctl.indexOf('counted.insert'));
+  assert.match(req, /guard !live\(\)\.isEmpty/);
+});

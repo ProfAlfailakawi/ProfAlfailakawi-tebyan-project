@@ -112,6 +112,17 @@ final class TebyanCalmTests: XCTestCase {
         XCTAssertNil(decide([preparingAudio()], now: t0.addingTimeInterval(1), inactive: false).primary)
     }
 
+    /// Inside willResignActive `applicationState` still says active: the observer's own word must be enough to make the card.
+    func testResignActiveAloneMakesTheCardEvenWhileTheSystemStillSaysActive() {
+        let resignOnly = TebyanAppPresence.inactive(resigned: false, forced: true, systemActive: true)
+        XCTAssertTrue(resignOnly)
+        XCTAssertTrue(TebyanAppPresence.inactive(resigned: true, forced: false, systemActive: true), "stays away until didBecomeActive")
+        XCTAssertFalse(TebyanAppPresence.inactive(resigned: false, forced: false, systemActive: true))
+        XCTAssertTrue(TebyanAppPresence.inactive(resigned: false, forced: false, systemActive: false))
+        XCTAssertNotNil(decide([preparingAudio()], now: t0.addingTimeInterval(1), inactive: resignOnly).primary, "leaving in the first second shows the card")
+        XCTAssertNotNil(decide([preparingAnswer()], now: t0.addingTimeInterval(2), inactive: resignOnly).primary)
+    }
+
     func testAWaitThatRanOutWithNobodyToSayItIsOver() {
         let m = preparingAudio()
         XCTAssertEqual(TebyanLiveHub.life(m, now: t0.addingTimeInterval(89)), .live)
