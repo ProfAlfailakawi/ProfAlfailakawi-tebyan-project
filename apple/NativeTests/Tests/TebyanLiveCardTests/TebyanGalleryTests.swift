@@ -12,7 +12,8 @@ import UniformTypeIdentifiers
 private let galleryNow = Date(timeIntervalSince1970: 1_800_000_000)
 
 enum TebyanGallery {
-    struct Entry { var name: String; var stale = false; var make: (Bool) -> TebyanListenState }
+    /// `season` is Ramadan's touch, `style` the tinted/clear look (best effort: the system may never ask a Live Activity for it).
+    struct Entry { var name: String; var stale = false; var season: LiveSeasonVisual? = nil; var style: LiveRenderStyle = .fullColor; var make: (Bool) -> TebyanListenState }
 
     private static func state(_ phase: TebyanListenState.Phase, category: String = "السلوك", elapsed: Double = 0, duration: Double = 90,
                               chip: Bool = false, position: Double = 0) -> (Bool) -> TebyanListenState {
@@ -50,16 +51,26 @@ enum TebyanGallery {
             Entry(name: "answer-preparing-stale", stale: true, make: state(.preparingAnswer, elapsed: 9, duration: 30)),
             Entry(name: "answer-ready", make: state(.answerReady, duration: 30)),
             Entry(name: "answer-ready-stale", stale: true, make: state(.answerReady, duration: 30)),
+            // Phase 10: Ramadan's touch (a tinted disc and one small moon; words, layout and the gold are unchanged) and the tinted look.
+            Entry(name: "ramadan-listen-playing", season: LiveSeasonVisual.of(.ramadan), make: state(.playing, position: 20)),
+            Entry(name: "ramadan-answer-ready", season: LiveSeasonVisual.of(.ramadan), make: state(.answerReady, duration: 30)),
+            Entry(name: "tinted-listen-playing", style: .accented, make: state(.playing, chip: true, position: 20)),
+            Entry(name: "tinted-answer-ready", style: .accented, make: state(.answerReady, duration: 30)),
+            Entry(name: "ramadan-tinted-listen-paused", season: LiveSeasonVisual.of(.ramadan), style: .accented, make: state(.paused, position: 45)),
         ]
     }
 
-    @MainActor static func card(_ s: TebyanListenState, surface: LiveSurface, stale: Bool) -> AnyView {
+    @MainActor static func card(_ s: TebyanListenState, surface: LiveSurface, stale: Bool, season: LiveSeasonVisual? = nil, style: LiveRenderStyle = .fullColor) -> AnyView {
+        AnyView(face(s, surface: surface, stale: stale, season: season).liveRenderStyle(style))
+    }
+
+    @MainActor private static func face(_ s: TebyanListenState, surface: LiveSurface, stale: Bool, season: LiveSeasonVisual?) -> AnyView {
         let mode = s.mode(isStale: stale, now: galleryNow)
         let control: (TebyanCardAction) -> TebyanActionLabel = { TebyanActionLabel(action: $0, mode: mode, english: s.english, dimmed: surface == .alwaysOn) }
         switch surface {
         case .lockScreen, .expanded, .alwaysOn, .stand:
             return AnyView(TebyanCardBody(state: s, mode: mode, dimmed: surface == .alwaysOn, stand: surface == .stand, driven: false, now: galleryNow,
-                                          spoken: s.spoken(mode, now: galleryNow), control: control).background(TebyanPalette.field))
+                                          spoken: s.spoken(mode, now: galleryNow), season: season, control: control).background(TebyanPalette.field))
         case .compact:
             return AnyView(HStack(spacing: 8) {
                 TebyanCardCompactLeading(mode: mode).frame(width: 24, height: 24)
@@ -108,7 +119,7 @@ final class TebyanGalleryTests: XCTestCase {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             html += "<h2>\(entry.name)</h2><table>"
             func write(_ surface: LiveSurface, _ en: Bool, _ scheme: ColorScheme, _ type: DynamicTypeSize, _ name: String) throws {
-                let v = TebyanGallery.framed(TebyanGallery.card(entry.make(en), surface: surface, stale: entry.stale), surface: surface, english: en, scheme: scheme, type: type)
+                let v = TebyanGallery.framed(TebyanGallery.card(entry.make(en), surface: surface, stale: entry.stale, season: entry.season, style: entry.style), surface: surface, english: en, scheme: scheme, type: type)
                 guard let data = TebyanGallery.png(v) else { throw CocoaError(.fileWriteUnknown) }
                 try data.write(to: folder.appendingPathComponent(name)); count += 1
                 html += "<td><img src=\"tebyan-\(entry.name)/\(name)\"></td>"
@@ -138,7 +149,7 @@ final class TebyanGalleryTests: XCTestCase {
         for entry in TebyanGallery.entries {
             for surface in LiveSurface.allCases {
                 for en in [false, true] {
-                    let v = TebyanGallery.framed(TebyanGallery.card(entry.make(en), surface: surface, stale: entry.stale), surface: surface, english: en, scheme: .dark, type: .large)
+                    let v = TebyanGallery.framed(TebyanGallery.card(entry.make(en), surface: surface, stale: entry.stale, season: entry.season, style: entry.style), surface: surface, english: en, scheme: .dark, type: .large)
                     let data = try XCTUnwrap(TebyanGallery.png(v), "\(entry.name) \(surface.rawValue) \(en)")
                     XCTAssertGreaterThan(data.count, 400, "\(entry.name) \(surface.rawValue) \(en) is blank")
                 }

@@ -13,8 +13,12 @@ enum TebyanCardStyle {
     static let secondary = Color.white.opacity(0.80)
     static let track = Color.white.opacity(0.22)
 
-    static func tint(dimmed: Bool, stale: Bool = false) -> Color {
-        dimmed || stale ? TebyanPalette.gold.opacity(0.65) : TebyanPalette.gold
+    /// The accent. In the system's tinted or clear look (`LiveRenderStyle` accented / vibrant, best effort and unverified on a Live Activity)
+    /// the gold gives way to plain white, because the system recolours everything and a saturated fill would not survive it. The card's
+    /// ground is always dark, so white is the legible choice there.
+    static func tint(dimmed: Bool, stale: Bool = false, style: LiveRenderStyle = .fullColor) -> Color {
+        let base = style.isFullColor ? TebyanPalette.gold : Color.white
+        return dimmed || stale ? base.opacity(0.65) : base
     }
 
     /// The one mark that says what the card is doing.
@@ -28,6 +32,34 @@ enum TebyanCardStyle {
         case .preparingAnswer: return "sparkles"
         case .answerReady: return "checkmark.seal.fill"
         }
+    }
+}
+
+// MARK: - Season (Phase 10, charter 4.6): Ramadan only, a tint and one small symbol, never a new structure
+
+/// Which season's touch the card carries. Ramadan comes from the kit's embedded Umm al-Qura table, computed on the device with no
+/// network and no server field. Exam and competition days are not known to this app, so none is injected and they never happen.
+/// There is NO per-person switch: a widget extension has no shared settings channel (no App Groups), so the only switch is this
+/// compile-time kill flag; reverting it to `false` (one line) removes the touch everywhere.
+enum TebyanSeason {
+    static let enabled = true
+
+    static func visual(now: Date, enabled: Bool = TebyanSeason.enabled, timeZone: TimeZone = .current) -> LiveSeasonVisual? {
+        guard enabled else { return nil }
+        return LiveSeasonVisual.of(LiveSeasonCalendar.current(now: now, timeZone: timeZone))
+    }
+}
+
+/// The one small season symbol (a system moon; never an image or a logo). Hidden from VoiceOver: it adds no words.
+struct TebyanSeasonMark: View {
+    let season: LiveSeasonVisual
+    var dimmed = false
+    var size: CGFloat = 12
+    @Environment(\.liveRenderStyle) private var style
+    var body: some View {
+        Image(systemName: season.symbol).font(.system(size: size, weight: .semibold))
+            .foregroundStyle(style.isFullColor ? season.dark.color.opacity(dimmed ? 0.65 : 1) : TebyanCardStyle.tint(dimmed: dimmed, style: style))
+            .accessibilityHidden(true)
     }
 }
 
@@ -74,6 +106,7 @@ struct TebyanActionLabel: View {
     let english: Bool
     var dimmed = false
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.liveRenderStyle) private var style
 
     var body: some View {
         let title = action.title(mode, english: english)
@@ -87,8 +120,16 @@ struct TebyanActionLabel: View {
         .font(.caption.weight(.semibold))
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
-        .foregroundStyle(action.isMain && !dimmed ? TebyanPalette.night : Color.white)
-        .background(action.isMain && !dimmed ? AnyShapeStyle(TebyanPalette.gold) : AnyShapeStyle(Color.white.opacity(0.16)), in: Capsule())
+        .foregroundStyle(action.isMain && !dimmed && style.isFullColor ? TebyanPalette.night : Color.white)
+        .background(fill, in: Capsule())
+    }
+}
+
+private extension TebyanActionLabel {
+    /// Gold for the main button; a light fill (by opacity, not colour) in the tinted look, so nothing leans on a saturated fill.
+    var fill: AnyShapeStyle {
+        guard action.isMain && !dimmed else { return AnyShapeStyle(Color.white.opacity(0.16)) }
+        return style.isFullColor ? AnyShapeStyle(TebyanPalette.gold) : AnyShapeStyle(Color.white.opacity(0.30))
     }
 }
 
@@ -98,13 +139,21 @@ struct TebyanCardGlyph: View {
     var plain = false
     var dimmed = false
     var size: CGFloat = 15
+    /// A season tints the disc only (the symbol and its gold stay); nil everywhere the island is compact or minimal.
+    var season: LiveSeasonVisual? = nil
+    @Environment(\.liveRenderStyle) private var style
 
     var body: some View {
         ZStack {
-            if !plain { Circle().fill(Color.white.opacity(dimmed ? 0.08 : 0.14)) }
+            if !plain { Circle().fill(disc) }
             Image(systemName: TebyanCardStyle.symbol(mode)).font(.system(size: size, weight: .bold))
-                .foregroundStyle(TebyanCardStyle.tint(dimmed: dimmed, stale: mode == .stale))
+                .foregroundStyle(TebyanCardStyle.tint(dimmed: dimmed, stale: mode == .stale, style: style))
         }
+    }
+
+    private var disc: Color {
+        if let season, style.isFullColor { return season.dark.color.opacity(dimmed ? 0.10 : 0.24) }
+        return Color.white.opacity(dimmed ? 0.08 : 0.14)
     }
 }
 
@@ -167,18 +216,19 @@ struct TebyanCardBar: View {
     var driven = true
     var now = Date()
     var dimmed = false
+    @Environment(\.liveRenderStyle) private var style
 
     var body: some View {
         Group {
             switch mode {
             case .playing where driven && state.end > state.start && state.end > now:
                 ProgressView(timerInterval: state.start...state.end, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-                    .progressViewStyle(.linear).tint(TebyanCardStyle.tint(dimmed: dimmed))
+                    .progressViewStyle(.linear).tint(TebyanCardStyle.tint(dimmed: dimmed, style: style))
             case .playing, .paused:
                 Capsule().fill(TebyanCardStyle.track)
                     .overlay(alignment: .leading) {
                         GeometryReader { g in
-                            Capsule().fill(TebyanCardStyle.tint(dimmed: dimmed)).frame(width: g.size.width * state.fraction(at: now))
+                            Capsule().fill(TebyanCardStyle.tint(dimmed: dimmed, style: style)).frame(width: g.size.width * state.fraction(at: now))
                         }
                     }
                     .frame(height: 6)
@@ -195,10 +245,11 @@ struct TebyanCardBar: View {
 struct TebyanCardChip: View {
     let text: String
     var dimmed = false
+    @Environment(\.liveRenderStyle) private var style
     var body: some View {
-        Text(verbatim: text).font(.caption2.weight(.semibold)).foregroundStyle(TebyanCardStyle.tint(dimmed: dimmed)).lineLimit(1)
+        Text(verbatim: text).font(.caption2.weight(.semibold)).foregroundStyle(TebyanCardStyle.tint(dimmed: dimmed, style: style)).lineLimit(1)
             .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(Capsule().fill(TebyanCardStyle.tint(dimmed: dimmed).opacity(0.16)))
+            .background(Capsule().fill(TebyanCardStyle.tint(dimmed: dimmed, style: style).opacity(0.16)))
     }
 }
 
@@ -229,9 +280,12 @@ struct TebyanCardBody<Control: View>: View {
     var now = Date()
     /// The sentence a screen reader says for the information part of the card (the buttons keep their own words).
     var spoken: String? = nil
+    /// The season's touch (Ramadan), already decided by the caller (`TebyanSeason.visual`); nil draws the card exactly as before.
+    var season: LiveSeasonVisual? = nil
     let control: (TebyanCardAction) -> Control
 
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.liveRenderStyle) private var style
     @ScaledMetric(relativeTo: .title) private var hero: CGFloat = 22
 
     private var scale: CGFloat { stand ? 1.5 : 1 }
@@ -242,9 +296,12 @@ struct TebyanCardBody<Control: View>: View {
         let big = essentialsOnly
         let info = VStack(alignment: .leading, spacing: 10 * scale) {
             HStack(alignment: .center, spacing: 12 * scale) {
-                TebyanCardGlyph(mode: mode, dimmed: dimmed, size: 15 * scale).frame(width: 40 * scale, height: 40 * scale)
+                TebyanCardGlyph(mode: mode, dimmed: dimmed, size: 15 * scale, season: season).frame(width: 40 * scale, height: 40 * scale)
                 VStack(alignment: .leading, spacing: 3 * scale) {
-                    Text(verbatim: state.title(mode)).font(.caption.weight(.semibold)).foregroundStyle(TebyanCardStyle.tint(dimmed: dimmed))
+                    HStack(spacing: 5 * scale) {
+                        Text(verbatim: state.title(mode)).font(.caption.weight(.semibold)).foregroundStyle(TebyanCardStyle.tint(dimmed: dimmed, style: style))
+                        if let season { TebyanSeasonMark(season: season, dimmed: dimmed, size: 11 * scale) }
+                    }
                     Text(verbatim: state.line(mode)).font(.headline).foregroundStyle(.white)
                         .lineLimit(big ? 3 : 2).fixedSize(horizontal: false, vertical: true)
                 }
