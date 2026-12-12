@@ -5,7 +5,8 @@
     "start",
     "duration",
     "phase",
-    "position"
+    "position",
+    "more"
   ],
   "forbiddenKeys": [
     "question",
@@ -49,5 +50,41 @@
     "english": false,
     "start": 787000000.0,
     "duration": 90.0
+  },
+  "optionalKeys": [
+    "more"
+  ],
+  "preparingAudio": {
+    "category": "السلوك",
+    "english": false,
+    "start": 787000000.0,
+    "duration": 90.0,
+    "phase": "preparingAudio",
+    "position": 0.0
+  },
+  "preparingAnswer": {
+    "category": "",
+    "english": false,
+    "start": 787000000.0,
+    "duration": 30.0,
+    "phase": "preparingAnswer",
+    "position": 0.0
+  },
+  "answerReady": {
+    "category": "",
+    "english": true,
+    "start": 787000000.0,
+    "duration": 30.0,
+    "phase": "answerReady",
+    "position": 30.0
+  },
+  "playingWithChip": {
+    "category": "السلوك",
+    "english": false,
+    "start": 787000000.0,
+    "duration": 90.0,
+    "phase": "playing",
+    "position": 0.0,
+    "more": 1
   }
 }

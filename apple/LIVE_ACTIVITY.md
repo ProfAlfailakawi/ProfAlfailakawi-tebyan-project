@@ -1,59 +1,72 @@
-# Live Activity: reading an answer aloud
+# Live Activity: waiting for an answer, and reading it aloud
 
 Shared mechanics: `apple/LiveActivityKit/README.md` (copied from `ProfAlfailakawi/Order-New-2026`; change it there only).
-This file says what Tebyan's card does.
+The calm charter and patterns are the kit's; this file says what Tebyan's card does and where it applies them.
 
-## What it shows
-The title «قول فصل», one line for the state, the time left, a progress track, the question's public category and «تبيان».
+One Live Activity for the person. Two kinds of moment can be that card (`TebyanCardKind`): `listen` (audio being made, then read,
+paused, finished) and `answer` (an answer being made, then ready). If two happen together the better one is the card and the other is the
+chip «و1 غيرها» / «+1 more». Order: playing, answer ready, waits, paused clip.
 
-| State | Line | Time | Buttons (iOS 17+) |
-|---|---|---|---|
-| playing | يُقرأ الجواب | counts down by itself | إيقاف مؤقت، +15 ث، إخفاء |
-| paused | القراءة متوقفة | frozen | تشغيل، +15 ث، إخفاء |
-| finished | انتهى، اسأل سؤالاً جديداً | a check mark, never «0:00» | اسأل، إخفاء |
-| stale (the app could not refresh it) | افتح التطبيق للمتابعة | a clock | افتح، إخفاء |
+## Every string the Lock Screen and the island can show
+| Mode | Title | Line | Time | Buttons (iOS 17+) |
+|---|---|---|---|---|
+| playing | قول فصل / Qawl Fasl | يُقرأ الجواب / The answer is being read | system countdown | إيقاف مؤقت, +15 ث, إخفاء |
+| paused | same | القراءة متوقفة / Reading paused | frozen | تشغيل, +15 ث, إخفاء |
+| finished | same | انتهى، اسأل سؤالاً جديداً / Finished. Ask a new question | none (one check mark) | اسأل, إخفاء |
+| preparing audio | same | جارٍ تجهيز الصوت / Preparing the audio | system count-up | افتح, إخفاء |
+| preparing answer | اسأل تبيان / Ask Tebyan | جارٍ تجهيز الجواب / Preparing your answer | system count-up | افتح, إخفاء |
+| answer ready | اسأل تبيان / Ask Tebyan | الجواب جاهز / Your answer is ready | none | افتح, إخفاء |
+| old | the mode's title | افتح التطبيق للمتابعة / Open the app to continue | none | افتح, إخفاء |
 
-The Apple Watch Smart Stack and CarPlay get a designed small view (time left and the line). The Always-On display gets
-quieter colours and a black ground. The whole card is one sentence to VoiceOver (state and time left; the category is never spoken). Text follows
-Dynamic Type up to the first accessibility size, then the buttons become icons. The words and digits are laid out in the
-card's own language on every region, with Latin digits.
+Also: detail line «السلوك · تبيان» (public category + app name; only for audio, never for an answer wait or a high-risk question; the
+category is `privacySensitive`), «تبيان» otherwise, the chip, button accessibility labels, and one spoken sentence (never the category).
+Never shown: the question, the answer, titles, ids, anything of the person. No button starts audio, pays or sends anything.
 
-Never shown: the question, the answer, any title, the question's id, anything of the person. A high-risk question carries
-not even its category. The category is `privacySensitive`, so the system hides it while the phone is locked.
+## When a card starts, changes and ends
+- Every moment begins with the person's own action. Audio wait (up to 90 s) begins when the audio request starts (after consent); answer
+  wait (up to 30 s) when the question is sent.
+- A wait shows no card for its first 6 seconds, and shows one at once if the app becomes inactive. A wait that ends in front of the
+  screen, fails or is stopped removes its card. If the person had left, the answer card becomes «الجواب جاهز» for 5 minutes.
+- «الجواب جاهز» is dismissed at the next launch (its answer died with the process); other live cards are ended at launch.
+- A paused clip ends after 15 minutes; a finished clip lingers 5 minutes. Hide, stop, swipe, call or Settings-off end it.
+- Never a frozen 0:00: numbers are system timers; finished, ready and old cards show no number (this also fixes the simulator-found
+  double check on the finished card: one mark per state).
 
-## When it starts, changes and ends
-- Starts only when the person presses «استمع للجواب» on an answer and the audio is ready. Nothing starts by itself, and the
-  buttons on the card steer a clip that is already loaded; none of them fetches or starts audio.
-- Pause, resume and +15 s update the card in place. A paused card is dimmed by the system after 15 minutes and then reads «افتح التطبيق للمتابعة»; the app ends it after 15 minutes while its process runs, and in any case the next launch ends it (a timer cannot run while the app is suspended).
-- The clip running to its end turns the card into «انتهى، اسأل سؤالاً جديداً» for 5 minutes (a final card is never ended
-  again, so it keeps that time). The next clip removes it.
-- Stopping, leaving the answer, a call or unplugged headphones, a failure, «إخفاء», a swipe, or switching Live Activities
-  off in Settings end it. Hide and swipe cover that clip only; the next clip shows a card again.
-- At launch every card that is still live is ended: nothing can be playing in a process that has just started (this runs
-  from `didFinishLaunching`, so a link or Spotlight that plays a clip first is not cut).
+## Calm charter as applied
+No alert and no sound (nothing is decisive), so no quiet-hours or alert section; no standing card; «إخفاء» remembered per event
+(`LiveHideMemory`, third hide asks once); one settings page «بطاقات شاشة القفل» with two switches, reached from one row on the Ask screen
+(no duplicate control; the Duo rail is untouched); the permission question asked once at the first worthy moment, never at launch, and
+never to someone who already has cards; metrics are on-device counts only.
 
 ## Why there is no server and no push
-The player is `AVAudioPlayer` inside the app. Every change of this card (play, pause, skip, the end) happens on the device
-at the moment the person acts, so a push could only arrive later than the app already knew. The system also forbids
-starting an activity from the background, and there is nothing to start it for: no clip exists until the person asks for
-one. So: no push-to-start, no update token sent anywhere (the kit's `registration` returns nil), no heartbeat, no
-priority or relevance score, no alert, no wake route, no setup script, nothing in `server.ts` or `functions/`.
-`tests/live-activity-tebyan.test.ts` pins this. The kit still hands the card a system update token; nobody sends it on.
+Every change happens in the app at the moment the person acts or the request returns, and the system forbids background starts, so push
+could only arrive later than the app already knew. No token is sent anywhere (`registration` returns nil); nothing in `server.ts` or
+`functions/` (pinned by `tests/live-activity-tebyan.test.ts`). «Two devices» does not apply: the card belongs to the device in hand.
 
 ## Audio in the background
-The play/pause button also adopts `AudioPlaybackIntent` (iOS 17), the system's marker for an intent that plays audio. Skip and hide never start sound, so they stay plain `LiveActivityIntent`s. Whether it lets a Lock Screen press resume a suspended app has to be tried on a device; nothing here depends on it.
+Play/pause adopts `AudioPlaybackIntent` (iOS 17); skip and hide are plain `LiveActivityIntent`s. `UIBackgroundModes` lists `audio`
+only so a clip keeps playing off screen; remove it if App Review objects.
 
-`UIBackgroundModes` now lists `audio`. Without it a clip stops as soon as the app leaves the screen, and the card's
-buttons could not resume it from the Lock Screen. It is the only reason for the mode: the app plays a clip only when the
-person presses the button. If App Review objects, remove the mode: the card then works while the app is open.
+## Not built, and why
+- Simulation session («الدور 4»), short quiz, plan progress: they run in the website in the web view, which is suspended with the app and
+  cannot tell it; a truthful card needs server push, which is new infrastructure. Deferred.
+- Supervisor bulk generation («12 من 40») and reports waiting: admin web page / admin queue needing push-to-start and tokens. Deferred
+  (no new spending).
+- Source count and sleep timer: no event to wait behind. Not built.
+- Alerts and quiet hours: nothing is decisive. Section 8: nothing here depended on an owner decision. Android: deferred by the owner.
 
 ## Android
-No Live Activity on Android, and nothing to mirror: «استمع للجواب» exists only in the Apple native screens
-(`AnswerVoice`). The Android shell shows the website, whose own reading runs inside the WebView, where a media
-notification needs a native service and a bridge from the page (foreground service of type media playback, its Play
-declaration, a Capacitor plugin). That is a separate piece of work, deferred and listed in the PR.
+No Live Activity on Android and nothing to mirror: «استمع للجواب» exists only in the Apple native screens. Deferred (phase 11).
 
 ## Tests
-`cd apple/NativeTests && swift test` (state, modes, words, privacy keys, the contract fixture
-`Tests/NativeCoreTests/tebyan-live-contract.json`), `cd apple/LiveActivityKit && swift test` and `node verify.mjs`,
-`npm test` (`tests/live-activity-tebyan.test.ts`).
+`cd apple/NativeTests && swift test` (state, contract fixture `Tests/NativeCoreTests/tebyan-live-contract.json`, `TebyanLiveCardTests`:
+calm rules and the section 10 scenarios with real UserDefaults keys, gallery smoke test), `cd apple/LiveActivityKit && swift test`,
+`node apple/LiveActivityKit/verify.mjs`, `npm test`. Gallery: `LIVE_GALLERY_DIR=<scratch> ~/.appstoreconnect/rel/heavy.sh swift test
+--filter TebyanGalleryTests` (never commit the pictures).
+
+## Not verified
+Nothing ran on a device or simulator; the card was compiled (App and widget for the iOS Simulator, and the Mac app) and drawn on the Mac with
+`ImageRenderer`. Unverified: whether the system lets the app request a card while becoming inactive; how long iOS keeps the app alive to
+receive an answer after the phone locks (a suspended app cannot turn the wait into «الجواب جاهز»; the card then goes stale and reads
+«افتح التطبيق للمتابعة»); `AudioPlaybackIntent` resuming a suspended app; the real island chrome, tint and clear styles; whether the Ask
+screen keeps its answer when the app returns from the background.

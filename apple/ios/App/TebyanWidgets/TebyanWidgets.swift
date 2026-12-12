@@ -216,21 +216,21 @@ struct TebyanDailyView: View {
     }
 }
 
-// MARK: - Live Activity: an answer being read aloud
+// MARK: - Live Activity: an answer being prepared, read aloud and ready
 
 #if canImport(ActivityKit) && os(iOS)
-/// Contrast: white (and white at 80 %) on the lapis-to-night ground is >= 5.6:1; the gold is the site's own and reads at >= 7:1
-/// on that ground. The card is always on its own dark ground, so it is the same in light and dark. Digits are Latin in both
-/// languages and the direction follows the words (LiveActivityKit's `liveDirection`), on the Island's regions too.
-/// What it shows: «يُقرأ الجواب», the time left, the question's public category (privacy-sensitive; none for a high-risk
-/// question). Never the question or the answer, never anything of the person.
-private enum LiveInk {
-    static let secondary = Color.white.opacity(0.80)
-    static let track = Color.white.opacity(0.22)
-}
+/// The pictures are SwiftUI shared with the gallery (Shared/TebyanCardViews.swift); this file only puts them in the regions and makes
+/// the buttons. The card is always on its own dark ground, so it is the same in light and dark. Digits are Latin in both languages and
+/// the direction follows the words (LiveActivityKit's `liveDirection`), on the Island's regions too.
+/// What it shows: the state in words, the time (counted by the system), the question's public category (privacy-sensitive; none for a
+/// high-risk question and none while an answer is being made). Never the question or the answer, never anything of the person.
 
-private func tebyanHome(_ mode: TebyanListenState.Mode) -> URL {
-    TebyanLink.url(destination: mode == .finished ? "ask" : "qawlfasl")
+/// Where a tap on the card goes: the Ask screen for everything about an answer being made or finished, the Qawl Fasl list otherwise.
+private func tebyanHome(_ state: TebyanListenState, _ mode: TebyanListenState.Mode) -> URL {
+    switch state.phase {
+    case .preparingAnswer, .answerReady, .finished: return TebyanLink.url(destination: "ask")
+    default: return TebyanLink.url(destination: "qawlfasl")
+    }
 }
 
 @available(iOS 16.2, *)
@@ -239,24 +239,23 @@ struct TebyanListenLiveActivity: Widget {
         ActivityConfiguration(for: TebyanLiveAttributes.self) { context in
             let mode = context.state.mode(isStale: context.isStale)
             LiveFamily {
-                TebyanLiveSmall(state: context.state, mode: mode)
+                TebyanLiveSmallView(state: context.state, mode: mode)
             } full: {
-                TebyanLiveCard(state: context.state, mode: mode)
+                TebyanLiveCardView(state: context.state, mode: mode)
             }
-            .widgetURL(tebyanHome(mode))
+            .widgetURL(tebyanHome(context.state, mode))
         } dynamicIsland: { context in
             let s = context.state
             let mode = s.mode(isStale: context.isStale)
-            let home = tebyanHome(mode)
+            let home = tebyanHome(s, mode)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Link(destination: home) { TebyanLiveGlyph(mode: mode).frame(width: 34, height: 34) }
-                        .accessibilityLabel(Text(verbatim: s.english ? "Open Qawl Fasl" : "افتح قول فصل"))
+                    Link(destination: home) { TebyanCardGlyph(mode: mode).frame(width: 34, height: 34) }
+                        .accessibilityLabel(Text(verbatim: s.english ? "Open Tebyan" : "افتح تبيان"))
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Link(destination: home) {
-                        TebyanLiveClock(state: s, mode: mode).font(.title3.weight(.bold)).foregroundStyle(.white)
-                            .frame(maxWidth: 84, alignment: .trailing)
+                        TebyanCardClock(state: s, mode: mode).font(.title3.weight(.bold)).frame(maxWidth: 84, alignment: .trailing)
                     }
                     .accessibilityHidden(true)
                 }
@@ -269,20 +268,23 @@ struct TebyanListenLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 6) {
-                        TebyanLiveBar(state: s, mode: mode).frame(height: 6)
-                        TebyanLiveDetail(state: s, mode: mode)
+                        TebyanCardBar(state: s, mode: mode).frame(height: 6)
+                        HStack(spacing: 8) {
+                            TebyanCardDetail(state: s, mode: mode)
+                            if let chip = s.chip() { TebyanCardChip(text: chip) }
+                        }
                         TebyanLiveButtons(state: s, mode: mode)
                     }
                     .liveTypeCap()
                     .liveDirection(english: s.english)
                 }
             } compactLeading: {
-                TebyanLiveGlyph(mode: mode, plain: true).accessibilityLabel(Text(verbatim: s.spoken(mode)))
+                TebyanCardCompactLeading(mode: mode).accessibilityLabel(Text(verbatim: s.spoken(mode)))
             } compactTrailing: {
-                TebyanLiveClock(state: s, mode: mode).font(.caption.weight(.semibold)).frame(maxWidth: 48)
+                TebyanCardCompactTrailing(state: s, mode: mode)
                     .liveDirection(english: s.english)
             } minimal: {
-                TebyanLiveGlyph(mode: mode, plain: true).accessibilityLabel(Text(verbatim: s.spoken(mode)))
+                TebyanCardMinimal(mode: mode).accessibilityLabel(Text(verbatim: s.spoken(mode)))
             }
             .keylineTint(TebyanPalette.gold)
             .widgetURL(home)
@@ -291,123 +293,16 @@ struct TebyanListenLiveActivity: Widget {
     }
 }
 
-/// Counts down by itself while it plays; stands still on pause; says so when the clip is over or the card is old.
 @available(iOS 16.2, *)
-private struct TebyanLiveClock: View {
+private struct TebyanLiveCardView: View {
     let state: TebyanListenState
     let mode: TebyanListenState.Mode
     @Environment(\.isLuminanceReduced) private var dimmed
 
     var body: some View {
-        Group {
-            switch mode {
-            case .playing:
-                let now = Date()   // one reading of the clock: a range whose start has passed its end would trap
-                if state.end > now {
-                    Text(timerInterval: now...state.end, pauseTime: nil, countsDown: true, showsHours: state.duration >= 3600)
-                        .monospacedDigit().multilineTextAlignment(.trailing)
-                } else {
-                    Image(systemName: "checkmark.circle.fill")
-                }
-            case .paused:
-                Text(verbatim: TebyanListenState.clock(state.remaining())).liveNumeric().multilineTextAlignment(.trailing)
-            case .finished:
-                Image(systemName: "checkmark.circle.fill")
-            case .stale:
-                Image(systemName: "clock.badge.exclamationmark")
-            }
+        TebyanCardBody(state: state, mode: mode, dimmed: dimmed, spoken: state.spoken(mode)) { action in
+            TebyanLiveControl(action: action, state: state, mode: mode)
         }
-        .foregroundStyle(LiveDim.color(.white, dimmed))
-        .liveTypeCap()
-        .environment(\.layoutDirection, .leftToRight)
-        .environment(\.locale, Locale(identifier: "en_US_POSIX"))
-    }
-}
-
-@available(iOS 16.2, *)
-private struct TebyanLiveBar: View {
-    let state: TebyanListenState
-    let mode: TebyanListenState.Mode
-    @Environment(\.isLuminanceReduced) private var dimmed
-
-    var body: some View {
-        let now = Date()
-        Group {
-            switch mode {
-            case .playing where state.end > state.start && state.end > now:
-                ProgressView(timerInterval: state.start...state.end, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-            case .paused:
-                ProgressView(value: state.fraction())
-            default:
-                EmptyView()
-            }
-        }
-        .progressViewStyle(.linear)
-        .tint(LiveDim.color(TebyanPalette.gold, dimmed))
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)   // the time left is in the card's one spoken sentence
-    }
-}
-
-@available(iOS 16.2, *)
-private struct TebyanLiveGlyph: View {
-    let mode: TebyanListenState.Mode
-    var plain = false
-    @Environment(\.isLuminanceReduced) private var dimmed
-
-    var body: some View {
-        ZStack {
-            if !plain { Circle().fill(Color.white.opacity(dimmed ? 0.08 : 0.14)) }
-            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(LiveDim.color(TebyanPalette.gold, dimmed))
-        }
-    }
-    private var symbol: String {
-        switch mode {
-        case .playing: return "waveform"
-        case .paused: return "pause.fill"
-        case .finished: return "checkmark.circle.fill"
-        case .stale: return "clock.badge.exclamationmark"
-        }
-    }
-}
-
-/// The public category and the app's name; the category is hidden while the phone is locked.
-@available(iOS 16.2, *)
-private struct TebyanLiveDetail: View {
-    let state: TebyanListenState
-    let mode: TebyanListenState.Mode
-    var body: some View {
-        Text(verbatim: state.detail(mode)).font(.caption).foregroundStyle(LiveInk.secondary).lineLimit(1).privacySensitive()
-    }
-}
-
-@available(iOS 16.2, *)
-private struct TebyanLiveCard: View {
-    let state: TebyanListenState
-    let mode: TebyanListenState.Mode
-    @Environment(\.dynamicTypeSize) private var type
-    @Environment(\.isLuminanceReduced) private var dimmed
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .center, spacing: 12) {
-                    TebyanLiveGlyph(mode: mode).frame(width: 40, height: 40)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: state.title()).font(.caption.weight(.semibold)).foregroundStyle(LiveDim.color(TebyanPalette.gold, dimmed))
-                        Text(verbatim: state.line(mode)).font(.headline).foregroundStyle(.white)
-                            .lineLimit(type.isAccessibilitySize ? 3 : 2).fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    TebyanLiveClock(state: state, mode: mode).font(.title3.weight(.bold)).frame(minWidth: 52, alignment: .trailing)
-                }
-                TebyanLiveBar(state: state, mode: mode).frame(height: 6)
-                if !type.isAccessibilitySize { TebyanLiveDetail(state: state, mode: mode) }
-            }
-            .liveSpoken(state.spoken(mode))
-            TebyanLiveButtons(state: state, mode: mode)
-        }
-        .padding(16)
         .liveTypeCap()
         .liveDirection(english: state.english)
         .background(dimmed ? AnyShapeStyle(Color.black) : AnyShapeStyle(TebyanPalette.field))
@@ -416,91 +311,62 @@ private struct TebyanLiveCard: View {
     }
 }
 
-/// Apple Watch Smart Stack and CarPlay: the time left (or that it is over) and nothing else.
+/// Apple Watch Smart Stack and CarPlay: the time (when there is one) and the line.
 @available(iOS 16.2, *)
-private struct TebyanLiveSmall: View {
+private struct TebyanLiveSmallView: View {
     let state: TebyanListenState
     let mode: TebyanListenState.Mode
     @Environment(\.isLuminanceReduced) private var dimmed
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                TebyanLiveGlyph(mode: mode, plain: true)
-                Spacer(minLength: 4)
-                TebyanLiveClock(state: state, mode: mode).font(.headline.weight(.bold))
-            }
-            Text(verbatim: state.line(mode)).font(.footnote.weight(.semibold)).foregroundStyle(.white)
-                .lineLimit(2).minimumScaleFactor(0.7)
-        }
-        .padding(10)
-        .liveTypeCap()
-        .liveDirection(english: state.english)
-        .liveSpoken(state.spoken(mode))
-        .activityBackgroundTint(LiveDim.background(TebyanPalette.night, dimmed))
-        .activitySystemActionForegroundColor(TebyanPalette.gold)
+        TebyanCardSmall(state: state, mode: mode)
+            .liveTypeCap()
+            .liveDirection(english: state.english)
+            .liveSpoken(state.spoken(mode))
+            .activityBackgroundTint(LiveDim.background(TebyanPalette.night, dimmed))
+            .activitySystemActionForegroundColor(TebyanPalette.gold)
     }
 }
 
 /// iOS 17+. While a clip is loaded: «إيقاف مؤقت / تشغيل», «+15» and «إخفاء». They steer a clip the person already started and
-/// never start one. After the clip: «اسأل» (the Ask screen) and «إخفاء». An old card: «افتح» and «إخفاء».
+/// never start one. While something is being made, after the clip, once the answer is ready, or when the card is old: «افتح» or
+/// «اسأل», and «إخفاء».
 @available(iOS 16.2, *)
 private struct TebyanLiveButtons: View {
     let state: TebyanListenState
     let mode: TebyanListenState.Mode
-    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(TebyanCardAction.actions(for: mode).enumerated()), id: \.offset) { _, action in
+                TebyanLiveControl(action: action, state: state, mode: mode)
+            }
+        }
+    }
+}
+
+/// One button: the person's own tap. The label is the shared picture; the behaviour is an intent (the app runs it) or a link.
+@available(iOS 16.2, *)
+private struct TebyanLiveControl: View {
+    let action: TebyanCardAction
+    let state: TebyanListenState
+    let mode: TebyanListenState.Mode
     @Environment(\.isLuminanceReduced) private var dimmed
 
     var body: some View {
         if #available(iOS 17.0, *) {
-            HStack(spacing: 8) {
-                switch mode {
-                case .playing, .paused:
-                    Button(intent: ToggleTebyanLiveActivityIntent()) {
-                        label(mode == .playing ? (state.english ? "Pause" : "إيقاف مؤقت") : (state.english ? "Play" : "تشغيل"),
-                              mode == .playing ? "pause.fill" : "play.fill")
-                            .foregroundStyle(dimmed ? Color.white : TebyanPalette.night)
-                            .background(dimmed ? Color.white.opacity(0.16) : TebyanPalette.gold, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    Button(intent: SkipTebyanLiveActivityIntent()) {
-                        label(state.english ? "+15 s" : "+15 ث", "goforward.15").foregroundStyle(.white).background(Color.white.opacity(0.16), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
+            let label = TebyanActionLabel(action: action, mode: mode, english: state.english, dimmed: dimmed)
+            switch action {
+            case .toggle:
+                Button(intent: ToggleTebyanLiveActivityIntent()) { label }.buttonStyle(.plain)
+            case .skip:
+                Button(intent: SkipTebyanLiveActivityIntent()) { label }.buttonStyle(.plain)
                     .accessibilityLabel(Text(verbatim: state.english ? "Forward 15 seconds" : "تقديم 15 ثانية"))
-                case .finished:
-                    Link(destination: TebyanLink.url(destination: "ask")) {
-                        label(state.english ? "Ask" : "اسأل", "questionmark.bubble.fill")
-                            .foregroundStyle(dimmed ? Color.white : TebyanPalette.night)
-                            .background(dimmed ? Color.white.opacity(0.16) : TebyanPalette.gold, in: Capsule())
-                    }
-                case .stale:
-                    Link(destination: TebyanLink.url(destination: "qawlfasl")) {
-                        label(state.english ? "Open" : "افتح", "arrow.up.forward.app")
-                            .foregroundStyle(dimmed ? Color.white : TebyanPalette.night)
-                            .background(dimmed ? Color.white.opacity(0.16) : TebyanPalette.gold, in: Capsule())
-                    }
-                }
-                Button(intent: HideTebyanLiveActivityIntent()) {
-                    label(state.english ? "Hide" : "إخفاء", "eye.slash").foregroundStyle(.white).background(Color.white.opacity(0.16), in: Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-            .font(.caption.weight(.semibold))
-        }
-    }
-
-    /// At the largest text sizes the words give way to the icons (still spoken).
-    @ViewBuilder private func label(_ title: String, _ symbol: String) -> some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                Image(systemName: symbol).accessibilityLabel(Text(verbatim: title))
-            } else {
-                Label(title, systemImage: symbol).labelStyle(.titleAndIcon).lineLimit(1).minimumScaleFactor(0.8)
+            case .hide:
+                Button(intent: HideTebyanLiveActivityIntent()) { label }.buttonStyle(.plain)
+            case .ask, .open:
+                Link(destination: tebyanHome(state, mode)) { label }
             }
         }
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity)
     }
 }
 #endif

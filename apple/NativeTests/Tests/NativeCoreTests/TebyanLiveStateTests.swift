@@ -128,7 +128,7 @@ final class TebyanLiveStateTests: XCTestCase {
     func testContractFixtureDecodesAndAnOlderCardWasPlaying() throws {
         let fx = try fixture()
         let decoder = JSONDecoder()
-        for name in ["playing", "paused", "finished", "legacyPlaying"] {
+        for name in ["playing", "paused", "finished", "legacyPlaying", "preparingAudio", "preparingAnswer", "answerReady", "playingWithChip"] {
             let data = try JSONSerialization.data(withJSONObject: fx[name]!)
             let s = try decoder.decode(TebyanListenState.self, from: data)
             XCTAssertEqual(s.phase.rawValue, (fx[name] as! [String: Any])["phase"] as? String ?? "playing", name)
@@ -137,6 +137,10 @@ final class TebyanLiveStateTests: XCTestCase {
         XCTAssertEqual(legacy.position, 0)
         let allowed = Set(fx["allowedKeys"] as! [String])
         let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(legacy)) as! [String: Any]
-        XCTAssertEqual(Set(encoded.keys), allowed, "adding or renaming a field breaks this on purpose: update the fixture and the widget together")
+        XCTAssertEqual(Set(encoded.keys), allowed.subtracting(Set(fx["optionalKeys"] as! [String])), "adding or renaming a field breaks this on purpose: update the fixture and the widget together")
+        // The chip is the only optional key, and it round-trips.
+        let chip = try decoder.decode(TebyanListenState.self, from: JSONSerialization.data(withJSONObject: fx["playingWithChip"]!))
+        XCTAssertEqual(chip.more, 1)
+        XCTAssertEqual(Set((try JSONSerialization.jsonObject(with: JSONEncoder().encode(chip)) as! [String: Any]).keys), allowed)
     }
 }
