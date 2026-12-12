@@ -36,6 +36,7 @@ test('the Lock Screen views draw nothing but the card state, and mark the catego
   const widget = read('apple/ios/App/TebyanWidgets/TebyanWidgets.swift');
   const live = widget.slice(widget.indexOf('// MARK: - Live Activity: an answer being read aloud'));
   assert.doesNotMatch(live, /\.question\b|QawlQuestion|\.summary\b|\.answerText/);
+  assert.doesNotMatch(live, /"0:00"|clock\(0\)/, 'a finished or stale card is a mark, never a frozen 0:00');
   assert.match(live, /privacySensitive\(\)/);
   assert.match(live, /isLuminanceReduced/);
   assert.match(live, /context\.isStale/);
@@ -65,7 +66,8 @@ test('there is no server side to the card: no live-activity route or token store
 
 test('the buttons steer a clip and never start one; audio mode is declared for the Lock Screen controls', () => {
   const intents = read('apple/ios/App/Shared/TebyanAskIntent.swift');
-  assert.match(intents, /struct ToggleTebyanLiveActivityIntent: LiveActivityIntent/);
+  assert.match(intents, /struct ToggleTebyanLiveActivityIntent: AudioPlaybackIntent, LiveActivityIntent/);
+  assert.doesNotMatch(intents, /struct (Skip|Hide)TebyanLiveActivityIntent: AudioPlaybackIntent/, 'only the button that can start sound adopts it');
   assert.match(intents, /struct SkipTebyanLiveActivityIntent: LiveActivityIntent/);
   assert.match(intents, /struct HideTebyanLiveActivityIntent: LiveActivityIntent/);
   const voice = read('apple/ios/App/App/Screens/AnswerExtras.swift');

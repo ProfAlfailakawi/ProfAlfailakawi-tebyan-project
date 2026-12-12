@@ -50,9 +50,10 @@ struct OpenExplainTebyanIntent: AppIntent {
 #if os(iOS)
 /// The buttons of the read-aloud card. Each is the person's own tap on a clip they started; none starts a clip. The app runs
 /// them (a Live Activity intent runs in the app's process); the extension compiles an empty body. When the clip's player is
-/// gone (the app was killed) a button can obey nothing, so it ends the card.
+/// gone (the app was killed) a button can obey nothing, so it ends the card. Play/pause also adopts `AudioPlaybackIntent`
+/// (iOS 17), which tells the system the intent plays audio; skip and hide never start sound, so they do not.
 @available(iOS 17.0, *)
-struct ToggleTebyanLiveActivityIntent: LiveActivityIntent {
+struct ToggleTebyanLiveActivityIntent: AudioPlaybackIntent, LiveActivityIntent {
     static var title: LocalizedStringResource = "إيقاف الاستماع مؤقتاً أو متابعته"
     static var description = IntentDescription("يوقف قراءة الجواب مؤقتاً أو يتابعها، من شاشة القفل والجزيرة التفاعلية.")
     static var isDiscoverable = false

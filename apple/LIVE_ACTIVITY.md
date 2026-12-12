@@ -41,6 +41,8 @@ priority or relevance score, no alert, no wake route, no setup script, nothing i
 `tests/live-activity-tebyan.test.ts` pins this. The kit still hands the card a system update token; nobody sends it on.
 
 ## Audio in the background
+The play/pause button also adopts `AudioPlaybackIntent` (iOS 17), the system's marker for an intent that plays audio. Skip and hide never start sound, so they stay plain `LiveActivityIntent`s. Whether it lets a Lock Screen press resume a suspended app has to be tried on a device; nothing here depends on it.
+
 `UIBackgroundModes` now lists `audio`. Without it a clip stops as soon as the app leaves the screen, and the card's
 buttons could not resume it from the Lock Screen. It is the only reason for the mode: the app plays a clip only when the
 person presses the button. If App Review objects, remove the mode: the card then works while the app is open.
