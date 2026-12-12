@@ -8,6 +8,7 @@ const { createDeleteAccountHandler } = require("./accountDeletion");
 const { createReportRippleHandler, createListRippleReportsHandler, isAdminToken, OWNER_UID } = require("./rippleModeration");
 const http2 = require("http2");
 const {
+    PUSH_COPY,
     createApnsSender,
     createPushService,
     createSubscribeNativeHandler,
@@ -297,8 +298,8 @@ const notifyAdminsOfReport = async () => {
     const services = await getModerationServices();
     if (!services || !apnsSender.configured()) return;
     await nativePush.sendToUsers(await nativePush.adminUids(services.firestore, OWNER_UID), {
-        title: "بلاغٌ جديد عن محتوى",
-        body: "وصل بلاغٌ عن فكرةٍ منشورة في «أثر الفراشة». راجِعه من لوحة الرسائل.",
+        title: PUSH_COPY.contentReport.title,
+        body: PUSH_COPY.contentReport.body,
         url: "/?tab=adminmessages",
         tag: "ripple-reports",
     });

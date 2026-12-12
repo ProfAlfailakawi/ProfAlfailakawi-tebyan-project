@@ -72,6 +72,17 @@ function apnsPayload(message) {
     });
 }
 
+/**
+ * Notification privacy: every push the server sends shows ONLY these fixed words.
+ * No user-written text (reply, admin message), no names, no titles. The full text
+ * stays in the app (ripple tab, admin inbox) behind login. Tap target/tag are separate.
+ */
+const PUSH_COPY = Object.freeze({
+    rippleReply: Object.freeze({ title: "وصل تفاعل جديد على فكرتك", body: "افتح تبيان لقراءته." }),
+    adminMessage: Object.freeze({ title: "رسالة من الإدارة", body: "افتح تبيان." }),
+    contentReport: Object.freeze({ title: "بلاغٌ جديد عن محتوى", body: "وصل بلاغٌ جديد. راجِعه من لوحة الرسائل." }),
+});
+
 const shortToken = (token) => `${String(token).slice(0, 6)}…`;
 
 /**
@@ -284,8 +295,8 @@ function createRippleReplyPushHandler({ push, getServices }) {
             const target = typeof p.authorId === "string" ? p.authorId : "";
             if (!target || target === user.uid || target === "anon") return res.json({ notified: false });
             const summary = await push.sendToUsers([target], {
-                title: "تفاعلٌ جديد مع فكرتك",
-                body: String(r.text || "أضاف أحدهم تطويرًا على فكرتك في تبيان.").slice(0, 140),
+                title: PUSH_COPY.rippleReply.title,
+                body: PUSH_COPY.rippleReply.body,
                 url: "/?tab=ripple",
                 tag: `ripple-${String(r.rootId || r.parentId)}`,
             });
@@ -311,7 +322,7 @@ function createAdminPushHandler({ push, getServices, isAdminToken }) {
         if (!user) return res.status(401).json({ error: "AUTH_REQUIRED" });
         try {
             if (!(await isAdminToken(services.firestore, user))) return res.status(403).json({ error: "FORBIDDEN" });
-            const summary = await push.sendToUsers([uid], { title: title.trim(), body: body.body || "", url: safeUrl(body.url), tag: "admin" });
+            const summary = await push.sendToUsers([uid], { title: PUSH_COPY.adminMessage.title, body: PUSH_COPY.adminMessage.body, url: safeUrl(body.url), tag: "admin" });
             return res.json(summary);
         } catch (_) {
             return res.status(500).json({ error: "PUSH_FAILED" });
@@ -327,6 +338,7 @@ module.exports = {
     apnsProviderToken,
     apnsPayload,
     safeUrl,
+    PUSH_COPY,
     createApnsSender,
     createPushService,
     createSubscribeNativeHandler,
