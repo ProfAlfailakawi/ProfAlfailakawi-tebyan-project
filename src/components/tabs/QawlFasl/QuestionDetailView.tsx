@@ -16,6 +16,7 @@ import { DnaStatusHeader, DnaStepper, DnaHubMap, DnaTimeline } from '../../dna/D
 import type { DnaStepState } from '../../dna/DnaKit';
 import { getAnswerTrust, formatArabicDate, getQawlAudience, qawlSayLabel, qawlReassurance } from '../../../lib/qawlTrust';
 import { hapticSuccess } from '../../../lib/nativeHaptics';
+import { bindAndroidAudioCommands, prepareAndroidAudioCard, publishAndroidAudioCard } from '../../../lib/native-audio-card';
 
 interface Props {
   questions: QawlFaslQuestion[];
@@ -42,6 +43,15 @@ export default function QuestionDetailView({ questions, onBack, questionId, onQu
   const [isQuickAudioLoading, setIsQuickAudioLoading] = useState(false);
   const [quickAudioError, setQuickAudioError] = useState<string | null>(null);
   const quickAudioRef = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    const audio = quickAudioRef.current;
+    if (!audio || !quickAudioUrl) return;
+    const unbind = bindAndroidAudioCommands(audio);
+    return () => {
+      publishAndroidAudioCard(audio, 'close');
+      unbind();
+    };
+  }, [quickAudioUrl]);
   // Display-only checklist for the practical steps (local UI state, never saved).
   const [doneSteps, setDoneSteps] = useState<number[]>([]);
   const reduceMotion = useReducedMotion();
@@ -92,6 +102,7 @@ export default function QuestionDetailView({ questions, onBack, questionId, onQu
   const handleQuickAudio = async () => {
     if (isQuickAudioLoading) return;
     setQuickAudioError(null);
+    prepareAndroidAudioCard();
 
     if (quickAudioUrl && quickAudioRef.current) {
       try {
@@ -320,7 +331,17 @@ export default function QuestionDetailView({ questions, onBack, questionId, onQu
                 </div>
                 <p className="text-ink-soft font-medium leading-[1.85] text-base md:text-xl">{question.quickSummary}</p>
                 {quickAudioUrl && (
-                  <audio ref={quickAudioRef} controls className="w-full mt-5" src={quickAudioUrl}>
+                  <audio
+                    ref={quickAudioRef}
+                    controls
+                    className="w-full mt-5"
+                    src={quickAudioUrl}
+                    onPlay={(event) => publishAndroidAudioCard(event.currentTarget, 'state', true)}
+                    onPause={(event) => publishAndroidAudioCard(event.currentTarget, 'state', true)}
+                    onLoadedMetadata={(event) => publishAndroidAudioCard(event.currentTarget, 'state', true)}
+                    onTimeUpdate={(event) => publishAndroidAudioCard(event.currentTarget)}
+                    onEnded={(event) => publishAndroidAudioCard(event.currentTarget, 'end')}
+                  >
                     المتصفح لا يدعم تشغيل الصوت.
                   </audio>
                 )}
