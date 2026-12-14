@@ -13,7 +13,7 @@ import SwiftUI
 struct TebyanMacApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var delegate
     private let model = ShellModel.shared
-    @AppStorage(TebyanMacApp.menuBarKey) private var showsMenuBar = true
+    @State private var showsMenuBar = UserDefaults.standard.object(forKey: TebyanMacApp.menuBarKey) as? Bool ?? true
     static let menuBarKey = "tebyan.mac.menuBarToday"
 
     init() {
