@@ -5,6 +5,8 @@
 	};
 	objectVersion = 60;
 	objects = {
+		EB8709D113E28F1E53D1F9E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2A9825C5AE9C68839E070C64 /* Assets.xcassets */; };
+		2A9825C5AE9C68839E070C64 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 
 /* Begin PBXBuildFile section */
 		59B893FB73AB644F01D1F35E /* MacMenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4CBEF9CC019F846A63CC61 /* MacMenuBar.swift */; };
@@ -197,6 +199,7 @@
 		84B57C16D4D15523458E0CFB /* root */ = {
 			isa = PBXGroup;
 			children = (
+				2A9825C5AE9C68839E070C64 /* Assets.xcassets */,
 				3F27FC21493AB60A35291CCD /* TebyanMac */,
 				0E977744EB071030A2268404 /* Shared with iOS */,
 				FEA34AD3D87AE058266D1B49 /* Products */,
@@ -261,6 +264,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EB8709D113E28F1E53D1F9E6 /* Assets.xcassets in Resources */,
 				3145D19A7CC3DB2B5C72C0D7 /* AppIcon.icns in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -349,7 +353,7 @@
 		};
 		507FDEAA788B1ED4FBC66D77 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			buildSettings = {
+			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = TebyanMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -373,7 +377,7 @@
 		};
 		38BD595834DCBC71EE8B95CE /* Release */ = {
 			isa = XCBuildConfiguration;
-			buildSettings = {
+			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = TebyanMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
