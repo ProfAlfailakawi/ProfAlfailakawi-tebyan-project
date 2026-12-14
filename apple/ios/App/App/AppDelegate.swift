@@ -9,6 +9,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         if #available(iOS 17.0, *) { try? Tips.configure() }
+        TebyanWatchLink.shared.activate()
         // Override point for customization after application launch.
         ShellNotifications.registerCategories()
         // A read-aloud card left by a killed run goes now, before anything can play (not when the library loads, which a link
