@@ -211,6 +211,11 @@ final class ShellModel: ObservableObject {
 
     /// A Spotlight result (a destination or an answer), or a page continued from another device (Handoff).
     static func handle(activity: NSUserActivity) -> Bool {
+        if activity.activityType == "com.dralfailakawi.tebyan.ios.watch.open" {
+            guard activity.userInfo?["route"] as? String == "mylibrary" else { return true }
+            shared.open("mylibrary")
+            return true
+        }
         if let id = KitSpotlight.routeID(from: activity) { return TebyanCompanion.shared.route(spotlightID: id) }
         // A universal link (Associated Domains «applinks:», see public/.well-known/apple-app-site-association).
         if activity.activityType == NSUserActivityTypeBrowsingWeb, let url = activity.webpageURL,

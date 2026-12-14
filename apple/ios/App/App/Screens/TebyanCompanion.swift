@@ -61,6 +61,7 @@ final class TebyanCompanion {
 
     /// «مكتبتي» was read: its saved Qawl Fasl answers become Spotlight entries of their own («saved#<id>»).
     func updateSaved(items: [LibraryItem], english: Bool) {
+        TebyanWatchLink.shared.updateSavedCount(items.count)
         let cards = TSystemIndex.saved(items, library: QawlData.shared.questions.isEmpty ? lastQuestions : QawlData.shared.questions)
         let entries = cards.map { Self.entry($0, prefix: "saved") }
         guard entries != indexedSaved else { return }
@@ -75,6 +76,7 @@ final class TebyanCompanion {
     func clearPersonal() {
         indexedSaved = []
         savedIDs = []
+        TebyanWatchLink.shared.clearPersonalReading()
         KitSpotlight.clear(domain: Self.savedDomain)
         if !lastQuestions.isEmpty { index(lastQuestions, english: lastEnglish) }
     }

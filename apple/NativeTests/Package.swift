@@ -10,6 +10,9 @@ let package = Package(
     targets: [
         .target(name: "NativeKit", path: "Sources/NativeKit"),
         .target(name: "TebyanLogic", path: "Sources/TebyanLogic"),
+        // The Watch's count-only snapshot builder is tested from the same sources that ship.
+        .target(name: "TebyanWrist", path: "Sources/TebyanWrist"),
+        .testTarget(name: "TebyanWristTests", dependencies: ["TebyanWrist"], path: "Tests/TebyanWristTests"),
         // The Mac app's navigation rule (apple/macos/MacNavigationPolicy.swift), Foundation only.
         .target(name: "TebyanMac", path: "Sources/TebyanMac"),
         // The Lock Screen card (waiting, reading, ready): the kit's files, the state, the card's pictures and its calm rules as ONE module
