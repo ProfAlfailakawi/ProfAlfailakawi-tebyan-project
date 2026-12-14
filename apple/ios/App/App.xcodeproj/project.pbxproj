@@ -79,6 +79,7 @@
 		83CA2AB978D74E4E47E347B6 /* TebyanData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A378BEC43F5B9DCF80E651BD /* TebyanData.swift */; };
 		8455493765198869272595B3 /* TebyanBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */; };
 		846FAD339CE3BF099958FF92 /* TebyanWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38429AF3B1C462B060980185 /* TebyanWatchApp.swift */; };
+		D4383AFDD1615B5994F940C4 /* TebyanActionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B9D2490F45980D447287EBA /* TebyanActionIntent.swift */; };
 		84941A4996060C2C5409D303 /* QawlDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43DB1EDE97213E1F424A41E6 /* QawlDetail.swift */; };
 		84DA826C63D423C25A7F3167 /* KitTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4CD13E3F6DFE12DE6CFCBA /* KitTheme.swift */; };
 		86D30DF76E7B668470880263 /* TebyanSharePass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77BFDC3002C40953A9C31B4 /* TebyanSharePass.swift */; };
@@ -222,6 +223,7 @@
 		35B670507E7F71885FF21DC6 /* TebyanWatchLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanWatchLink.swift; sourceTree = "<group>"; };
 		37B59BA5E399D61410EB7B97 /* TebyanWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TebyanWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		38429AF3B1C462B060980185 /* TebyanWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanWatchApp.swift; sourceTree = "<group>"; };
+		0B9D2490F45980D447287EBA /* TebyanActionIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanActionIntent.swift; sourceTree = "<group>"; };
 		38E4C5F79F7BBB32B7DB7E19 /* LiveKitCelebration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveKitCelebration.swift; sourceTree = "<group>"; };
 		3D29CCA86EC1A27870DCC461 /* WatchKitTheme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchKitTheme.swift; sourceTree = "<group>"; };
 		3E1809B42F742304B9AA6FBF /* TebyanLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanLogic.swift; sourceTree = "<group>"; };
@@ -415,6 +417,7 @@
 			isa = PBXGroup;
 			children = (
 				38429AF3B1C462B060980185 /* TebyanWatchApp.swift */,
+				0B9D2490F45980D447287EBA /* TebyanActionIntent.swift */,
 				DB82691BC6FBD3F82D59BFAD /* TebyanWatchViews.swift */,
 				AD35CEB199254B3F0811B256 /* Assets.xcassets */,
 				74285FAFC57FC6D385FC3731 /* InfoPlist.strings */,
@@ -937,6 +940,7 @@
 				6E1E4BD23CB0C2F1F12E6E68 /* TebyanWatchText.swift in Sources */,
 				D6A697BB832795842B3DEC2D /* TebyanWristReading.swift in Sources */,
 				846FAD339CE3BF099958FF92 /* TebyanWatchApp.swift in Sources */,
+				D4383AFDD1615B5994F940C4 /* TebyanActionIntent.swift in Sources */,
 				9FB65BF390D89743F40E22DC /* TebyanWatchViews.swift in Sources */,
 				2DDB5DD5F4CA9ED670CDDD1B /* TebyanWatchStyle.swift in Sources */,
 			);
