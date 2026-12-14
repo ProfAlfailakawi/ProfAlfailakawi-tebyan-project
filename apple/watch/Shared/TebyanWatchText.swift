@@ -37,4 +37,27 @@ enum TebyanWatchText {
     static func stackDescription(arabic: Bool) -> String {
         arabic ? "عدد إجاباتك المحفوظة على الساعة." : "Your saved answer count on your wrist."
     }
+
+    // The player: the iPhone reads the answer aloud, the watch only sends its buttons.
+    static func playerTitle(arabic: Bool) -> String { arabic ? "يُقرأ على الآيفون" : "Playing on iPhone" }
+    static func preparing(arabic: Bool) -> String { arabic ? "يُجهَّز الصوت…" : "Preparing audio…" }
+    static func finished(arabic: Bool) -> String { arabic ? "انتهت القراءة" : "Finished" }
+    static func play(arabic: Bool) -> String { arabic ? "تشغيل" : "Play" }
+    static func pause(arabic: Bool) -> String { arabic ? "إيقاف مؤقت" : "Pause" }
+    static func back(arabic: Bool) -> String { arabic ? "رجوع 15 ثانية" : "Back 15 seconds" }
+    static func forward(arabic: Bool) -> String { arabic ? "تقديم 15 ثانية" : "Forward 15 seconds" }
+    static func sleepTitle(arabic: Bool) -> String { arabic ? "مؤقت الإيقاف" : "Sleep timer" }
+    static func sleepOff(arabic: Bool) -> String { arabic ? "بلا مؤقت" : "Off" }
+    static func sleepChoice(_ minutes: Int, arabic: Bool) -> String {
+        if minutes <= 0 { return sleepOff(arabic: arabic) }
+        return arabic ? "بعد \(minutes) دقيقة" : "After \(minutes) min"
+    }
+    static func sleepUntil(arabic: Bool) -> String { arabic ? "يتوقف" : "Stops" }
+    static func needsPhone(arabic: Bool) -> String {
+        arabic ? "قرّب الآيفون وافتح تبيان لتعمل الأزرار." : "Keep iPhone near with Tebyan open to use the buttons."
+    }
+    static func clock(_ seconds: TimeInterval) -> String {
+        let s = max(Int(seconds.rounded(.down)), 0)
+        return String(format: "%d:%02d", s / 60, s % 60)
+    }
 }

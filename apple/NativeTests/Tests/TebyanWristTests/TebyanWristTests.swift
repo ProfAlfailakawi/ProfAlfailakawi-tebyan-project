@@ -39,4 +39,47 @@ final class TebyanWristTests: XCTestCase {
         XCTAssertEqual(try WatchGuard.violations(under: [watch, kit, phoneLink, reading]), [])
         XCTAssertEqual(try WatchGuard.deviceCallSites(under: [watch, kit]), ["WatchKitHapticPlayer.swift": 1])
     }
+
+    func testThePlayerCrossesAsPhaseAndTimesOnly() throws {
+        let player = TebyanWristReading.Player(phase: .playing, since: now, position: 12.4, duration: 95,
+                                               sleepAt: now.addingTimeInterval(600))
+        let snapshot = TebyanWristReading.snapshot(savedCount: 3, player: player, readAt: now, sentAt: now, zone: zone)
+        XCTAssertEqual(snapshot.items.count, 3)
+        let back = try XCTUnwrap(TebyanWristReading.player(in: snapshot))
+        XCTAssertEqual(back.phase, .playing)
+        XCTAssertEqual(back.position, 12)
+        XCTAssertEqual(back.duration, 95)
+        XCTAssertEqual(back.sleepAt, now.addingTimeInterval(600))
+        let item = try XCTUnwrap(snapshot.items.first { $0.id == TebyanWristReading.playerID })
+        XCTAssertEqual(item.title, "")
+        XCTAssertEqual(item.place, "")
+    }
+
+    func testNoPlayerMeansNothingOnTheWristAndAPastSleepTimerIsDropped() {
+        let none = TebyanWristReading.snapshot(savedCount: 3, readAt: now, sentAt: now, zone: zone)
+        XCTAssertNil(TebyanWristReading.player(in: none))
+        let paused = TebyanWristReading.Player(phase: .paused, since: now, position: 5, duration: 30, sleepAt: now.addingTimeInterval(-1))
+        let snapshot = TebyanWristReading.snapshot(savedCount: 3, player: paused, readAt: now, sentAt: now, zone: zone)
+        XCTAssertNil(TebyanWristReading.player(in: snapshot)?.sleepAt)
+        XCTAssertEqual(TebyanWristReading.player(in: snapshot)?.phase, .paused)
+    }
+
+    func testDoneTapsOnlyWhenTheAudioIsReadyAfterALongWait() {
+        let waiting = TebyanWristReading.Player(phase: .preparing, since: now)
+        let playing = TebyanWristReading.Player(phase: .playing, since: now.addingTimeInterval(20), duration: 40)
+        XCTAssertNotNil(TebyanWristReading.readyAfterWait(before: waiting, after: playing, now: now.addingTimeInterval(20)))
+        XCTAssertNil(TebyanWristReading.readyAfterWait(before: waiting, after: playing, now: now.addingTimeInterval(3)))
+        XCTAssertNil(TebyanWristReading.readyAfterWait(before: playing, after: playing, now: now.addingTimeInterval(30)))
+        XCTAssertNil(TebyanWristReading.readyAfterWait(before: waiting, after: nil, now: now.addingTimeInterval(30)))
+    }
+
+    func testTheWatchCanSendOnlyThePlayersOwnButtons() {
+        for command in [TebyanWristCommand.toggle, .skip(seconds: 15), .skip(seconds: -15), .sleep(minutes: 10), .sleep(minutes: 0)] {
+            XCTAssertEqual(TebyanWristCommand.from(command.message), command)
+        }
+        XCTAssertNil(TebyanWristCommand.from(["tebyan.command": "skip", "tebyan.value": 600]))
+        XCTAssertNil(TebyanWristCommand.from(["tebyan.command": "sleep", "tebyan.value": 7]))
+        XCTAssertNil(TebyanWristCommand.from(["tebyan.command": "ask", "tebyan.value": 1]))
+        XCTAssertNil(TebyanWristCommand.from([:]))
+    }
 }
