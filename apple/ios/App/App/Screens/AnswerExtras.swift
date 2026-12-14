@@ -65,6 +65,8 @@ struct TAudioAnswer: Decodable {
 protocol TebyanLiveTransport: AnyObject {
     func liveTogglePause()
     func liveSkip(_ seconds: TimeInterval)
+    /// The watch's sleep timer ran out: the clip stops as if «إيقاف» were pressed.
+    func liveStop()
 }
 
 @MainActor
@@ -96,9 +98,11 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
         KitHaptics.tap()
         if let data = prepared { play(data, category: category, highRisk: highRisk); return }
         phase = .preparing
+        watch()
         task = Task {
             do {
                 guard try await gate.ensure() else {
+                    defer { watch() }
                     phase = .failed(KitConfig.say("لم يُرسَل شيء. القراءة بصوت تحتاج موافقتك على مشاركة نص الجواب مع الذكاء الاصطناعي.",
                                                   "Nothing was sent. Reading aloud needs your agreement to share the answer text with the AI."))
                     return
@@ -113,8 +117,8 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
             } catch let e as KitError {
                 TebyanLive.shared.endPreparation()
                 guard e != .cancelled, !Task.isCancelled else { return }
-                phase = .failed(e.message); KitHaptics.error()
-            } catch { TebyanLive.shared.endPreparation(); phase = .failed(KitError.server(0, nil).message) }
+                phase = .failed(e.message); KitHaptics.error(); watch()
+            } catch { TebyanLive.shared.endPreparation(); phase = .failed(KitError.server(0, nil).message); watch() }
         }
     }
 
@@ -135,10 +139,12 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
             TebyanLive.shared.transport = self
             TebyanLive.shared.begin()
             publish(.playing)
+            watch()
         } catch {
             prepared = nil   // a clip the device cannot play is not kept
             phase = .failed(KitConfig.say("تعذّر تشغيل الصوت على هذا الجهاز. أعد المحاولة.", "The audio could not be played on this device. Try again."))
             KitHaptics.error()
+            watch()
         }
     }
 
@@ -185,6 +191,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
         p.pause()
         phase = .paused
         publish(.paused)
+        watch()
     }
 
     func resume() {
@@ -195,6 +202,7 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
         guard p.play() else { stop(); return }
         phase = .playing
         publish(.playing)
+        watch()
     }
 
     /// «تقديم 15 ثانية». Past the end it is the end.
@@ -204,6 +212,23 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
         if target >= p.duration - 0.05 { finished(); return }
         p.currentTime = max(0, target)
         publish(phase == .paused ? .paused : .playing)
+        watch()
+    }
+
+    func liveStop() { stop() }
+
+    /// The watch shows what this button is doing: only the phase, position and length, never the question or the answer.
+    private func watch() {
+        #if os(iOS)
+        let link = TebyanWatchLink.shared
+        switch phase {
+        case .preparing: link.playerPreparing()
+        case .playing, .paused:
+            guard let p = player else { link.endPlayer(); return }
+            link.playerState(playing: phase == .playing, position: p.currentTime, duration: p.duration)
+        case .idle, .failed: link.endPlayer()
+        }
+        #endif
     }
 
     func stop() {
@@ -220,11 +245,13 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         #endif
         phase = .idle
+        watch()
     }
 
     /// The clip ran to its end: the card says so and stays a few minutes (it asks for the next question) instead of «0:00».
     private func finished() {
         let done = card(.finished)
+        let length = player?.duration ?? 0
         task?.cancel(); task = nil
         interruptionTokens.forEach { NotificationCenter.default.removeObserver($0) }; interruptionTokens = []
         player?.stop(); player = nil
@@ -234,6 +261,11 @@ final class AnswerVoice: NSObject, ObservableObject, AVAudioPlayerDelegate, Teby
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         #endif
         phase = .idle
+        #if os(iOS)
+        TebyanWatchLink.shared.playerFinished(duration: length)
+        #else
+        _ = length
+        #endif
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
