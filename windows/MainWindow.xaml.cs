@@ -174,6 +174,9 @@ public sealed partial class MainWindow : Window
         AddShortcut(VirtualKey.R, VirtualKeyModifiers.Control, () => Web.CoreWebView2?.Reload());
         AddShortcut(VirtualKey.F, VirtualKeyModifiers.Control, () => _ = FindInPageAsync());
         AddShortcut(VirtualKey.P, VirtualKeyModifiers.Control, () => _ = Web.CoreWebView2?.ExecuteScriptAsync("window.print()"));
+        AddShortcut(VirtualKey.Add, VirtualKeyModifiers.Control, ZoomIn);
+        AddShortcut(VirtualKey.Subtract, VirtualKeyModifiers.Control, ZoomOut);
+        AddShortcut(VirtualKey.Number0, VirtualKeyModifiers.Control, () => Web.ZoomFactor = 1.0);
         AddShortcut(VirtualKey.Left, VirtualKeyModifiers.Menu, GoBack);
         AddShortcut(VirtualKey.Right, VirtualKeyModifiers.Menu, GoForward);
     }
@@ -217,14 +220,14 @@ public sealed partial class MainWindow : Window
         catch
         {
             LoadingOverlay.Visibility = Visibility.Collapsed;
-            ErrorOverlay.Visibility = Visibility.Visible;
+            SetErrorOverlayVisibility(Visibility.Visible);
         }
     }
 
     private void Core_NavigationStarting(CoreWebView2 sender, CoreWebView2NavigationStartingEventArgs args)
     {
         LoadingOverlay.Visibility = Visibility.Visible;
-        ErrorOverlay.Visibility = Visibility.Collapsed;
+        SetErrorOverlayVisibility(Visibility.Collapsed);
         if (!Uri.TryCreate(args.Uri, UriKind.Absolute, out var uri)) return;
         if (uri.Scheme == "about" && uri.AbsoluteUri.Equals("about:blank", StringComparison.OrdinalIgnoreCase)) return;
         if (uri.Scheme == "https" && uri.UserInfo.Length == 0 && _settings.IsInAppHost(uri.Host))
@@ -252,7 +255,7 @@ public sealed partial class MainWindow : Window
     private void Core_NavigationCompleted(CoreWebView2 sender, CoreWebView2NavigationCompletedEventArgs args)
     {
         LoadingOverlay.Visibility = Visibility.Collapsed;
-        ErrorOverlay.Visibility = args.IsSuccess ? Visibility.Collapsed : Visibility.Visible;
+        SetErrorOverlayVisibility(args.IsSuccess ? Visibility.Collapsed : Visibility.Visible);
 
         if (args.IsSuccess && !string.IsNullOrWhiteSpace(sender.DocumentTitle))
             Title = $"{sender.DocumentTitle} · {_settings.DisplayName}";
@@ -506,6 +509,12 @@ public sealed partial class MainWindow : Window
         var id = JsonSerializer.Serialize(tag);
         var script = $"(() => {{ const actions = window.__nativeNavActions || {{}}; const id = {id}; if (typeof actions.open === 'function') actions.open(id); else if (typeof actions.go === 'function') actions.go(id); else if (typeof actions.navigate === 'function') actions.navigate(id); }})()";
         await Web.CoreWebView2.ExecuteScriptAsync(script);
+    }
+
+    private void SetErrorOverlayVisibility(Visibility visibility)
+    {
+        ErrorOverlay.Visibility = visibility;
+        RefreshButton.Visibility = visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void Back_Click(object sender, RoutedEventArgs e) => GoBack();
