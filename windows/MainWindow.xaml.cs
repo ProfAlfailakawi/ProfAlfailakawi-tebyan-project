@@ -174,9 +174,6 @@ public sealed partial class MainWindow : Window
         AddShortcut(VirtualKey.R, VirtualKeyModifiers.Control, () => Web.CoreWebView2?.Reload());
         AddShortcut(VirtualKey.F, VirtualKeyModifiers.Control, () => _ = FindInPageAsync());
         AddShortcut(VirtualKey.P, VirtualKeyModifiers.Control, () => _ = Web.CoreWebView2?.ExecuteScriptAsync("window.print()"));
-        AddShortcut(VirtualKey.Add, VirtualKeyModifiers.Control, ZoomIn);
-        AddShortcut(VirtualKey.Subtract, VirtualKeyModifiers.Control, ZoomOut);
-        AddShortcut(VirtualKey.Number0, VirtualKeyModifiers.Control, () => Web.ZoomFactor = 1.0);
         AddShortcut(VirtualKey.Left, VirtualKeyModifiers.Menu, GoBack);
         AddShortcut(VirtualKey.Right, VirtualKeyModifiers.Menu, GoForward);
     }
