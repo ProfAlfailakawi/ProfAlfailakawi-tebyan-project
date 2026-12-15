@@ -231,7 +231,7 @@ private struct DuoPaneProbe: UIViewRepresentable {
 }
 #endif
 
-/// Refresh (⌘R on a keyboard) and «open on the web» in every native screen's bar.
+/// Refresh (⌘R on a keyboard) in every native screen's bar.
 struct TMenu: ToolbarContent {
     @Environment(\.tbEnglish) private var en
     var screen: TScreen
@@ -241,7 +241,6 @@ struct TMenu: ToolbarContent {
             Menu {
                 Button { refresh() } label: { Label(en ? "Refresh" : "تحديث", systemImage: "arrow.clockwise") }
                     .keyboardShortcut("r", modifiers: .command)
-                Button { TebyanNative.shared.forceWeb(screen.destination) } label: { Label(en ? "Open this screen on the web" : "افتح هذه الشاشة في الويب", systemImage: "safari") }
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel(en ? "More options" : "المزيد من الخيارات")
 #if canImport(UIKit) // Duo rail: the shell that defines these buttons is iPhone/iPad only
