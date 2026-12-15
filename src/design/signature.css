@@ -90,6 +90,8 @@ html.theme-dark .tg-door__key { color: var(--tb-primary-ink); }
 }
 [dir="ltr"] .tb-today, .tb-today[dir="ltr"] { padding: 6px 14px 6px 6px; }
 html.theme-dark .tb-today { --g: var(--gate-dark, var(--tb-primary)); }
+/* These wrappers group the mobile rows; on desktop their children keep the original inline flow. */
+.tb-today__copy, .tb-today__actions { display: contents; }
 .tb-today__label {
   display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
   font: 700 12px/1 var(--font-sans); color: var(--tbe-gold-ink);
@@ -111,4 +113,20 @@ html.theme-dark .tb-today { --g: var(--gate-dark, var(--tb-primary)); }
 .tb-today__x {
   display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
   border: 0; background: transparent; color: var(--tb-muted); cursor: pointer;
+}
+@media (max-width: 767px) {
+  .tb-today {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy copy" "quote actions";
+    align-items: center; justify-content: stretch; gap: 8px 13px; width: 100%; max-width: min(42rem, 100%);
+    padding: 8px 13px; border-radius: var(--tb-r-lg);
+  }
+  .tb-today__copy { display: flex; grid-area: copy; align-items: center; gap: 8px; min-width: 0; }
+  .tb-today__quote { grid-area: quote; width: 100%; }
+  .tb-today__actions { display: flex; grid-area: actions; align-items: center; gap: 8px; flex-shrink: 0; }
+  .tb-today__go { min-height: 44px; }
+  .tb-today__x { width: 44px; height: 44px; }
+}
+@media (max-width: 349px) {
+  .tb-today { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "quote" "actions"; }
+  .tb-today__actions { justify-content: space-between; }
 }

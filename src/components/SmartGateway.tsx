@@ -3227,38 +3227,42 @@ export const SmartGateway: React.FC<
             className="tb-today mx-auto mb-4"
             dir={language === "ar" ? "rtl" : "ltr"}
           >
-            <span className="tb-today__label">{language === "ar" ? "اليوم" : "Today"}</span>
-            <span className="tb-today__text">
-              {language === "ar" ? "وقفنا عند:" : "We stopped at:"}
-            </span>
+            <div className="tb-today__copy">
+              <span className="tb-today__label">{language === "ar" ? "اليوم" : "Today"}</span>
+              <span className="tb-today__text">
+                {language === "ar" ? "وقفنا عند:" : "We stopped at:"}
+              </span>
+            </div>
             <span className="tb-today__quote">
               «{normalizeFollowUpQuery(lastInteraction.query)}»
             </span>
-            <button
-              type="button"
-              onClick={() => {
-                const continuation =
-                  (language === "ar" ? "أكمل تحليل: " : "Continue analyzing: ") +
-                  normalizeFollowUpQuery(lastInteraction.query);
-                setSearchValue(continuation);
-                latestInputRef.current = continuation;
-                handleSubmit(undefined, continuation);
-              }}
-              className="tb-today__go"
-            >
-              <span className="inline-flex items-center gap-1.5"><Coffee className="w-3.5 h-3.5" aria-hidden="true" />{language === "ar" ? "نكمل؟" : "Continue?"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                localStorage.removeItem("tebyan_memory");
-                setLastInteraction(null);
-              }}
-              aria-label={language === "ar" ? "إخفاء" : "Dismiss"}
-              className="tb-today__x"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
+            <div className="tb-today__actions">
+              <button
+                type="button"
+                onClick={() => {
+                  const continuation =
+                    (language === "ar" ? "أكمل تحليل: " : "Continue analyzing: ") +
+                    normalizeFollowUpQuery(lastInteraction.query);
+                  setSearchValue(continuation);
+                  latestInputRef.current = continuation;
+                  handleSubmit(undefined, continuation);
+                }}
+                className="tb-today__go"
+              >
+                <span className="inline-flex items-center gap-1.5"><Coffee className="w-3.5 h-3.5" aria-hidden="true" />{language === "ar" ? "نكمل؟" : "Continue?"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.removeItem("tebyan_memory");
+                  setLastInteraction(null);
+                }}
+                aria-label={language === "ar" ? "إخفاء" : "Dismiss"}
+                className="tb-today__x"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
           </motion.div>
         )}
         {isHome && !hasSearched && !isThinking && !lastInteraction?.query && todayDoor && (
@@ -3270,14 +3274,18 @@ export const SmartGateway: React.FC<
             style={{ ["--gate" as any]: getServiceIdentity(todayDoor.id).accent, ["--gate-dark" as any]: getServiceIdentity(todayDoor.id).accentDark }}
             dir={language === "ar" ? "rtl" : "ltr"}
           >
-            <span className="tb-today__label">{language === "ar" ? "اليوم" : "Today"}</span>
-            <span className="tb-today__text">
-              {language === "ar" ? "بابك اليوم: " : "Today's door: "}
-              <strong>{getServiceLabel(todayDoor, language === "ar" ? "ar" : "en")}</strong>
-            </span>
-            <button type="button" className="tb-today__go" onClick={() => handleTabChange(todayDoor.id)}>
-              {language === "ar" ? "ادخل" : "Enter"}
-            </button>
+            <div className="tb-today__copy">
+              <span className="tb-today__label">{language === "ar" ? "اليوم" : "Today"}</span>
+              <span className="tb-today__text">
+                {language === "ar" ? "بابك اليوم: " : "Today's door: "}
+                <strong>{getServiceLabel(todayDoor, language === "ar" ? "ar" : "en")}</strong>
+              </span>
+            </div>
+            <div className="tb-today__actions">
+              <button type="button" className="tb-today__go" onClick={() => handleTabChange(todayDoor.id)}>
+                {language === "ar" ? "ادخل" : "Enter"}
+              </button>
+            </div>
           </motion.div>
         )}
 
