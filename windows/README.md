@@ -14,4 +14,6 @@ The Windows MSIX GitHub Actions workflow produces an unsigned x64 package for re
 
 Include Windows in the same feature change whenever Apple or Google behavior changes. Preserve app routes, role-based navigation, file selection, print commands, downloads, WebView popups, account access, and the device permissions enabled for this app. Authentication providers that reject embedded browsers need an approved system-browser flow. Verify each sign-in provider and each native-only feature on Windows before calling the app release-ready.
 
+Keep every Firebase Authentication `authDomain` used by sign-in and redirect fallback in `inAppHosts`; WebView2 cancels callback navigation for hosts omitted from that list.
+
 This is a native WinUI 3 desktop package, not a PWA. WebView2 hosts the existing service UI so its routes and shared data remain available. A successful package build does not certify feature parity. Before release, every capability offered by the Apple or Google app—including authentication, offline behavior, files/media, notifications, widgets, watch, and Live Activities—must have a tested Windows equivalent. Keep the pull request in draft until that audit and a Windows runtime check pass.
