@@ -166,3 +166,7 @@ npm run dev   # http://localhost:3000 عبر server.ts
 | بلاغ عن محتوى (للمالك) | بلاغٌ جديد عن محتوى | وصل بلاغٌ جديد. راجِعه من لوحة الرسائل. | `/?tab=adminmessages` | `ripple-reports` |
 
 الاختبارات: `tests/apns-push.test.ts` (قسم privacy).
+
+## Windows
+
+The native Windows desktop app uses WinUI 3 and MSIX. See [windows/README.md](windows/README.md) for build and release details.
