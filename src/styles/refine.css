@@ -202,7 +202,7 @@ main.tebyan-route-shell [class*="rounded-["][class*="shadow"] [class*="rounded-[
 .tebyan-service-directory section > div:first-child > span { margin-top: 0 !important; }
 
 /* ───────── 6) العناوين ───────── */
-.tebyan-service-group-title { font-size: 1.15rem !important; }
+.tebyan-service-group-title { font-family: var(--font-sans) !important; font-size: 1.15rem !important; }
 
 /* ───────── خدمات بهوية: شريط لون الخدمة على البطاقة ───────── */
 /* الرئيسية: «كل الخدمات» صار في الشريط السفلي، والرواق يليه مباشرة */
@@ -211,7 +211,7 @@ main.tebyan-route-shell [class*="rounded-["][class*="shadow"] [class*="rounded-[
 /* ───────── رواق الأبواب ───────── */
 .tg-gallery { width: 100%; max-width: 1120px; margin: 28px auto 24px; padding: 0 4px; }
 .tg-gallery__head { text-align: center; margin-bottom: 18px; }
-.tg-gallery__title { font-family: var(--font-serif); font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; color: var(--tb-text); margin: 0; }
+.tg-gallery__title { font-family: var(--font-sans); font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; color: var(--tb-text); margin: 0; }
 .tg-gallery__title::after { content: ""; display: block; width: 56px; height: 2px; border-radius: 2px; margin: 8px auto 0; background: var(--tbe-gold, #b98a2c); }
 .tg-gallery__sub { margin: 8px 0 0; font: 600 14px/1.6 var(--font-sans); color: var(--tb-muted); }
 .tg-group { margin-top: 18px; }
@@ -522,4 +522,101 @@ html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
   html.theme-dark .tebyan-login button[type="submit"] { background: #6f8fd6 !important; color: #0b1124 !important; }
   html.theme-dark .tebyan-login .bg-zinc-100 { background: rgba(201, 211, 239, .14) !important; }
   html.theme-dark .tebyan-login [class*="bg-rose-50"] { background: rgba(253, 164, 175, .12) !important; color: #fda4af !important; border-color: rgba(253, 164, 175, .25) !important; }
+}
+
+/* واجهة Alexandria؛ يبقى Amiri لسطر البطل في الرئيسية وكلمات الشعار. */
+body :is(h1, h2, h3, h4, h5, h6),
+body :is(.font-serif, [class*="font-serif"]) {
+  font-family: var(--font-sans) !important;
+}
+body .tebyan-brand-name,
+body .tebyan-tour b.font-serif,
+body .tebyan-home-hero :is(h1, h2) {
+  font-family: var(--font-serif) !important;
+}
+
+/* بطاقات المحتوى أسطح ثابتة؛ الزجاج للطبقات العائمة والتنقّل. */
+main.tebyan-route-shell :is(.tebyan-glass-card, .smart-intent-engine, .tebyan-focus-keep) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: var(--tb-surface, #fff) !important;
+  background-image: none !important;
+  border-color: var(--tb-line, rgba(27, 42, 82, .1)) !important;
+  box-shadow: var(--tb-shadow-1) !important;
+}
+main.tebyan-route-shell :is(
+  .tebyan-route-qawlfasl > div[class*="backdrop-blur"],
+  .tebyan-route-mindmap > div[class*="backdrop-blur"]
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: var(--tb-surface, #fff) !important;
+  background-image: none !important;
+}
+.tbn-result::before { display: none !important; }
+html.theme-dark .bg-noise { display: block; mix-blend-mode: soft-light; opacity: .08 !important; }
+
+/* زجاج التنقّل واللوحات العائمة يصير معتماً وفق تفضيل النظام. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  header.tebyan-app-header :is(.tebyan-floating-nav, .tebyan-action-pill),
+  .tb-tabbar .lg-tab-bar > .lg-tab-bar-glass,
+  .tebyan-tour-card,
+  .tebyan-tour-float,
+  .tebyan-page-help-popup,
+  .tebyan-login,
+  .tebyan-login > .relative.z-10,
+  body [role="dialog"],
+  body [role="menu"],
+  body .tebyan-book-overlay.tebyan-keepout-overlay > div[class*="backdrop-blur-3xl"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--tb-surface, #fff) !important;
+    border-color: var(--tb-primary, #35539a) !important;
+  }
+
+  .tebyan-login-close {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--tb-primary, #35539a) !important;
+    color: var(--tb-primary-ink, #fff) !important;
+  }
+  body .tebyan-book-overlay.tebyan-keepout-overlay {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgba(15, 22, 48, .82) !important;
+  }
+
+  html.theme-dark header.tebyan-app-header :is(.tebyan-floating-nav, .tebyan-action-pill),
+  html.theme-dark .tb-tabbar .lg-tab-bar > .lg-tab-bar-glass,
+  html.theme-dark :is(.tebyan-tour-card, .tebyan-tour-float, .tebyan-page-help-popup, .tebyan-login, body [role="dialog"], body [role="menu"], body .tebyan-book-overlay.tebyan-keepout-overlay > div[class*="backdrop-blur-3xl"]) {
+    background: var(--tb-surface, #172142) !important;
+    border-color: rgba(201, 211, 239, .58) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  header.tebyan-app-header :is(.tebyan-floating-nav, .tebyan-action-pill),
+  .tb-tabbar .lg-tab-bar > .lg-tab-bar-glass,
+  .tebyan-tour-card,
+  .tebyan-tour-float,
+  .tebyan-page-help-popup,
+  .tebyan-login,
+  body [role="dialog"] {
+    border-style: solid !important;
+    border-width: 2px !important;
+  }
+}
+
+/* أولوية الوضع الداكن داخل القاعدة الأصلية `@layer base`. */
+@layer base {
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    html.theme-dark .tebyan-tour .tebyan-tour-card,
+    html.theme-dark .tebyan-tour .tebyan-tour-float,
+    html.theme-dark .tebyan-login > .relative.z-10 {
+      background: #172142 !important;
+      border-color: rgba(201, 211, 239, .58) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
 }
