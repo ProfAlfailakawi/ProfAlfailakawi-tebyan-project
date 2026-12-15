@@ -116,17 +116,15 @@ html.theme-dark .tb-today { --g: var(--gate-dark, var(--tb-primary)); }
 }
 @media (max-width: 767px) {
   .tb-today {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy copy" "quote actions";
-    align-items: center; justify-content: stretch; gap: 8px 13px; width: 100%; max-width: min(42rem, 100%);
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "quote" "actions";
+    align-items: center; justify-content: stretch; gap: 8px; width: 100%; max-width: min(42rem, 100%);
     padding: 8px 13px; border-radius: var(--tb-r-lg);
   }
   .tb-today__copy { display: flex; grid-area: copy; align-items: center; gap: 8px; min-width: 0; }
-  .tb-today__quote { grid-area: quote; width: 100%; }
-  .tb-today__actions { display: flex; grid-area: actions; align-items: center; gap: 8px; flex-shrink: 0; }
+  .tb-today__quote {
+    grid-area: quote; width: 100%; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+  }
+  .tb-today__actions { display: flex; grid-area: actions; align-items: center; justify-content: flex-start; gap: 8px; flex-shrink: 0; }
   .tb-today__go { min-height: 44px; }
   .tb-today__x { width: 44px; height: 44px; }
-}
-@media (max-width: 349px) {
-  .tb-today { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "quote" "actions"; }
-  .tb-today__actions { justify-content: space-between; }
 }
