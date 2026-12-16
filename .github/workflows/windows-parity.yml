@@ -37,9 +37,9 @@ jobs:
               print("allowed=" + str(allowed).lower(), file=output)
           PYTHON
       - name: Test parity rules
-        if: steps.widgetkit_scope.outputs.allowed != 'true'
         run: python3 .github/tests/test_windows_parity.py
       - name: Require a Windows implementation with native changes
+        if: steps.widgetkit_scope.outputs.allowed != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
