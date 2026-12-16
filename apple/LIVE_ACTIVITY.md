@@ -29,6 +29,7 @@ Never shown: the question, the answer, titles, ids, anything of the person. No b
   screen, fails or is stopped removes its card. If the person had left, the answer card becomes «الجواب جاهز» for 5 minutes.
 - «الجواب جاهز» ends as soon as the person is back in the app, and is dismissed at the next launch (its answer died with the process); other live cards are ended at launch.
 - A paused clip ends after 15 minutes; a finished clip lingers 5 minutes. Hide, stop, swipe, call or Settings-off end it.
+- A playing card past its expected end without an explicit completion becomes old and asks to open the app. The clock alone cannot confirm playback completed.
 - Never a frozen 0:00: numbers are system timers; finished, ready and old cards show no number (this also fixes the simulator-found
   double check on the finished card: one mark per state).
 
