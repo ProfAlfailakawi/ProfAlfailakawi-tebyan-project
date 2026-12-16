@@ -2,6 +2,7 @@ name: Windows parity guard
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -16,38 +17,30 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
+      - name: Test parity rules
+        run: python3 .github/tests/test_windows_parity.py
       - name: Require a Windows implementation with native changes
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           python3 - <<'PYCODE'
+          import json
           import os
           import subprocess
           import sys
-          from pathlib import PurePosixPath
+          sys.path.insert(0, ".github/scripts")
+          from windows_parity import allowed
 
-          base = os.environ["BASE_SHA"]
-          head = os.environ["HEAD_SHA"]
+          event = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          pr = event["pull_request"]
           changed = subprocess.check_output(
-              ["git", "diff", "--name-only", f"{base}...{head}"], text=True
+              ["git", "diff", "--name-only", os.environ["BASE_SHA"] + "..." + os.environ["HEAD_SHA"]],
+              text=True,
           ).splitlines()
-          docs = {".md", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".icns", ".pdf"}
-          native = [
-              path for path in changed
-              if path.startswith(("apple/", "android/", "google/", "play/"))
-              and PurePosixPath(path).suffix.lower() not in docs
-              and ".xcassets/" not in path
-          ]
-          windows = [
-              path for path in changed
-              if path.startswith("windows/")
-              and PurePosixPath(path).suffix.lower() not in docs
-          ]
-          if native and not windows:
-              print("::error::تغيّر كود Apple/Google بلا تغيير مقابل في windows/. أضف تنفيذ Windows أو اشرح استثناء المنتج في وصف PR.")
-              print("Native files changed:")
-              print("\n".join(f"  - {path}" for path in native))
+          if not allowed(changed, pr.get("body") or "", pr.get("author_association") or ""):
+              print("::error::Native changes require Windows parity or the documented owner-only read-aloud exception.")
+              print("\n".join(changed))
               sys.exit(1)
-          print("✓ كل تغيير سلوكي أصلي في Apple/Google مصحوب بتغيير Windows، أو لا يوجد تغيير أصلي في هذا PR.")
+          print("Windows parity requirements satisfied.")
           PYCODE
