@@ -74,9 +74,11 @@ final class TebyanLiveStateTests: XCTestCase {
         XCTAssertEqual(state().mode(isStale: false, now: t0.addingTimeInterval(10)), .playing)
         XCTAssertEqual(state(.paused, position: 10).mode(isStale: false, now: t0), .paused)
         XCTAssertEqual(state(.finished, position: 100).mode(isStale: false, now: t0), .finished)
-        // The app was killed while it played: the clock passed the end and the system dimmed the card.
-        XCTAssertEqual(state().mode(isStale: true, now: t0.addingTimeInterval(200)), .finished)
-        XCTAssertEqual(state().mode(isStale: false, now: t0.addingTimeInterval(100)), .finished, "never a frozen 0:00")
+        // The clock alone cannot confirm completion if the app was killed or playback was interrupted.
+        XCTAssertEqual(state().mode(isStale: true, now: t0.addingTimeInterval(200)), .stale)
+        XCTAssertEqual(state().mode(isStale: false, now: t0.addingTimeInterval(100)), .stale, "never a frozen 0:00")
+        XCTAssertEqual(state().mode(isStale: true, now: t0.addingTimeInterval(10)), .stale)
+        XCTAssertEqual(state(.finished, position: 100).mode(isStale: true, now: t0.addingTimeInterval(200)), .finished)
         XCTAssertEqual(state(.paused, position: 10).mode(isStale: true, now: t0), .stale)
     }
 

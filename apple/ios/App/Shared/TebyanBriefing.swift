@@ -226,8 +226,9 @@ struct TebyanListenState: Codable, Hashable {
         switch phase {
         case .finished: return .finished
         case .answerReady: return isStale ? .stale : .answerReady
-        // The clip ran out while the app could not say so (it was killed): it has finished, whatever the card last said.
-        case .playing: return now >= end ? .finished : (isStale ? .stale : .playing)
+        // A clock reaching the expected end cannot confirm playback after interruption or process termination.
+        // Only an explicit finished phase offers the completion action.
+        case .playing: return (isStale || now >= end) ? .stale : .playing
         case .paused: return isStale ? .stale : .paused
         // A wait past its longest time is never «still preparing»: nobody told the card, so it asks the person to open the app.
         case .preparingAudio: return (isStale || now >= end) ? .stale : .preparingAudio
