@@ -217,6 +217,130 @@ struct TebyanDailyView: View {
     }
 }
 
+// Home Screen reading of the app's existing, role-scoped briefing.
+@available(iOS 17.0, *)
+struct TebyanQuickAccessWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "TebyanQuickAccess", provider: TebyanProvider()) { entry in
+            QuickPanel(title: "تبيان", tint: Color(red: 0.2000, green: 0.2980, blue: 0.2667),
+                first: ("قول فصل", "book", TebyanLink.url(destination: "qawlfasl")),
+                second: ("اسأل تبيان", "text.bubble", TebyanLink.url(destination: "ask")), reading: reading(entry), symbol: "text.bubble")
+        }
+        .configurationDisplayName("تبيان · نظرة موجزة")
+        .description("نظرة على المعلومات المتاحة في التطبيق.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+
+    private func reading(_ entry: TebyanEntry) -> QuickReading? {
+        guard let item = entry.item else { return nil }
+        return QuickReading(headline: item.question, detail: item.category, metrics: [],
+            url: TebyanLink.url(question: item.id), date: nil, english: entry.english)
+    }
+}
+
+@available(iOS 17.0, *)
+private struct QuickReading {
+    var headline: String
+    var detail: String
+    var metrics: [(String, Int)]
+    var url: URL
+    var date: Date?
+    var english = false
+    var progress: Double? = nil
+}
+
+@available(iOS 17.0, *)
+private struct QuickPanel: View {
+    let title: String
+    let tint: Color
+    let first: (String, String, URL)
+    let second: (String, String, URL)
+    let reading: QuickReading?
+    let symbol: String
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        Group {
+            if family == .systemSmall {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(title, systemImage: symbol).font(.caption.weight(.semibold))
+                    Spacer(minLength: 0)
+                    Text(reading?.headline ?? first.0)
+                        .font(.headline.weight(.semibold)).lineLimit(4)
+                    if let detail = reading?.detail, !detail.isEmpty {
+                        Text(detail).font(.caption).lineLimit(1).foregroundStyle(.white.opacity(0.8))
+                    }
+                }
+            } else {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 7) {
+                Image(systemName: symbol).font(.caption.weight(.semibold))
+                    .padding(6).background(.white.opacity(0.17), in: Circle())
+                Text(title).font(.subheadline.weight(.semibold))
+                Spacer(minLength: 0)
+                if let date = reading?.date {
+                    Text(date, style: .relative).font(.caption2).foregroundStyle(.white.opacity(0.8))
+                }
+            }
+            if let reading {
+                Link(destination: reading.url) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(reading.headline).font(.headline.weight(.semibold)).lineLimit(family == .systemLarge ? 4 : 2)
+                        if !reading.detail.isEmpty {
+                            Text(reading.detail).font(.caption).foregroundStyle(.white.opacity(0.84)).lineLimit(2)
+                        }
+                        if let progress = reading.progress {
+                            ProgressView(value: progress).tint(.white)
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }.privacySensitive(false)
+                if !reading.metrics.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(Array(reading.metrics.prefix(2).enumerated()), id: \.offset) { _, metric in
+                            HStack(spacing: 5) {
+                                Text("\(metric.1)").font(.subheadline.monospacedDigit().weight(.bold))
+                                Text(metric.0).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 5)
+                            .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 9))
+                        }
+                    }.privacySensitive(false)
+                }
+            }
+            if family == .systemLarge || reading == nil {
+                Spacer(minLength: 0)
+                HStack(spacing: 8) {
+                    shortcut(first)
+                    shortcut(second)
+                }
+            }
+        }
+            }
+        }
+        .widgetURL(reading?.url ?? first.2)
+        .foregroundStyle(.white)
+        .environment(\.layoutDirection, reading?.english == true ? .leftToRight : .rightToLeft)
+        .containerBackground(for: .widget) {
+            ZStack(alignment: .topTrailing) {
+                LinearGradient(colors: [tint, tint.opacity(0.85), Color(white: 0.09)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                Circle().stroke(.white.opacity(0.08), lineWidth: 20).frame(width: 120, height: 120).offset(x: 35, y: -65)
+            }.clipped()
+        }
+    }
+
+    private func shortcut(_ item: (String, String, URL)) -> some View {
+        Link(destination: item.2) {
+            HStack(spacing: 6) {
+                Image(systemName: item.1).font(.caption.weight(.semibold))
+                Text(item.0).font(.caption.weight(.semibold)).lineLimit(2)
+                Spacer(minLength: 0)
+            }.padding(9).frame(maxWidth: .infinity, alignment: .leading)
+                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 11))
+        }
+    }
+}
+
 // MARK: - Live Activity: an answer being prepared, read aloud and ready
 
 #if canImport(ActivityKit) && os(iOS)
@@ -386,128 +510,3 @@ private struct TebyanLiveControl: View {
     }
 }
 #endif
-
-
-// Home Screen reading of the app's existing, role-scoped briefing.
-@available(iOS 17.0, *)
-struct TebyanQuickAccessWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TebyanQuickAccess", provider: TebyanProvider()) { entry in
-            QuickPanel(title: "تبيان", tint: Color(red: 0.2000, green: 0.2980, blue: 0.2667),
-                first: ("قول فصل", "book", TebyanLink.url(destination: "qawlfasl")),
-                second: ("اسأل تبيان", "text.bubble", TebyanLink.url(destination: "ask")), reading: reading(entry), symbol: "text.bubble")
-        }
-        .configurationDisplayName("تبيان · نظرة موجزة")
-        .description("نظرة على المعلومات المتاحة في التطبيق.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
-    }
-
-    private func reading(_ entry: TebyanEntry) -> QuickReading? {
-        guard let item = entry.item else { return nil }
-        return QuickReading(headline: item.question, detail: item.category, metrics: [],
-            url: TebyanLink.url(question: item.id), date: nil, english: entry.english)
-    }
-}
-
-@available(iOS 17.0, *)
-private struct QuickReading {
-    var headline: String
-    var detail: String
-    var metrics: [(String, Int)]
-    var url: URL
-    var date: Date?
-    var english = false
-    var progress: Double? = nil
-}
-
-@available(iOS 17.0, *)
-private struct QuickPanel: View {
-    let title: String
-    let tint: Color
-    let first: (String, String, URL)
-    let second: (String, String, URL)
-    let reading: QuickReading?
-    let symbol: String
-    @Environment(\.widgetFamily) private var family
-
-    var body: some View {
-        Group {
-            if family == .systemSmall {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(title, systemImage: symbol).font(.caption.weight(.semibold))
-                    Spacer(minLength: 0)
-                    Text(reading?.headline ?? first.0)
-                        .font(.headline.weight(.semibold)).lineLimit(4)
-                    if let detail = reading?.detail, !detail.isEmpty {
-                        Text(detail).font(.caption).lineLimit(1).foregroundStyle(.white.opacity(0.8))
-                    }
-                }
-            } else {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.caption.weight(.semibold))
-                    .padding(6).background(.white.opacity(0.17), in: Circle())
-                Text(title).font(.subheadline.weight(.semibold))
-                Spacer(minLength: 0)
-                if let date = reading?.date {
-                    Text(date, style: .relative).font(.caption2).foregroundStyle(.white.opacity(0.8))
-                }
-            }
-            if let reading {
-                Link(destination: reading.url) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(reading.headline).font(.headline.weight(.semibold)).lineLimit(family == .systemLarge ? 4 : 2)
-                        if !reading.detail.isEmpty {
-                            Text(reading.detail).font(.caption).foregroundStyle(.white.opacity(0.84)).lineLimit(2)
-                        }
-                        if let progress = reading.progress {
-                            ProgressView(value: progress).tint(.white)
-                        }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }.privacySensitive(false)
-                if !reading.metrics.isEmpty {
-                    HStack(spacing: 6) {
-                        ForEach(Array(reading.metrics.prefix(2).enumerated()), id: \.offset) { _, metric in
-                            HStack(spacing: 5) {
-                                Text("\(metric.1)").font(.subheadline.monospacedDigit().weight(.bold))
-                                Text(metric.0).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 5)
-                            .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 9))
-                        }
-                    }.privacySensitive(false)
-                }
-            }
-            if family == .systemLarge || reading == nil {
-                Spacer(minLength: 0)
-                HStack(spacing: 8) {
-                    shortcut(first)
-                    shortcut(second)
-                }
-            }
-        }
-            }
-        }
-        .widgetURL(reading?.url ?? first.2)
-        .foregroundStyle(.white)
-        .environment(\.layoutDirection, reading?.english == true ? .leftToRight : .rightToLeft)
-        .containerBackground(for: .widget) {
-            ZStack(alignment: .topTrailing) {
-                LinearGradient(colors: [tint, tint.opacity(0.85), Color(white: 0.09)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                Circle().stroke(.white.opacity(0.08), lineWidth: 20).frame(width: 120, height: 120).offset(x: 35, y: -65)
-            }.clipped()
-        }
-    }
-
-    private func shortcut(_ item: (String, String, URL)) -> some View {
-        Link(destination: item.2) {
-            HStack(spacing: 6) {
-                Image(systemName: item.1).font(.caption.weight(.semibold))
-                Text(item.0).font(.caption.weight(.semibold)).lineLimit(2)
-                Spacer(minLength: 0)
-            }.padding(9).frame(maxWidth: .infinity, alignment: .leading)
-                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 11))
-        }
-    }
-}
