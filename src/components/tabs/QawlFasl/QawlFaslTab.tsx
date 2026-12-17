@@ -14,6 +14,7 @@ import { loadDemoLibrary } from '../../../data/demoLibrary';
 import { useAuth } from '../../AuthProvider';
 import { isAdminIdentity } from '../../../lib/adminAccess';
 import { isQawlQuestionId } from '../../../lib/qawlSearch';
+import { publishWidgetQuestions } from '../../../lib/widgetQuestions';
 
 import { MessageCircleQuestion } from 'lucide-react';
 import { TabHeader } from '../../TabHeader';
@@ -32,6 +33,8 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [questions, setQuestions] = useState<QawlFaslQuestion[]>(fallbackMock);
   const [lastViewedId, setLastViewedId] = useState<string | null>(null);
+  // Set once the real library has arrived: the Android widgets get nothing before that.
+  const widgetsReady = useRef(false);
 
   // The search text HomeView already ran. A boolean reset in a parent effect ran
   // after the child had consumed the value (child effects run first), so every
@@ -101,6 +104,7 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
       void loadDemoLibrary().then(library => {
         if (cancelled || library.length === 0) return;
         setQuestions(library);
+        widgetsReady.current = true;
       });
       return () => { cancelled = true; };
     }
@@ -123,11 +127,17 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
       
       const unique = Array.from(new Map(combined.map(q => [q.question, q])).values());
       setQuestions(unique);
+      // Only once the published records have arrived: the bundled set alone may miss a newer risk mark.
+      if (data.length > 0) widgetsReady.current = true;
     }, (error) => {
        console.error("Firestore List Error on qawl_fasl_questions:", error);
     });
     return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (widgetsReady.current) publishWidgetQuestions(questions, language === 'en');
+  }, [questions, language]);
 
   const listScroll = useRef(0);
   const seenList = useRef('');

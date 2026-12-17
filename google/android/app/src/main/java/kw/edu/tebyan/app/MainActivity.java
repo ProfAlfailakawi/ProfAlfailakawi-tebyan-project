@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NavShortcutsPlugin.class);
+        registerPlugin(TebyanWidgetsPlugin.class);
         super.onCreate(savedInstanceState);
         WebView webView = getBridge() == null ? null : getBridge().getWebView();
         if (webView != null) {
@@ -22,6 +23,12 @@ public class MainActivity extends BridgeActivity {
             webView.addJavascriptInterface(new AudioJavascriptBridge(this, webView), "NativeAudioAndroid");
         }
         if (savedInstanceState == null) openAppLink(getIntent());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        TebyanWidgets.redraw(this);
     }
 
     @Override
