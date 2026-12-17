@@ -20,6 +20,8 @@ final class TebyanBriefing {
     /** Public answers on private family matters not marked «high»: the same ids iOS keeps off the Home Screen. */
     static final Set<String> OFF_WIDGET_IDS = new HashSet<>(Arrays.asList("q-2", "q-3", "q-11", "q-14", "q-15", "q-38", "q-49"));
     private static final int LIMIT = 60;
+    /** A longer question is left out rather than cut. */
+    private static final int QUESTION_LIMIT = 160;
 
     static final class Item {
         final String id, question, summary, category;
@@ -50,7 +52,7 @@ final class TebyanBriefing {
         for (int i = 0; i < questions.length(); i++) {
             JSONObject q = questions.optJSONObject(i);
             if (q == null || "high".equals(q.optString("riskLevel")) || OFF_WIDGET_IDS.contains(q.optString("id"))) continue;
-            if (q.optString("quickSummary").isEmpty() || title(q).isEmpty() || !q.optString("id").matches("[A-Za-z0-9_-]{1,128}")) continue;
+            if (q.optString("quickSummary").isEmpty() || title(q).isEmpty() || title(q).length() > QUESTION_LIMIT || !q.optString("id").matches("[A-Za-z0-9_-]{1,128}")) continue;
             pool.add(q);
         }
         if (pool.isEmpty()) return null;
@@ -59,7 +61,7 @@ final class TebyanBriefing {
         Collections.sort(pool, (a, b) -> Boolean.compare(b.optBoolean("isDailyPick"), a.optBoolean("isDailyPick")));
         List<Item> items = new ArrayList<>();
         for (JSONObject q : pool.subList(0, Math.min(LIMIT, pool.size()))) {
-            items.add(new Item(q.optString("id"), cut(title(q), 160), q.optString("quickSummary"), cut(q.optString("category"), 60)));
+            items.add(new Item(q.optString("id"), title(q), q.optString("quickSummary"), cut(q.optString("category"), 60)));
         }
         return new TebyanBriefing(items, english);
     }

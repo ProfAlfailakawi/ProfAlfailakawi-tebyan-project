@@ -27,6 +27,8 @@ import java.util.TimeZone;
  */
 public class TebyanWidgets extends AppWidgetProvider {
     private static final String PREFS = "tebyan.widgets", KEY = "briefing";
+    /** The diamond (5dp) and 4dp above and below. */
+    private static final int THREAD = 13;
     private static final Class<?>[] PROVIDERS = {TebyanDailyWidget.class, TebyanIndexWidget.class, TebyanTopicWidget.class};
 
     @Override
@@ -87,22 +89,33 @@ public class TebyanWidgets extends AppWidgetProvider {
         }
     }
 
-    /** The height in dp a text takes at this width, with the person's own font size. */
-    private static float height(Context context, String text, float sp, boolean bold, float widthDp, int maxLines) {
+    /** The text as the widget's TextView will lay it out, at this width and the person's own font size. */
+    private static StaticLayout measure(Context context, String text, float sp, boolean bold, float widthDp) {
         float density = context.getResources().getDisplayMetrics().density;
         TextPaint paint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
         paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.getResources().getDisplayMetrics()));
         paint.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         StaticLayout.Builder builder = StaticLayout.Builder.obtain(text, 0, text.length(), paint, Math.max(1, (int) (widthDp * density)))
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false);
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false)
+            .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE).setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE);
         // A TextView gives Arabic its own font's line height; measure the same way or the answer's last line is lost.
         if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true);
-        StaticLayout layout = builder.build();
-        int lines = Math.min(maxLines, layout.getLineCount());
-        return lines == 0 ? 0 : layout.getLineBottom(lines - 1) / density;
+        return builder.build();
     }
 
-    private static RemoteViews render(Context context, Class<?> provider, TebyanBriefing briefing, int width, int height, long day) {
+    /** The height in dp of the lines the widget will show. */
+    private static float height(Context context, String text, float sp, boolean bold, float widthDp, int maxLines) {
+        StaticLayout layout = measure(context, text, sp, bold, widthDp);
+        int lines = Math.min(maxLines, layout.getLineCount());
+        return lines == 0 ? 0 : layout.getLineBottom(lines - 1) / context.getResources().getDisplayMetrics().density;
+    }
+
+    /** An answer is only ever shown under its whole question. */
+    private static boolean whole(Context context, String question, float widthDp, int maxLines) {
+        return measure(context, question, 14, true, widthDp).getLineCount() <= maxLines;
+    }
+
+    static RemoteViews render(Context context, Class<?> provider, TebyanBriefing briefing, int width, int height, long day) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_tebyan);
         views.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(context, 40,
             new Intent(context, MainActivity.class).setAction(Intent.ACTION_MAIN), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
@@ -110,9 +123,11 @@ public class TebyanWidgets extends AppWidgetProvider {
         views.setInt(android.R.id.background, "setLayoutDirection", english ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
         boolean wide = width >= 220, tall = height >= 180;
         String qawl = english ? "Qawl Fasl" : "قول فصل";
-        float inner = width - 32 - 2;
-        // Padding, the head and a little air.
-        float room = height - 32 - 20 - 8;
+        // Measured narrower than drawn: a TextView can break a line a little earlier than StaticLayout does,
+        // and an extra measured line only hides an answer, never cuts one.
+        float inner = width - 32 - 12;
+        // What is left under the padding, less a little air; every other line is measured at its real size.
+        float room = height - 32 - 8;
         if (briefing == null) {
             views.setTextViewText(R.id.tw_head, qawl);
             views.setTextViewText(R.id.tw_question, english ? "The page is still blank" : "الصفحة لم تُكتب بعد");
@@ -123,12 +138,15 @@ public class TebyanWidgets extends AppWidgetProvider {
             List<TebyanBriefing.Item> others = briefing.others(day);
             TebyanBriefing.Item first = others.get(0);
             String ask = english ? "Ask Tebyan" : "اسأل تبيان";
-            views.setTextViewText(R.id.tw_head, wide ? (english ? "Also in Qawl Fasl" : "من أبواب قول فصل") : first.category);
+            String head = wide ? (english ? "Also in Qawl Fasl" : "من أبواب قول فصل") : first.category;
+            views.setTextViewText(R.id.tw_head, head);
+            room -= headHeight(context, head, inner);
             views.setTextViewText(R.id.tw_question, first.question);
             if (tall) {
                 views.setViewVisibility(R.id.tw_ask, View.VISIBLE);
                 views.setTextViewText(R.id.tw_ask, ask);
-                room -= 24;
+                // The capsule: its words and 3dp above and below.
+                room -= height(context, ask, 11, true, inner - 24, 1) + 6;
             }
             if (wide && others.size() > 1) {
                 TebyanBriefing.Item second = others.get(1);
@@ -138,13 +156,14 @@ public class TebyanWidgets extends AppWidgetProvider {
                 show(views, R.id.tw_label2, second.category);
                 show(views, R.id.tw_question2, second.question);
                 views.setInt(R.id.tw_question2, "setMaxLines", tall ? 2 : 1);
-                float used = 2 * 16 + 13 + height(context, first.question, 14, true, inner, tall ? 2 : 1)
+                float used = height(context, first.category, 11, true, inner, 1) + height(context, second.category, 11, true, inner, 1)
+                    + THREAD + height(context, first.question, 14, true, inner, tall ? 2 : 1)
                     + height(context, second.question, 14, true, inner, tall ? 2 : 1);
                 // As many answers as fit whole: both, the first, or none.
                 float one = height(context, first.summary, 12, false, inner, Integer.MAX_VALUE);
-                if (tall && used + one <= room) {
+                if (tall && whole(context, first.question, inner, 2) && used + one <= room) {
                     show(views, R.id.tw_summary, first.summary);
-                    if (used + one + height(context, second.summary, 12, false, inner, Integer.MAX_VALUE) <= room) {
+                    if (whole(context, second.question, inner, 2) && used + one + height(context, second.summary, 12, false, inner, Integer.MAX_VALUE) <= room) {
                         show(views, R.id.tw_summary2, second.summary);
                     }
                 }
@@ -152,17 +171,24 @@ public class TebyanWidgets extends AppWidgetProvider {
             return views;
         }
         TebyanBriefing.Item item = provider == TebyanDailyWidget.class ? briefing.item(day) : briefing.topic(day);
-        views.setTextViewText(R.id.tw_head, provider == TebyanDailyWidget.class
-            ? (english ? "Question of the day" : "سؤال اليوم") : item.category.isEmpty() ? qawl : item.category);
+        String head = provider == TebyanDailyWidget.class
+            ? (english ? "Question of the day" : "سؤال اليوم") : item.category.isEmpty() ? qawl : item.category;
+        views.setTextViewText(R.id.tw_head, head);
+        room -= headHeight(context, head, inner);
         views.setTextViewText(R.id.tw_question, item.question);
         int lines = wide && !tall ? 2 : 4;
         views.setInt(R.id.tw_question, "setMaxLines", lines);
-        if (wide && height(context, item.question, 14, true, inner, lines) + 13
+        if (wide && whole(context, item.question, inner, lines) && height(context, item.question, 14, true, inner, lines) + THREAD
                 + height(context, item.summary, 12, false, inner, Integer.MAX_VALUE) <= room) {
             views.setViewVisibility(R.id.tw_thread, View.VISIBLE);
             show(views, R.id.tw_summary, item.summary);
         }
         return views;
+    }
+
+    /** The head row: the 13dp rosette or its words, whichever is taller. */
+    private static float headHeight(Context context, String head, float inner) {
+        return Math.max(13, height(context, head, 12, true, inner - 18, 1));
     }
 
     private static void show(RemoteViews views, int id, String text) {

@@ -34,6 +34,14 @@ public class TebyanBriefingTest {
         assertTrue(again.english);
     }
 
+    @Test public void aLongQuestionIsLeftOutNotCut() throws Exception {
+        String longest = new String(new char[160]).replace('\0', 'x');
+        TebyanBriefing b = TebyanBriefing.make(new JSONArray().put(q("q-20", "a", "low").put("question", longest + "x"))
+            .put(q("q-21", "a", "low").put("question", longest)), false);
+        assertEquals(1, b.items.size());
+        assertEquals(longest, b.items.get(0).question);
+    }
+
     @Test public void noTwoWidgetsShowTheSameQuestion() throws Exception {
         JSONArray list = new JSONArray();
         for (int i = 20; i < 28; i++) list.put(q("q-" + i, "c" + (i % 4), "low"));
