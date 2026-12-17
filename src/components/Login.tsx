@@ -10,6 +10,7 @@ import {
 import { auth } from '../lib/firebase';
 import { shouldFallbackToRedirect } from '../lib/authDomain';
 import { isAppleNativeShell } from '../lib/appleNativeShell';
+import { windowsGoogleSignIn } from '../lib/windowsGoogleSignIn';
 import { LogIn, Mail, Lock, UserPlus, AlertCircle, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -26,7 +27,7 @@ export default function Login() {
   const handleGoogleLogin = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      await (windowsGoogleSignIn(auth) ?? signInWithPopup(auth, provider));
     } catch (error: any) {
       if (shouldFallbackToRedirect(error?.code)) {
         try {
