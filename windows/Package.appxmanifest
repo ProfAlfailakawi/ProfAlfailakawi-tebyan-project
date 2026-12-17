@@ -17,6 +17,13 @@
       <uap:VisualElements DisplayName="تبيان" Description="Tebyan Windows desktop application"
           BackgroundColor="#F7F3EE" Square150x150Logo="Assets\Square150x150Logo.png"
           Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="com.dralfailakawi.tebyan.ios">
+            <uap:DisplayName>Google sign-in</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+      </Extensions>
     </Application>
   </Applications>
   <Capabilities>
