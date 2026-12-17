@@ -1,5 +1,6 @@
 package kw.edu.tebyan.app;
 
+import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -90,6 +91,8 @@ public class TebyanWidgets extends AppWidgetProvider {
     }
 
     /** The text as the widget's TextView will lay it out, at this width and the person's own font size. */
+    // Layout.BREAK_STRATEGY_SIMPLE equals LineBreaker's constant; LineBreaker itself needs API 29.
+    @SuppressLint("WrongConstant")
     private static StaticLayout measure(Context context, String text, float sp, boolean bold, float widthDp) {
         float density = context.getResources().getDisplayMetrics().density;
         TextPaint paint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
