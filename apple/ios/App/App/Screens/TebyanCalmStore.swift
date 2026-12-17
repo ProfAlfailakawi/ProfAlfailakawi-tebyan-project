@@ -104,8 +104,8 @@ final class TebyanCalmStore: ObservableObject {
         case .stop(let kind):
             let a = UIAlertController(
                 title: en ? "Stop this card?" : "إيقاف هذه البطاقة؟",
-                message: en ? "You hid this card three times. Stop showing it on the Lock Screen? You can turn it back on in Lock Screen cards, at the end of the Ask screen."
-                            : "أخفيت هذه البطاقة ثلاث مرات. نوقف ظهورها على شاشة القفل؟ تعيدها متى شئت من «بطاقات شاشة القفل» في آخر شاشة «اسأل».",
+                message: en ? "You hid this card three times. Stop showing it on the Lock Screen? You can turn it back on in More, under Lock Screen."
+                            : "أخفيت هذه البطاقة ثلاث مرات. نوقف ظهورها على شاشة القفل؟ تعيدها متى شئت من «المزيد ‹ شاشة القفل».",
                 preferredStyle: .alert)
             a.addAction(UIAlertAction(title: en ? "Stop it" : "أوقفها", style: .default) { _ in
                 Task { @MainActor in TebyanCalmStore.shared.answerStop(kind: kind, stop: true); TebyanCalmStore.shared.presentNext() } })
@@ -138,53 +138,53 @@ final class TebyanCalmStore: ObservableObject {
 
     func controlCenterModel() -> LiveControlCenterModel {
         let en = KitConfig.english
-        var strings: LiveControlStrings = en ? .english : .arabic
-        strings.title = TebyanCardWords.pageTitle(english: en)
         let kinds = TebyanCardKind.allCases.map {
             LiveControlKind(kind: $0.rawValue, title: TebyanCardWords.kindTitle($0, english: en),
                             detail: TebyanCardWords.kindDetail($0, english: en), symbol: $0.symbol, hasAlert: false)
         }
-        return LiveControlCenterModel(kinds: kinds, settings: settings, english: en, strings: strings) { TebyanCalmStore.shared.update($0) }
+        let tidy = TebyanCalm.normalised(settings)
+        if tidy != settings { update(tidy) }
+        return LiveControlCenterModel(kinds: kinds, settings: tidy, english: en) { TebyanCalmStore.shared.update($0) }
     }
 }
 
-/// The page: the kit's model and words, but only the cards section. Tebyan's cards never make a sound and send no ordinary
-/// notification, so the kit's alert, quiet-hours and fallback sections would be dead switches and are not drawn. The kit is not edited.
+/// «شاشة القفل»: the shared page with the app's own card on it, one main switch and the two kinds. Tebyan's cards never make a
+/// sound and send no ordinary notification, so there are no sound or quiet-hours controls.
 @available(iOS 16.2, *)
 struct TebyanCardsScreen: View {
     @StateObject private var model = TebyanCalmStore.shared.controlCenterModel()
 
     var body: some View {
-        let strings = model.strings
-        Form {
-            Section {
-                ForEach(model.kinds) { kind in
-                    Toggle(isOn: model.cardBinding(kind.kind)) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Label { Text(verbatim: kind.title) } icon: { Image(systemName: kind.symbol ?? "rectangle") }
-                            if let detail = kind.detail { Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary) }
-                        }
-                    }
-                }
-            } header: { Text(verbatim: strings.cardsHeader) } footer: { Text(verbatim: strings.cardsFooter) }
+        let en = model.english
+        LiveScreenPage(tint: ShellBrand.primary,
+                       summary: en ? "A card appears while an answer is read aloud, or while you wait for it outside the app, and goes when it is over."
+                                   : "تظهر بطاقة أثناء قراءة الجواب، أو حين تنتظره خارج التطبيق، وتختفي حين ينتهي.",
+                       privacy: en ? "Your question and its answer are never shown." : "لا يظهر سؤالك ولا جوابه على البطاقة.",
+                       model: model) {
+            TebyanCardPreview(english: en)
         }
-        .navigationTitle(Text(verbatim: strings.title))
-        .environment(\.layoutDirection, model.english ? .leftToRight : .rightToLeft)
-        .environment(\.locale, Locale(identifier: model.english ? "en_US" : "ar_KW@numbers=latn"))
+        // Switching off the last kind is switching the page off, so the main switch never says «on» for nothing.
+        .onChange(of: model.settings) { settings in
+            let tidy = TebyanCalm.normalised(settings)
+            if tidy != settings { model.settings = tidy }
+        }
     }
 }
 
-/// The one row that opens the page: at the end of the Ask screen. The page has no search, help or bell of its own, so nothing is repeated.
+/// The real card (the widget's own `TebyanCardBody`) with a made-up clip. The buttons are pictures here.
 @available(iOS 16.2, *)
-struct TebyanCardsRow: View {
+private struct TebyanCardPreview: View {
+    let english: Bool
+
     var body: some View {
-        NavigationLink {
-            TebyanCardsScreen()
-        } label: {
-            Label(TebyanCardWords.pageTitle(english: KitConfig.english), systemImage: "lock.rectangle.on.rectangle")
-                .font(.subheadline).foregroundStyle(KitTheme.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
+        let now = Date()
+        let state = TebyanListenState(category: english ? "Conduct" : "السلوك", english: english,
+                                      start: now.addingTimeInterval(-48), duration: 135)
+        TebyanCardBody(state: state, mode: .playing, driven: false, now: now) { action in
+            TebyanActionLabel(action: action, mode: .playing, english: english)
         }
-        .padding(.vertical, 8)
+        .background(TebyanPalette.night, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .environment(\.layoutDirection, english ? .leftToRight : .rightToLeft)
     }
 }
 #endif

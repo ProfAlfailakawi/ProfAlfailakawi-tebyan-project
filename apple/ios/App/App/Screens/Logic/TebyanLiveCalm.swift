@@ -49,6 +49,16 @@ enum TebyanCalm {
     /// the screen (rule 4). The card also shows at once when the person leaves the app while the wait goes on.
     static let showAfter: TimeInterval = 6
 
+    /// Every kind off one by one is the same as the main switch off: say it that way, and keep nothing switched off behind it,
+    /// so switching on again brings the cards back.
+    static func normalised(_ settings: LiveCalmSettings) -> LiveCalmSettings {
+        guard !settings.allOff, kinds.allSatisfy({ settings.disabledCards.contains($0) }) else { return settings }
+        var out = settings
+        out.disabledCards.subtract(kinds)
+        out.allOff = true
+        return out
+    }
+
     /// No moment here is decisive: the app can only update a card while it runs, and nothing that comes from the app deserves a sound
     /// of its own (rule 3). So there is never an alert, quiet hours have nothing to silence, and the page for the person's switches
     /// has no alert or quiet-hours section.
@@ -186,7 +196,7 @@ enum TebyanAnswerEnd {
 
 /// The words of the settings page and of its row (kept apart so a test can read every one).
 enum TebyanCardWords {
-    static func pageTitle(english en: Bool) -> String { en ? "Lock Screen cards" : "بطاقات شاشة القفل" }
+    static func pageTitle(english en: Bool) -> String { en ? "Lock Screen" : "شاشة القفل" }
     static func kindTitle(_ kind: TebyanCardKind, english en: Bool) -> String {
         switch kind {
         case .listen: return en ? "Reading an answer aloud" : "قراءة الجواب بصوت"

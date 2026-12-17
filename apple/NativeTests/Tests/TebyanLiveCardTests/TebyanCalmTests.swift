@@ -364,7 +364,7 @@ final class TebyanCalmTests: XCTestCase {
 
     func testTheSettingsPageWordsAndKinds() {
         XCTAssertEqual(TebyanCalm.kinds, ["listen", "answer"])
-        XCTAssertEqual(TebyanCardWords.pageTitle(english: false), "بطاقات شاشة القفل")
+        XCTAssertEqual(TebyanCardWords.pageTitle(english: false), "شاشة القفل")
         for kind in TebyanCardKind.allCases {
             XCTAssertFalse(TebyanCardWords.kindTitle(kind, english: false).isEmpty)
             XCTAssertFalse(TebyanCardWords.kindDetail(kind, english: true).isEmpty)
@@ -378,5 +378,18 @@ final class TebyanCalmTests: XCTestCase {
         XCTAssertFalse(m.record(.shown, kind: "ahmad", allowed: TebyanCalm.kinds), "an unregistered word is refused")
         XCTAssertFalse(m.record(.shown, kind: "listen123", allowed: TebyanCalm.kinds))
         XCTAssertEqual(Set(m.export().kinds.map(\.kind)), ["listen"])
+    }
+}
+
+final class TebyanMainSwitchTests: XCTestCase {
+    func testBothKindsOffBecomeTheMainSwitchOffAndStayOff() throws {
+        var settings = LiveCalmSettings()
+        for kind in TebyanCalm.kinds { settings.setCard(kind, on: false) }
+        let off = TebyanCalm.normalised(settings)
+        XCTAssertTrue(off.allOff)
+        var loaded = try JSONDecoder().decode(LiveCalmSettings.self, from: JSONEncoder().encode(off))
+        for kind in TebyanCalm.kinds { XCTAssertFalse(loaded.cardAllowed(kind: kind)) }
+        loaded.allOff = false
+        for kind in TebyanCalm.kinds { XCTAssertTrue(loaded.cardAllowed(kind: kind)) }
     }
 }

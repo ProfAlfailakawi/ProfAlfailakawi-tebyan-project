@@ -102,9 +102,6 @@ struct AskScreen: View {
                         composer
                         if model.declined { declinedNote }
                         result.id("result")
-                        #if canImport(ActivityKit) && os(iOS)
-                        if #available(iOS 16.2, *) { TebyanCardsRow() }
-                        #endif
                     }
                     .padding(KitTheme.Space.l).tReadable(760)
                 }
