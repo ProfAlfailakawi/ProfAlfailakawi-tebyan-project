@@ -835,6 +835,14 @@ const AppContent: React.FC = () => {
     [authReady, language, user, showToast],
   );
 
+  // A protected destination chosen while the saved session is still being restored (a cold start from a
+  // Home Screen quick action) is opened once the account is known. Any later navigation replaces it.
+  const awaitingAccountRef = useRef<{
+    tab: Tab | "ar" | "simulation_roleplay";
+    context: string;
+    updateHistory: boolean;
+  } | null>(null);
+
   const handleTabChange = useCallback(
     (
       tab: Tab | "ar" | "simulation_roleplay",
@@ -867,6 +875,8 @@ const AppContent: React.FC = () => {
           ? "home"
           : targetTab;
       const allowed = checkAuth(actualTab as Tab);
+      awaitingAccountRef.current =
+        !allowed && !authReady ? { tab, context, updateHistory } : null;
       setLoginFor(allowed ? null : (actualTab as Tab));
       if (allowed) {
         // Another destination was chosen (a native tab sits outside the card): the sign-in card goes.
@@ -908,6 +918,14 @@ const AppContent: React.FC = () => {
       setActiveTab,
     ],
   );
+
+  useEffect(() => {
+    const waiting = awaitingAccountRef.current;
+    if (!authReady || !waiting) return;
+    awaitingAccountRef.current = null;
+    // The same checks as a tap run again, now with the account: a guest still gets the sign-in card.
+    handleTabChange(waiting.tab, waiting.context, false, waiting.updateHistory);
+  }, [authReady, handleTabChange]);
 
   // Listen for custom navigation events dispatched from child components (e.g. ClientProfilePanel)
   // When a 'navigate_tab' event is received, navigate to the given tab using handleTabChange.
