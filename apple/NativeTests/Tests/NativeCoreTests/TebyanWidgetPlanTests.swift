@@ -52,3 +52,16 @@ final class TebyanWidgetPlanTests: XCTestCase {
         XCTAssertEqual(briefing.categories, ["أ", "ب", "ج", "د"])
     }
 }
+
+/// Sensitive public answers stay in the app but never reach a widget or the Lock Screen.
+final class TebyanWidgetExclusionTests: XCTestCase {
+    func testSensitiveAnswersAreLeftOutById() throws {
+        let ids = ["q-1", "q-2", "q-3", "q-11", "q-14", "q-15", "q-38", "q-49", "q-50"]
+        let list = ids.map { id in
+            QawlQuestion(raw: .object(["id": .string(id), "question": .string("س " + id), "quickSummary": .string("ج"),
+                                       "isDailyPick": .bool(true)]))
+        }
+        let b = try XCTUnwrap(TebyanBriefing.make(from: list, english: false))
+        XCTAssertEqual(b.items.map(\.id), ["q-1", "q-50"])
+    }
+}
