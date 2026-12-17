@@ -25,6 +25,14 @@ class WindowsParityTests(unittest.TestCase):
         self.assertFalse(allowed(files + ["google/other.kt"], BODY, "OWNER"))
         self.assertFalse(allowed(files + ["server.ts"], BODY, "OWNER"))
 
+    def test_widget_exception_is_scoped(self):
+        body = "## Windows exception\nWidgetKit-only: Home Screen widgets have no counterpart in the Windows app at all."
+        files = ["apple/ios/App/TebyanWidgets/TebyanWidgets.swift"]
+        self.assertTrue(allowed(files, body, "OWNER"))
+        self.assertFalse(allowed(files, body, "CONTRIBUTOR"))
+        self.assertFalse(allowed(files, "", "OWNER"))
+        self.assertFalse(allowed(files + ["apple/ios/App/App/NotPartOfThisChange.swift"], body, "OWNER"))
+
 
 if __name__ == "__main__":
     unittest.main()
