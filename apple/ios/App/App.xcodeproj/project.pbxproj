@@ -78,6 +78,7 @@
 		832E78AB5289FF326038A461 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AD35CEB199254B3F0811B256 /* Assets.xcassets */; };
 		83CA2AB978D74E4E47E347B6 /* TebyanData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A378BEC43F5B9DCF80E651BD /* TebyanData.swift */; };
 		8455493765198869272595B3 /* TebyanBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */; };
+		D6BA3EDB6A2EB8A9CF7B9136 /* TebyanManuscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15D16BA5102D55233B570A19 /* TebyanManuscript.swift */; };
 		846FAD339CE3BF099958FF92 /* TebyanWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38429AF3B1C462B060980185 /* TebyanWatchApp.swift */; };
 		D4383AFDD1615B5994F940C4 /* TebyanActionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B9D2490F45980D447287EBA /* TebyanActionIntent.swift */; };
 		84941A4996060C2C5409D303 /* QawlDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43DB1EDE97213E1F424A41E6 /* QawlDetail.swift */; };
@@ -292,6 +293,7 @@
 		D3E8009C0CFB5F97F7A2BCB4 /* TebyanJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TebyanJSON.swift; sourceTree = "<group>"; };
 		D86609DC7A0F826379905888 /* WatchKitSnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchKitSnapshot.swift; sourceTree = "<group>"; };
 		DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanBriefing.swift; sourceTree = "<group>"; };
+		15D16BA5102D55233B570A19 /* TebyanManuscript.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanManuscript.swift; sourceTree = "<group>"; };
 		DB82691BC6FBD3F82D59BFAD /* TebyanWatchViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TebyanWatchViews.swift; sourceTree = "<group>"; };
 		DCFD4DC1A81108CC5A7C5E46 /* KitAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitAPI.swift; sourceTree = "<group>"; };
 		E3993C214C9448ACF157CFE2 /* WatchKitWords.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchKitWords.swift; sourceTree = "<group>"; };
@@ -539,6 +541,7 @@
 			children = (
 				AD119306B4061F5D5B7104E2 /* TebyanCardViews.swift */,
 				DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */,
+				15D16BA5102D55233B570A19 /* TebyanManuscript.swift */,
 				99AB34188F2C055080DCFBB5 /* TebyanShared.swift */,
 				7A11C0DE5A5B1E0000000001 /* TebyanAskIntent.swift */,
 				C77BFDC3002C40953A9C31B4 /* TebyanSharePass.swift */,
@@ -890,6 +893,7 @@
 				E66DACE6111A39EF7E9AEB9D /* TebyanCardViews.swift in Sources */,
 				114A598E153F6CBE47AE039A /* TebyanWidgets.swift in Sources */,
 				8455493765198869272595B3 /* TebyanBriefing.swift in Sources */,
+				D6BA3EDB6A2EB8A9CF7B9136 /* TebyanManuscript.swift in Sources */,
 				B14A65D0778C4005C5EC18D8 /* TebyanShared.swift in Sources */,
 				7A11C0DE5A5B1E0000000003 /* TebyanAskIntent.swift in Sources */,
 				348F4AEBD0FE7051DB1D51CD /* LiveKitCore.swift in Sources */,

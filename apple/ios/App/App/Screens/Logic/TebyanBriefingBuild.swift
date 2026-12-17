@@ -2,7 +2,7 @@ import Foundation
 
 // The app builds the widget's reading from the library the «قول فصل» screen already loaded (the widget never sees QawlQuestion).
 extension TebyanBriefing {
-    static func make(from questions: [QawlQuestion], english: Bool, now: Date = Date(), limit: Int = 14) -> TebyanBriefing? {
+    static func make(from questions: [QawlQuestion], english: Bool, now: Date = Date(), limit: Int = 60) -> TebyanBriefing? {
         // A lock screen is a poor place for a sensitive topic: those answers stay inside the app.
         let pool = questions
             .filter { !$0.isHighRisk && !$0.quickSummary.isEmpty && !$0.question.isEmpty && TebyanLink.validID($0.id) }

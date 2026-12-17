@@ -28,6 +28,52 @@ struct TebyanBriefing: Codable, Equatable {
     }
 }
 
+// MARK: - What each widget shows, so no two show the same question
+extension TebyanBriefing {
+    /// The distinct public categories, in the list's own order.
+    var categories: [String] {
+        var seen = Set<String>()
+        return items.map(\.category).filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+
+    private static func turn<T>(_ a: [T], _ by: Int) -> [T] {
+        guard !a.isEmpty else { return a }
+        let k = ((by % a.count) + a.count) % a.count
+        return Array(a[k...] + a[..<k])
+    }
+
+    /// Questions beside today's: never the day's own (nor the one «التالي» stepped to), one per other category first, turning each
+    /// day. «نظرة موجزة» takes the first two; the chosen-category widget on «تلقائي» takes the third.
+    func others(on date: Date, step: Int = 0, calendar: Calendar = .current) -> [TebyanDaily] {
+        guard let today = item(on: date, calendar: calendar) else { return [] }
+        let day = TebyanDailyCursor.day(of: date, calendar: calendar)
+        var used: Set<String> = [today.id]
+        if let stepped = item(on: date, offset: step, calendar: calendar) { used.insert(stepped.id) }
+        var out: [TebyanDaily] = []
+        for c in Self.turn(categories.filter { $0 != today.category }, day) {
+            if let q = Self.turn(items.filter { $0.category == c }, day).first(where: { !used.contains($0.id) }) {
+                used.insert(q.id); out.append(q)
+            }
+        }
+        for q in Self.turn(items, day) where out.count < 3 && !used.contains(q.id) { used.insert(q.id); out.append(q) }
+        return out
+    }
+
+    /// The chosen-category widget's question. nil or a category that is gone means «تلقائي»; `missing` says which it was.
+    func topic(_ category: String?, on date: Date, step: Int = 0, calendar: Calendar = .current) -> (item: TebyanDaily?, missing: Bool) {
+        let automatic = { () -> TebyanDaily? in
+            let o = others(on: date, step: step, calendar: calendar)
+            return o.count > 2 ? o[2] : (o.last ?? item(on: date, calendar: calendar))
+        }
+        guard let category else { return (automatic(), false) }
+        let pool = items.filter { $0.category == category }
+        guard !pool.isEmpty else { return (automatic(), true) }
+        let turned = Self.turn(pool, TebyanDailyCursor.day(of: date, calendar: calendar))
+        let todayID = item(on: date, calendar: calendar)?.id
+        return (turned.first { $0.id != todayID } ?? turned.first, false)
+    }
+}
+
 /// The widget's «التالي» steps: how far past the day's own question the person has moved, today only. A new day starts
 /// again on that day's question. Kept by the widget extension in its own defaults (no App Group, nothing of the person).
 struct TebyanDailyCursor: Codable, Equatable {

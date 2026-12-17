@@ -56,9 +56,14 @@ struct TebyanSeasonMark: View {
     var dimmed = false
     var size: CGFloat = 12
     @Environment(\.liveRenderStyle) private var style
+    @Environment(\.isLuminanceReduced) private var alwaysOn
     var body: some View {
+        // The always-on screen keeps only what the card says: no seasonal moon there.
+        if !dimmed && !alwaysOn { mark }
+    }
+    private var mark: some View {
         Image(systemName: season.symbol).font(.system(size: size, weight: .semibold))
-            .foregroundStyle(style.isFullColor ? season.dark.color.opacity(dimmed ? 0.65 : 1) : TebyanCardStyle.tint(dimmed: dimmed, style: style))
+            .foregroundStyle(style.isFullColor ? season.dark.color : TebyanCardStyle.tint(dimmed: false, style: style))
             .accessibilityHidden(true)
     }
 }
@@ -122,6 +127,8 @@ struct TebyanActionLabel: View {
         .frame(maxWidth: .infinity)
         .foregroundStyle(action.isMain && !dimmed && style.isFullColor ? TebyanPalette.night : Color.white)
         .background(fill, in: Capsule())
+        // Tinted look: the main button is told apart by a ring, so its fill can stay faint enough for the words (>= 4.5:1).
+        .overlay(Capsule().strokeBorder(Color.white.opacity(action.isMain && !dimmed && !style.isFullColor ? 0.85 : 0), lineWidth: 1))
     }
 }
 
@@ -129,7 +136,7 @@ private extension TebyanActionLabel {
     /// Gold for the main button; a light fill (by opacity, not colour) in the tinted look, so nothing leans on a saturated fill.
     var fill: AnyShapeStyle {
         guard action.isMain && !dimmed else { return AnyShapeStyle(Color.white.opacity(0.16)) }
-        return style.isFullColor ? AnyShapeStyle(TebyanPalette.gold) : AnyShapeStyle(Color.white.opacity(0.30))
+        return style.isFullColor ? AnyShapeStyle(TebyanPalette.gold) : AnyShapeStyle(Color.white.opacity(0.18))
     }
 }
 
