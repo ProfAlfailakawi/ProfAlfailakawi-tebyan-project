@@ -10,6 +10,7 @@ struct TebyanWidgetsBundle: WidgetBundle {
     var body: some Widget {
         if #available(iOS 17.0, *) { TebyanQuickAccessWidget() }
         TebyanDailyWidget()
+        if #available(iOS 17.0, *) { TebyanTopicWidget() }
         if #available(iOSApplicationExtension 18.0, *) { AskTebyanControl() }
         if #available(iOSApplicationExtension 18.0, *) { ExplainTebyanControl() }
         if #available(iOS 16.2, *) { TebyanListenLiveActivity() }
@@ -83,6 +84,9 @@ struct NextDailyQuestionIntent: AppIntent {
         guard count > 1 else { return .result() }
         let now = Date()
         TebyanDailyStore.save((TebyanDailyStore.cursor() ?? TebyanDailyCursor(day: 0, offset: 0)).advanced(now: now, count: count))
+        // «نظرة موجزة» steps aside from whatever question is now on show.
+        WidgetCenter.shared.reloadTimelines(ofKind: "TebyanQuickAccess")
+        WidgetCenter.shared.reloadTimelines(ofKind: "TebyanTopic")
         return .result()
     }
 }
@@ -125,16 +129,41 @@ struct TebyanDailyWidget: Widget {
     }
 }
 
-private extension View {
-    /// iOS 17+: containerBackground لكل الأحجام (شفاف لشاشة القفل). iOS 16: خلفية مع حشوة للأحجام الرئيسية فقط.
-    @ViewBuilder func fieldBackground(_ family: WidgetFamily) -> some View {
-        let isAccessory = family == .accessoryRectangular || family == .accessoryInline || family == .accessoryCircular
+/// The page behind a widget, and the inks that sit on it: paper by day, night after dark, and the system's own inks whenever
+/// the system recolours the widget or takes its background away (tinted, clear, StandBy).
+private struct TebyanPaper<Content: View>: View {
+    @ViewBuilder var content: (TebyanInk) -> Content
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
         if #available(iOS 17.0, *) {
-            if isAccessory { self.containerBackground(for: .widget) { Color.clear } }
-            else { self.containerBackground(for: .widget) { TebyanPalette.field } }
+            TebyanSystemPaper(content: content)
         } else {
-            if isAccessory { self } else { self.padding(14).background(TebyanPalette.field) }
+            let ink = TebyanInk(dark: scheme == .dark, plain: false)
+            content(ink).padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .background(TebyanPage(ink: ink))
         }
+    }
+}
+
+@available(iOS 17.0, *)
+private struct TebyanSystemPaper<Content: View>: View {
+    let content: (TebyanInk) -> Content
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.showsWidgetContainerBackground) private var background
+
+    var body: some View {
+        let ink = TebyanInk(dark: scheme == .dark, plain: mode != .fullColor || !background)
+        content(ink).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .containerBackground(for: .widget) { TebyanPage(ink: TebyanInk(dark: scheme == .dark, plain: false)) }
+    }
+}
+
+private extension View {
+    /// Lock Screen sizes: no paper, the system's own look.
+    @ViewBuilder func clearBackground() -> some View {
+        if #available(iOS 17.0, *) { self.containerBackground(for: .widget) { Color.clear } } else { self }
     }
 }
 
@@ -148,14 +177,17 @@ struct TebyanDailyView: View {
     var body: some View {
         Group {
             switch family {
-            case .accessoryInline: inline
-            case .accessoryRectangular: rectangular
-            case .systemMedium: medium
-            default: small
+            case .accessoryInline: inline.clearBackground()
+            case .accessoryRectangular: rectangular.clearBackground()
+            default:
+                TebyanPaper { ink in
+                    TebyanFolio(item: entry.item,
+                                title: entry.stepped ? title : (en ? "Question of the day" : "سؤال اليوم"),
+                                english: en, medium: family == .systemMedium, ink: ink) { next(ink) }
+                }
             }
         }
         .environment(\.layoutDirection, en ? .leftToRight : .rightToLeft)
-        .fieldBackground(family)
     }
 
     private var inline: some View {
@@ -172,172 +204,155 @@ struct TebyanDailyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The header with «التالي» on its far side (only where the system makes widgets interactive).
-    private var header: some View {
-        HStack(alignment: .center, spacing: 6) {
-            Label(entry.stepped ? (en ? "Qawl Fasl" : "قول فصل") : (en ? "Question of the day" : "سؤال اليوم"), systemImage: "questionmark.bubble")
-                .font(.caption.weight(.semibold)).foregroundStyle(TebyanPalette.gold)
-                .lineLimit(1)
-            Spacer(minLength: 4)
-            if #available(iOS 17.0, *), entry.canStep, entry.item != nil {
-                Button(intent: NextDailyQuestionIntent()) {
-                    Image(systemName: "arrow.forward")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(TebyanPalette.night)
-                        .frame(width: 26, height: 26)
-                        .background(Circle().fill(TebyanPalette.gold))
-                }
+    /// «التالي» (only where the system makes widgets interactive).
+    @ViewBuilder private func next(_ ink: TebyanInk) -> some View {
+        if #available(iOS 17.0, *), entry.canStep, entry.item != nil {
+            Button(intent: NextDailyQuestionIntent()) { TebyanNextMark(ink: ink) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(en ? "Next question" : "السؤال التالي")
-            }
         }
-    }
-
-    private var small: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            header
-            Spacer(minLength: 0)
-            if let i = entry.item {
-                Text(i.question).font(.subheadline.weight(.bold)).foregroundStyle(.white).lineLimit(5)
-            } else { Text(openText).font(.headline).foregroundStyle(.white) }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-    }
-
-    private var medium: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            header
-            Spacer(minLength: 0)
-            if let i = entry.item {
-                Text(i.question).font(.headline).foregroundStyle(.white).lineLimit(2)
-                Text(i.summary).font(.caption).foregroundStyle(.white.opacity(0.82)).lineLimit(3)
-            } else { Text(openText).font(.title3.weight(.bold)).foregroundStyle(.white) }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
-// Home Screen reading of the app's existing, role-scoped briefing.
+// MARK: - «نظرة موجزة»: what else is there to read? (same kind id as before, so placed widgets stay)
+
+struct TebyanIndexEntry: TimelineEntry {
+    let date: Date
+    let items: [TebyanDaily]
+    let english: Bool
+}
+
+/// The coming week's midnights: the lists turn by themselves even if the app is not opened.
+private func tebyanDays(_ now: Date = Date()) -> [Date] {
+    let cal = Calendar.current, start = cal.startOfDay(for: now)
+    return [now] + (1..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
+}
+
+private let tebyanSamples = TebyanBriefing(updatedAt: Date(), items: [
+    TebyanProvider.sample,
+    TebyanDaily(id: "q2", question: "طفلي يخاف من الظلام، كيف أساعده؟", summary: "خذ خوفه بجدية، وطمئنه بهدوء وتدرج.", category: "بناء الشخصية والثقة"),
+    TebyanDaily(id: "q3", question: "طفلي يرفض مشاركة ألعابه، هل هو أناني؟", summary: "المشاركة مهارة تنمو مع العمر والقدوة.", category: "السلوك والتربية"),
+    TebyanDaily(id: "q4", question: "كيف أنظم وقت الدراسة واللعب؟", summary: "روتين واضح قصير أنفع من جدول طويل.", category: "التعلم والمدرسة"),
+], english: false)
+
+struct TebyanIndexProvider: TimelineProvider {
+    private func entry(_ date: Date, _ b: TebyanBriefing?, step: Int) -> TebyanIndexEntry {
+        TebyanIndexEntry(date: date, items: b?.others(on: date, step: step) ?? [], english: b?.english ?? false)
+    }
+    func placeholder(in context: Context) -> TebyanIndexEntry { entry(Date(), tebyanSamples, step: 0) }
+    func getSnapshot(in context: Context, completion: @escaping (TebyanIndexEntry) -> Void) {
+        let now = Date()
+        completion(entry(now, TebyanShared.readBriefing() ?? (context.isPreview ? tebyanSamples : nil), step: TebyanDailyStore.offset(on: now)))
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<TebyanIndexEntry>) -> Void) {
+        let b = TebyanShared.readBriefing()
+        let step = TebyanDailyStore.offset(on: Date())
+        completion(Timeline(entries: tebyanDays().enumerated().map { entry($0.element, b, step: $0.offset == 0 ? step : 0) }, policy: .atEnd))
+    }
+}
+
 @available(iOS 17.0, *)
 struct TebyanQuickAccessWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TebyanQuickAccess", provider: TebyanProvider()) { entry in
-            QuickPanel(title: "تبيان", tint: Color(red: 0.2000, green: 0.2980, blue: 0.2667),
-                first: ("قول فصل", "book", TebyanLink.url(destination: "qawlfasl")),
-                second: ("اسأل تبيان", "text.bubble", TebyanLink.url(destination: "ask")), reading: reading(entry), symbol: "text.bubble")
-        }
-        .configurationDisplayName("تبيان · نظرة موجزة")
-        .description("نظرة على المعلومات المتاحة في التطبيق.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
-    }
-
-    private func reading(_ entry: TebyanEntry) -> QuickReading? {
-        guard let item = entry.item else { return nil }
-        return QuickReading(headline: item.question, detail: item.category, metrics: [],
-            url: TebyanLink.url(question: item.id), date: nil, english: entry.english)
+        StaticConfiguration(kind: "TebyanQuickAccess", provider: TebyanIndexProvider()) { TebyanIndexView(entry: $0) }
+            .configurationDisplayName("تبيان · نظرة موجزة")
+            .description("سؤالان من أبواب أخرى في قول فصل، واسأل تبيان.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
 @available(iOS 17.0, *)
-private struct QuickReading {
-    var headline: String
-    var detail: String
-    var metrics: [(String, Int)]
-    var url: URL
-    var date: Date?
-    var english = false
-    var progress: Double? = nil
-}
-
-@available(iOS 17.0, *)
-private struct QuickPanel: View {
-    let title: String
-    let tint: Color
-    let first: (String, String, URL)
-    let second: (String, String, URL)
-    let reading: QuickReading?
-    let symbol: String
+private struct TebyanIndexView: View {
+    let entry: TebyanIndexEntry
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        Group {
-            if family == .systemSmall {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(title, systemImage: symbol).font(.caption.weight(.semibold))
-                    Spacer(minLength: 0)
-                    Text(reading?.headline ?? first.0)
-                        .font(.headline.weight(.semibold)).lineLimit(4)
-                    if let detail = reading?.detail, !detail.isEmpty {
-                        Text(detail).font(.caption).lineLimit(1).foregroundStyle(.white.opacity(0.8))
-                    }
-                }
-            } else {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.caption.weight(.semibold))
-                    .padding(6).background(.white.opacity(0.17), in: Circle())
-                Text(title).font(.subheadline.weight(.semibold))
-                Spacer(minLength: 0)
-                if let date = reading?.date {
-                    Text(date, style: .relative).font(.caption2).foregroundStyle(.white.opacity(0.8))
-                }
-            }
-            if let reading {
-                Link(destination: reading.url) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(reading.headline).font(.headline.weight(.semibold)).lineLimit(family == .systemLarge ? 4 : 2)
-                        if !reading.detail.isEmpty {
-                            Text(reading.detail).font(.caption).foregroundStyle(.white.opacity(0.84)).lineLimit(2)
-                        }
-                        if let progress = reading.progress {
-                            ProgressView(value: progress).tint(.white)
-                        }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }.privacySensitive(false)
-                if !reading.metrics.isEmpty {
-                    HStack(spacing: 6) {
-                        ForEach(Array(reading.metrics.prefix(2).enumerated()), id: \.offset) { _, metric in
-                            HStack(spacing: 5) {
-                                Text("\(metric.1)").font(.subheadline.monospacedDigit().weight(.bold))
-                                Text(metric.0).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 5)
-                            .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 9))
-                        }
-                    }.privacySensitive(false)
-                }
-            }
-            if family == .systemLarge || reading == nil {
-                Spacer(minLength: 0)
-                HStack(spacing: 8) {
-                    shortcut(first)
-                    shortcut(second)
-                }
-            }
+        TebyanPaper { ink in
+            TebyanIndexPage(items: entry.items, english: entry.english,
+                            size: family == .systemSmall ? .small : (family == .systemLarge ? .large : .medium), ink: ink)
         }
-            }
-        }
-        .widgetURL(reading?.url ?? first.2)
-        .foregroundStyle(.white)
-        .environment(\.layoutDirection, reading?.english == true ? .leftToRight : .rightToLeft)
-        .containerBackground(for: .widget) {
-            ZStack(alignment: .topTrailing) {
-                LinearGradient(colors: [tint, tint.opacity(0.85), Color(white: 0.09)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                Circle().stroke(.white.opacity(0.08), lineWidth: 20).frame(width: 120, height: 120).offset(x: 35, y: -65)
-            }.clipped()
-        }
+        .environment(\.layoutDirection, entry.english ? .leftToRight : .rightToLeft)
+        .widgetURL(entry.items.first.map { TebyanLink.url(question: $0.id) } ?? TebyanLink.url(destination: "qawlfasl"))
     }
+}
 
-    private func shortcut(_ item: (String, String, URL)) -> some View {
-        Link(destination: item.2) {
-            HStack(spacing: 6) {
-                Image(systemName: item.1).font(.caption.weight(.semibold))
-                Text(item.0).font(.caption.weight(.semibold)).lineLimit(2)
-                Spacer(minLength: 0)
-            }.padding(9).frame(maxWidth: .infinity, alignment: .leading)
-                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 11))
+// MARK: - «باب تختاره»: one chosen category (iOS 17, a new kind)
+
+@available(iOS 17.0, *)
+struct TebyanCategoryChoice: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "التصنيف"
+    static var defaultQuery = TebyanCategoryQuery()
+    /// The category's own public name.
+    let id: String
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(id)") }
+}
+
+@available(iOS 17.0, *)
+struct TebyanCategoryQuery: EntityQuery {
+    /// A chosen category that has since gone is kept as it is, so the widget can say so and fall back to «تلقائي».
+    func entities(for identifiers: [String]) async throws -> [TebyanCategoryChoice] { identifiers.map { TebyanCategoryChoice(id: $0) } }
+    func suggestedEntities() async throws -> [TebyanCategoryChoice] {
+        (TebyanShared.readBriefing()?.categories ?? []).map { TebyanCategoryChoice(id: $0) }
+    }
+}
+
+@available(iOS 17.0, *)
+struct TebyanTopicIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "باب من قول فصل"
+    static var description = IntentDescription("اختر التصنيف الذي يهمك، أو اتركه تلقائياً.")
+
+    @Parameter(title: "التصنيف (فارغ: تلقائي)")
+    var category: TebyanCategoryChoice?
+}
+
+struct TebyanTopicEntry: TimelineEntry {
+    let date: Date
+    let item: TebyanDaily?
+    let english: Bool
+    let missing: Bool
+}
+
+@available(iOS 17.0, *)
+struct TebyanTopicProvider: AppIntentTimelineProvider {
+    private func entry(_ date: Date, _ b: TebyanBriefing?, _ category: String?, step: Int = 0) -> TebyanTopicEntry {
+        let t = b?.topic(category, on: date, step: step)
+        return TebyanTopicEntry(date: date, item: t?.item, english: b?.english ?? false, missing: t?.missing ?? false)
+    }
+    func placeholder(in context: Context) -> TebyanTopicEntry { entry(Date(), tebyanSamples, nil) }
+    func snapshot(for configuration: TebyanTopicIntent, in context: Context) async -> TebyanTopicEntry {
+        entry(Date(), TebyanShared.readBriefing() ?? (context.isPreview ? tebyanSamples : nil), configuration.category?.id,
+              step: TebyanDailyStore.offset(on: Date()))
+    }
+    func timeline(for configuration: TebyanTopicIntent, in context: Context) async -> Timeline<TebyanTopicEntry> {
+        let b = TebyanShared.readBriefing()
+        let step = TebyanDailyStore.offset(on: Date())
+        return Timeline(entries: tebyanDays().enumerated().map { entry($0.element, b, configuration.category?.id, step: $0.offset == 0 ? step : 0) }, policy: .atEnd)
+    }
+}
+
+@available(iOS 17.0, *)
+struct TebyanTopicWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "TebyanTopic", intent: TebyanTopicIntent.self, provider: TebyanTopicProvider()) { TebyanTopicView(entry: $0) }
+            .configurationDisplayName("باب تختاره")
+            .description("سؤال من التصنيف الذي يهمك، يتبدل كل يوم.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+@available(iOS 17.0, *)
+private struct TebyanTopicView: View {
+    let entry: TebyanTopicEntry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        TebyanPaper { ink in
+            TebyanFolio(item: entry.item, title: entry.item?.category ?? (entry.english ? "Qawl Fasl" : "قول فصل"),
+                        english: entry.english, medium: family == .systemMedium, ink: ink,
+                        note: entry.missing ? (entry.english ? "Your category is gone: automatic" : "تصنيفك لم يعد متاحاً: تلقائي") : nil) { EmptyView() }
         }
+        .environment(\.layoutDirection, entry.english ? .leftToRight : .rightToLeft)
+        .widgetURL(entry.item.map { TebyanLink.url(question: $0.id) } ?? TebyanLink.url(destination: "qawlfasl"))
     }
 }
 

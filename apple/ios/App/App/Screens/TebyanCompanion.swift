@@ -26,13 +26,22 @@ final class TebyanCompanion {
     // MARK: A new reading of the library
 
     func update(questions: [QawlQuestion], english: Bool) {
-        guard let b = TebyanBriefing.make(from: questions, english: english) else { return }
-        var previous = lastBriefing
-        previous?.updatedAt = b.updatedAt
-        if previous != b {
+        // The same reading as the one already stored (also after a relaunch) writes nothing and reloads nothing.
+        if let b = TebyanBriefing.make(from: questions, english: english) {
+            var previous = lastBriefing ?? TebyanShared.readBriefing()
+            previous?.updatedAt = b.updatedAt
             lastBriefing = b
-            TebyanShared.writeBriefing(b)
+            if previous != b {
+                TebyanShared.writeBriefing(b)
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+        } else if !questions.isEmpty {
+            // Nothing in the library may be shown outside the app any more: the old list must not stay on the Home Screen.
+            lastBriefing = nil
+            TebyanShared.clear()
             WidgetCenter.shared.reloadAllTimelines()
+        } else {
+            return
         }
         lastQuestions = questions; lastEnglish = english
         index(questions, english: english)

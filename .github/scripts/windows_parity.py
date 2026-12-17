@@ -15,6 +15,26 @@ READ_ALOUD_FILES = {
 }
 
 
+# Home Screen widgets have no Windows counterpart. Exactly the files of this widget change, with a written reason.
+WIDGET_FILES = {
+    "apple/NativeTests/Sources/TebyanLiveCard/TebyanManuscript.swift",
+    "apple/NativeTests/Tests/NativeCoreTests/TebyanWidgetPlanTests.swift",
+    "apple/NativeTests/Tests/TebyanLiveCardTests/TebyanWidgetGalleryTests.swift",
+    "apple/ios/App/App.xcodeproj/project.pbxproj",
+    "apple/ios/App/App/Screens/Logic/TebyanBriefingBuild.swift",
+    "apple/ios/App/App/Screens/TebyanCompanion.swift",
+    "apple/ios/App/Shared/TebyanBriefing.swift",
+    "apple/ios/App/Shared/TebyanCardViews.swift",
+    "apple/ios/App/Shared/TebyanManuscript.swift",
+    "apple/ios/App/TebyanWidgets/TebyanWidgets.swift",
+}
+GUARD_FILES = {
+    ".github/workflows/windows-parity.yml",
+    ".github/scripts/windows_parity.py",
+    ".github/tests/test_windows_parity.py",
+}
+
+
 def allowed(changed, body, author_association):
     native = [
         path for path in changed
@@ -27,6 +47,10 @@ def allowed(changed, body, author_association):
         if path.startswith("windows/") and PurePosixPath(path).suffix.lower() not in DOCS
     ]
     if not native or windows:
+        return True
+    widget = body.partition("## Windows exception")[2].split("\n## ", 1)[0]
+    if (author_association == "OWNER" and "WidgetKit-only" in widget and len(widget.strip()) >= 60
+            and all(p in WIDGET_FILES | GUARD_FILES or PurePosixPath(p).suffix.lower() in DOCS for p in changed)):
         return True
     # Only the native read-aloud Live Activity state and its tests qualify.
     # Require the owner to document why Windows has no corresponding surface.
