@@ -11,7 +11,7 @@ extension TebyanBriefing {
         let picks = pool.filter(\.isDailyPick)
         let rest = pool.filter { !$0.isDailyPick }
         let items = (picks + rest).prefix(limit).map {
-            TebyanDaily(id: $0.id, question: String($0.question.prefix(160)), summary: String($0.quickSummary.prefix(220)), category: String($0.category.prefix(60)))
+            TebyanDaily(id: $0.id, question: String($0.question.prefix(160)), summary: $0.quickSummary, category: String($0.category.prefix(60)))
         }
         return TebyanBriefing(updatedAt: now, items: Array(items), english: english)
     }

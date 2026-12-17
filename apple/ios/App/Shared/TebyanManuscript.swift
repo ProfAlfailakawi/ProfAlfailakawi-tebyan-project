@@ -138,18 +138,36 @@ struct TebyanFolio<Trailing: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             TebyanHead(title: title, ink: ink) { trailing }
-            Spacer(minLength: 2)
             if let item {
-                Text(verbatim: item.question).font(medium ? .headline.weight(.bold) : .subheadline.weight(.bold))
-                    .foregroundStyle(ink.ink).lineLimit(medium ? 2 : 3).minimumScaleFactor(0.85)
-                TebyanThread(ink: ink)
-                Text(verbatim: item.summary).font(medium ? .caption : .caption2).foregroundStyle(ink.soft).lineLimit(medium ? 2 : 1)
+                // A religious answer is never cut: it shows whole, or the question stands alone (small: always alone).
+                Group {
+                    if medium {
+                        ViewThatFits(in: .vertical) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                question(item)
+                                TebyanThread(ink: ink)
+                                Text(verbatim: item.summary).font(.caption).foregroundStyle(ink.soft)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            question(item)
+                        }
+                    } else {
+                        question(item)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 if let note { Text(verbatim: note).font(.caption2).foregroundStyle(ink.goldInk).lineLimit(1).minimumScaleFactor(0.7) }
             } else {
+                Spacer(minLength: 2)
                 TebyanEmpty(english: english, ink: ink)
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
         }
+    }
+
+    private func question(_ item: TebyanDaily) -> some View {
+        Text(verbatim: item.question).font(medium ? .headline.weight(.bold) : .subheadline.weight(.bold))
+            .foregroundStyle(ink.ink).lineLimit(medium ? 2 : 4).minimumScaleFactor(0.85)
     }
 }
 
@@ -190,24 +208,40 @@ struct TebyanIndexPage: View {
                 Text(verbatim: items[0].question).font(.subheadline.weight(.bold)).foregroundStyle(ink.ink)
                     .lineLimit(4).minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
+            } else if size == .medium {
+                Spacer(minLength: 0)
+                list(answers: 0)
+                Spacer(minLength: 0)
             } else {
-                Spacer(minLength: 0)
-                ForEach(Array(items.prefix(2).enumerated()), id: \.element.id) { n, item in
-                    if n > 0 { TebyanThread(ink: ink) }
-                    TebyanTap(url: TebyanLink.url(question: item.id)) { entry(item) }
+                // Large: as many answers as fit whole (both, the first, or none); never a cut one.
+                ViewThatFits(in: .vertical) {
+                    list(answers: 2)
+                    list(answers: 1)
+                    list(answers: 0)
                 }
-                Spacer(minLength: 0)
+                .frame(maxHeight: .infinity)
             }
             if size == .large { askMark.frame(maxWidth: .infinity) }
         }
     }
 
-    private func entry(_ item: TebyanDaily) -> some View {
+    private func list(answers: Int) -> some View {
+        VStack(alignment: .leading, spacing: size == .large ? 8 : 4) {
+            ForEach(Array(items.prefix(2).enumerated()), id: \.element.id) { n, item in
+                if n > 0 { TebyanThread(ink: ink) }
+                TebyanTap(url: TebyanLink.url(question: item.id)) { entry(item, answer: n < answers) }
+            }
+        }
+    }
+
+    private func entry(_ item: TebyanDaily, answer: Bool) -> some View {
         VStack(alignment: .leading, spacing: size == .large ? 5 : 1) {
             Text(verbatim: item.category).font(.caption2.weight(.semibold)).foregroundStyle(ink.goldInk).lineLimit(1)
             Text(verbatim: item.question).font(size == .large ? .headline : .footnote.weight(.bold)).foregroundStyle(ink.ink)
                 .lineLimit(size == .large ? 2 : 1).minimumScaleFactor(0.85)
-            if size == .large { Text(verbatim: item.summary).font(.caption).foregroundStyle(ink.soft).lineLimit(3) }
+            if answer {
+                Text(verbatim: item.summary).font(.caption).foregroundStyle(ink.soft).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

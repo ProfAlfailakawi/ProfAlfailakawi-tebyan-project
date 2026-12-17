@@ -56,7 +56,8 @@ extension TebyanBriefing {
             }
         }
         for q in Self.turn(items, day) where out.count < 3 && !used.contains(q.id) { used.insert(q.id); out.append(q) }
-        return out
+        // Nothing but today's question is eligible: show it rather than a blank page.
+        return out.isEmpty ? [today] : out
     }
 
     /// The chosen-category widget's question. nil or a category that is gone means «تلقائي»; `missing` says which it was.

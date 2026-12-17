@@ -44,7 +44,7 @@ final class TebyanWidgetPlanTests: XCTestCase {
 
     func testSmallAndEmptyLibraries() {
         let one = TebyanBriefing(updatedAt: Date(), items: [q("1", "أ")], english: false)
-        XCTAssertTrue(one.others(on: day(0), calendar: calendar).isEmpty)
+        XCTAssertEqual(one.others(on: day(0), calendar: calendar).map(\.id), ["1"], "only today's is eligible")
         XCTAssertEqual(one.topic(nil, on: day(0), calendar: calendar).item?.id, "1")
         let none = TebyanBriefing(updatedAt: Date(), items: [], english: false)
         XCTAssertTrue(none.others(on: day(0), calendar: calendar).isEmpty)
