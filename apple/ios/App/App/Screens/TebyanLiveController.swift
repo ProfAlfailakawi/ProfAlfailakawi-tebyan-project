@@ -55,6 +55,7 @@ final class TebyanLiveController: LiveHost {
         guard !launched else { return }
         launched = true
         coordinator.start()
+        if calm.settings.allOff { coordinator.endAll() }
         // Nothing can be playing, waiting or answering in a process that has just started, so a card still alive is a killed run's.
         // A card that already ended (a finished one waiting out its minutes) is left to the system, except «الجواب جاهز»: its answer
         // lived in the process that died.
@@ -203,6 +204,8 @@ final class TebyanLiveController: LiveHost {
         guard let primary = decision.primary, let content = decision.content else {
             // Nothing is the card (nothing running, all hidden, or switched off): every live card goes. A final card keeps its minutes.
             for activity in running { coordinator.end(activity) }
+            // The main switch off takes a finished card's last minutes too.
+            if calm.settings.allOff { coordinator.endAll() }
             displayed = nil
             scheduleWake(now: now, inactive: inactive)
             return

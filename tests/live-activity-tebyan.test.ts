@@ -98,19 +98,21 @@ test('the waits start when the request starts, never while the consent sheet is 
   assert.doesNotMatch(ask.slice(ask.indexOf('TebyanLive.shared.answerStarted')), /answerStarted\([^)]+\)/);
 });
 
-test('the new files are in the targets that use them, the kit is untouched, and the settings page is mounted once', () => {
+test('the new files are in the targets that use them, the kit is untouched, and the settings page has one entry', () => {
   const pbx = read('apple/ios/App/App.xcodeproj/project.pbxproj');
   for (const f of ['TebyanLiveCalm.swift', 'TebyanCalmStore.swift', 'LiveKitCalm.swift', 'LiveKitCalmState.swift', 'LiveKitControlCenter.swift']) {
     assert.match(pbx, new RegExp(`${f.replace('.', '\\.')} in Sources`), f);
   }
   const widgetsPhase = pbx.slice(pbx.indexOf('83E81EB57D753719BD20CC83 /* Sources */ = {'), pbx.indexOf('F8C9D3632EB0080C4EF9A49A /* Sources */ = {'));
   assert.match(widgetsPhase, /TebyanCardViews\.swift in Sources/);
-  const rows = ['AskScreen', 'QawlScreens', 'QawlDetail', 'LibraryScreen', 'ServicesScreen', 'TebyanNative', 'NativeShell'].filter((n) => {
-    const dir = n === 'NativeShell' ? 'apple/ios/App/App/' : 'apple/ios/App/App/Screens/';
-    return /TebyanCardsRow\(\)/.test(read(`${dir}${n}.swift`));
-  });
-  assert.deepEqual(rows, ['AskScreen'], 'one entry to the settings page');
+  assert.match(pbx, /LiveKitScreenPage\.swift in Sources/);
+  // One entry: the «شاشة القفل» row of the shell (More and sidebar); no screen keeps the old row.
+  const screens = ['AskScreen', 'QawlScreens', 'QawlDetail', 'LibraryScreen', 'ServicesScreen', 'TebyanNative'];
+  for (const n of screens) assert.doesNotMatch(read(`apple/ios/App/App/Screens/${n}.swift`), /TebyanCardsRow|LiveScreenPage\(/, n);
+  const shell = read('apple/ios/App/App/NativeShell.swift');
+  assert.match(shell, /TebyanCardsScreen\(\)/, 'the shell mounts the page');
   const page = read('apple/ios/App/App/Screens/TebyanCalmStore.swift');
+  assert.match(page, /LiveScreenPage\(/);
   assert.doesNotMatch(page, /quietEnabled|fallbackEnabled|alertBinding/, 'no dead alert, quiet-hours or fallback switch');
 });
 

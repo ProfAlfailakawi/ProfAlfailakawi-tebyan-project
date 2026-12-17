@@ -108,6 +108,8 @@ final class ShellModel: ObservableObject {
     @Published private(set) var canSearch = false { didSet { syncDuoRailAttribute() } }
     @Published var pageReady = false
     @Published var request: ShellRequest?
+    /// «شاشة القفل» is the page on screen (pushed in «المزيد», or in the sidebar's detail column), so folding keeps it.
+    @Published var lockPageOpen = false
     /// The page's theme choice ("auto" | "light" | "dark"), mirrored so the native picker shows the truth.
     @Published private(set) var themePref = "auto"
 
@@ -293,6 +295,7 @@ enum ShellScript {
     static let accountID = "__account"
     static let searchID = "__search"
     static let guideID = "__guide"
+    static let lockID = "__lock"
     /// Read at document start so a reload keeps the right chrome hidden.
     static var placement: ShellPlacement = .bare
     private static var handler: Handler?
@@ -566,6 +569,7 @@ enum ShellSymbols {
         case ShellScript.moreID: return "ellipsis.circle"
         case ShellScript.accountID: return "person.crop.circle"
         case ShellScript.guideID: return "questionmark.circle"
+        case ShellScript.lockID: return "lock.iphone"
         default: return ShellModel.shared.destinations.first { $0.id == id }?.symbol ?? "square.grid.2x2"
         }
     }
@@ -664,10 +668,20 @@ struct TabsShell: View {
                 .tag(ShellScript.moreID)
                 .badge(model.moreItems.reduce(0) { $0 + $1.badge })
         }
-        .onAppear { if selection.isEmpty { selection = model.tabs.first?.id ?? "" }; follow(model.active) }
+        .onAppear {
+            // Folded while «شاشة القفل» was on screen: it stays on screen.
+            if model.lockPageOpen {
+                selection = ShellScript.moreID
+                morePath = [ShellScript.lockID]
+                return
+            }
+            if selection.isEmpty { selection = model.tabs.first?.id ?? "" }; follow(model.active)
+        }
+        .onChange(of: morePath) { if !$0.contains(ShellScript.lockID) { model.lockPageOpen = false } }
         .onReceive(model.$active) { follow($0) }
         .onReceive(model.$request) { r in
             guard let r else { return }
+            model.lockPageOpen = false
             if model.tabs.contains(where: { $0.id == r.id }) {
                 if selection == r.id { model.openDestination(r.id) } else { choose(r.id) }
             } else {
@@ -683,6 +697,7 @@ struct TabsShell: View {
             return
         }
         selection = new
+        model.lockPageOpen = false
         selectionHaptic()
         if new == ShellScript.moreID { morePath = [] } else { model.openDestination(new) }
     }
@@ -734,6 +749,13 @@ struct MoreView: View {
                     }
                 }
                 Section { ShellThemePicker(model: model) }
+                if #available(iOS 16.2, *) {
+                    Section {
+                        NavigationLink(value: ShellScript.lockID) {
+                            ShellRow(item: ShellNavItem(id: ShellScript.lockID, label: native.english ? "Lock Screen" : "شاشة القفل", badge: 0), neutral: true)
+                        }
+                    }
+                }
                 Section {
                     Button {
                         model.open("home")
@@ -751,6 +773,13 @@ struct MoreView: View {
             }
             .navigationTitle(native.english ? "More" : "المزيد")
             .navigationDestination(for: String.self) { id in
+                if id == ShellScript.lockID, #available(iOS 16.2, *) {
+                    TebyanCardsScreen()
+                        .modifier(DuoRailPlace(id: "more/" + id, place: .more))
+                        // The same top capsule as every page opened from here (Duo closed).
+                        .toolbar { ToolbarItemGroup(placement: .primaryAction) { ShellRailButtons() } }
+                        .onAppear { model.lockPageOpen = true }
+                } else {
                 TebyanContent(model: model, id: id, placement: .stack, stopsAtBottomBar: true, embedded: true)
                     .modifier(DuoRailPlace(id: "more/" + id, place: .more))
                     .navigationTitle(model.label(for: id))
@@ -770,6 +799,7 @@ struct MoreView: View {
                     }
                     // A new screen asked for while another is pushed is a new view, so it opens too.
                     .id(id)
+                }
             }
         }
     }
@@ -811,7 +841,7 @@ struct SplitShell: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
-            List(selection: Binding(get: { model.active }, set: choose)) {
+            List(selection: Binding(get: { model.lockPageOpen ? ShellScript.lockID : model.active }, set: choose)) {
                 ForEach(model.grouped(model.destinations), id: \.title) { g in
                     Section(g.title) {
                         ForEach(g.items) { item in ShellRow(item: item).tag(Optional(item.id)) }
@@ -821,6 +851,10 @@ struct SplitShell: View {
                 Section {
                     ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: "الحساب والإعدادات", badge: 0), neutral: true)
                         .tag(Optional(ShellScript.accountID))
+                    if #available(iOS 16.2, *) {
+                        ShellRow(item: ShellNavItem(id: ShellScript.lockID, label: TebyanNative.shared.english ? "Lock Screen" : "شاشة القفل", badge: 0), neutral: true)
+                            .tag(Optional(ShellScript.lockID))
+                    }
                 }
             }
             .navigationTitle(ShellBrand.name)
@@ -844,12 +878,18 @@ struct SplitShell: View {
         } detail: {
             // Top and bottom, plus a thin screen-edge side: the sidebar reports itself as a wide side
             // safe area, so the page still stops at it rather than run underneath (SplitDetailEdges).
-            GeometryReader { g in
-                TebyanContent(model: model, id: model.active ?? "", placement: .split, ignoredEdges: SplitDetailEdges.ignored(g.safeAreaInsets))
+            Group {
+                if model.lockPageOpen, #available(iOS 16.2, *) {
+                    NavigationStack { TebyanCardsScreen() }
+                } else {
+                    GeometryReader { g in
+                        TebyanContent(model: model, id: model.active ?? "", placement: .split, ignoredEdges: SplitDetailEdges.ignored(g.safeAreaInsets))
+                    }
+                }
             }
             // A web page has no title bar of its own: while the sidebar is away it gets one, with the button inside it.
             // Native screens keep the system's own bar and sidebar button.
-            .duoMenuBar(shown: visibility == .detailOnly && TebyanNative.shared.showsNative(for: model.active) == nil,
+            .duoMenuBar(shown: visibility == .detailOnly && !model.lockPageOpen && TebyanNative.shared.showsNative(for: model.active) == nil,
                         title: model.label(for: model.active ?? ""),
                         open: { selectionHaptic(); withAnimation(.easeInOut(duration: 0.25)) { visibility = .all } }) {
                 if model.canSearch {
@@ -884,8 +924,10 @@ struct SplitShell: View {
         })
         .onReceive(model.$request) { r in
             guard let r else { return }
+            model.lockPageOpen = false
             choose(r.id)
         }
+        .onChange(of: model.active) { _ in model.lockPageOpen = false }
         // The sidebar on screen owns search, «كل الخدمات» and the theme: the page and native toolbars drop theirs.
         .onAppear { model.splitSidebar = visibility != .detailOnly }
         .onChange(of: visibility) { v in model.splitSidebar = v != .detailOnly }
@@ -894,7 +936,15 @@ struct SplitShell: View {
 
     private func choose(_ id: String?) {
         guard let id else { return }
-        if id != ShellScript.accountID && id == model.active { return }
+        if id == ShellScript.lockID {
+            selectionHaptic()
+            model.lockPageOpen = true
+            if overlaysPage { withAnimation(.easeInOut(duration: 0.25)) { visibility = .detailOnly } }
+            return
+        }
+        let wasLockPage = model.lockPageOpen
+        model.lockPageOpen = false
+        if !wasLockPage && id != ShellScript.accountID && id == model.active { return }
         selectionHaptic()
         model.openDestination(id)
         if overlaysPage { withAnimation(.easeInOut(duration: 0.25)) { visibility = .detailOnly } }

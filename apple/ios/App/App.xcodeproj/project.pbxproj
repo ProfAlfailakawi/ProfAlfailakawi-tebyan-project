@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7C10C50000000000000000A1 /* LiveKitScreenPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C10C50000000000000000F1 /* LiveKitScreenPage.swift */; };
+		7C10C50000000000000000A2 /* TebyanCardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD119306B4061F5D5B7104E2 /* TebyanCardViews.swift */; };
 		033CB2AB35D153EE6B19F8C2 /* LiveKitPatternViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A64D7110FD2C5058799AE784 /* LiveKitPatternViews.swift */; };
 		0CB2832582750670CCC5EDF0 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5D41A1D31C6DBFF66B413C88 /* Foundation.framework */; };
 		0DC07C6CF8982BFAC1026229 /* TebyanLiveController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD161F7C30125B10D475DC4B /* TebyanLiveController.swift */; };
@@ -201,6 +203,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7C10C50000000000000000F1 /* LiveKitScreenPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveKitScreenPage.swift; sourceTree = "<group>"; };
 		01AB55D372401B1B86D01817 /* ServicesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesScreen.swift; sourceTree = "<group>"; };
 		02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkWatcher.swift; sourceTree = "<group>"; };
 		078A8BD6B7D068A763E20B36 /* AskScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskScreen.swift; sourceTree = "<group>"; };
@@ -352,6 +355,7 @@
 		082C6D85655F35DA51144C72 /* LiveActivityKit */ = {
 			isa = PBXGroup;
 			children = (
+				7C10C50000000000000000F1 /* LiveKitScreenPage.swift */,
 				1F7DE312B764B2E99319D326 /* LiveKitControlCenter.swift */,
 				C036527FA255CECDFAC84582 /* LiveKitCalmState.swift */,
 				82B6D62C4FFBBF1F96907238 /* LiveKitCalm.swift */,
@@ -824,6 +828,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7C10C50000000000000000A1 /* LiveKitScreenPage.swift in Sources */,
+				7C10C50000000000000000A2 /* TebyanCardViews.swift in Sources */,
 				1A3887E989B267ABFD4D1F8E /* LiveKitControlCenter.swift in Sources */,
 				D8B8AE549CB77232364A0455 /* LiveKitCalmState.swift in Sources */,
 				E88EBD4DE002E8010B92F29C /* LiveKitCalm.swift in Sources */,

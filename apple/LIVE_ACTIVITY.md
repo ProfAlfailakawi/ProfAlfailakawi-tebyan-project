@@ -35,7 +35,7 @@ Never shown: the question, the answer, titles, ids, anything of the person. No b
 
 ## Calm charter as applied
 No alert and no sound (nothing is decisive), so no quiet-hours or alert section; no standing card; «إخفاء» remembered per event
-(`LiveHideMemory`, third hide asks once); one settings page «بطاقات شاشة القفل» with two switches, reached from one row on the Ask screen
+(`LiveHideMemory`, third hide asks once); one page «شاشة القفل» (the kit's `LiveScreenPage`: the real card, a main switch and the two kinds), reached from one row in «المزيد» and the sidebar
 (no duplicate control; the Duo rail is untouched); the permission question asked once at the first worthy moment, never at launch, and
 never to someone who already has cards; metrics are on-device counts only.
 
