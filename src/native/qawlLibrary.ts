@@ -4,7 +4,7 @@ import { IS_DEMO_MODE } from '../lib/demoMode';
 import { mockQuestions as fallbackMock } from '../components/tabs/QawlFasl/mockData';
 import { loadDemoLibrary } from '../data/demoLibrary';
 import type { QawlFaslQuestion } from '../components/tabs/QawlFasl/types';
-import { mergeQawlLibrary, plain } from './qawlMerge';
+import { mergeQawlLibrary, plain, visibleQawlLibrary } from './qawlMerge';
 
 export { mergeQawlLibrary, plain };
 
@@ -15,5 +15,6 @@ export async function loadQawlLibrary(): Promise<{ questions: QawlFaslQuestion[]
   }
   const snap = await getDocs(query(collection(db, 'qawl_fasl_questions'), where('status', '==', 'published')));
   const published = snap.docs.map((d) => ({ id: d.id, ...d.data() } as QawlFaslQuestion));
-  return { questions: mergeQawlLibrary(published).map(plain), demo: false };
+  const publicLibrary = published.length ? [] : await loadDemoLibrary();
+  return { questions: visibleQawlLibrary(published, publicLibrary).map(plain), demo: false };
 }

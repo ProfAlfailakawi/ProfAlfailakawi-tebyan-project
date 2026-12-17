@@ -11,6 +11,7 @@ import { mockQuestions as fallbackMock } from './mockData';
 import { qawlFaslService } from '../../../services/qawlFaslService';
 import { IS_DEMO_MODE } from '../../../lib/demoMode';
 import { loadDemoLibrary } from '../../../data/demoLibrary';
+import { visibleQawlLibrary } from '../../../native/qawlMerge';
 import { useAuth } from '../../AuthProvider';
 import { isAdminIdentity } from '../../../lib/adminAccess';
 import { isQawlQuestionId } from '../../../lib/qawlSearch';
@@ -107,26 +108,23 @@ export const QawlFaslTab = ({ language, initialValue, onValueUsed, onSearch, han
 
     // Fetch only published real questions
     const q = query(collection(db, 'qawl_fasl_questions'), where('status', '==', 'published'));
+    // A later snapshot wins over an earlier one still waiting for the public library file.
+    let latest = 0;
     const unsub = onSnapshot(q, (snap) => {
       const data = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as QawlFaslQuestion));
-      
-      // Combine mock data with DB data, preferring DB data if IDs match
-      const combined = [...fallbackMock];
-      data.forEach(dbQ => {
-        const idx = combined.findIndex(m => m.id === dbQ.id);
-        if (idx >= 0) {
-          combined[idx] = dbQ;
-        } else {
-          combined.push(dbQ);
-        }
+      const turn = ++latest;
+      if (data.length) {
+        setQuestions(visibleQawlLibrary(data, []));
+        return;
+      }
+      // Empty database: the answers already public on /qawl/q-N join the built-in ones.
+      void loadDemoLibrary().then(library => {
+        if (turn === latest) setQuestions(visibleQawlLibrary([], library));
       });
-      
-      const unique = Array.from(new Map(combined.map(q => [q.question, q])).values());
-      setQuestions(unique);
     }, (error) => {
        console.error("Firestore List Error on qawl_fasl_questions:", error);
     });
-    return () => unsub();
+    return () => { latest++; unsub(); };
   }, []);
 
   const listScroll = useRef(0);
