@@ -52,6 +52,27 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Home Screen widgets: public Qawl Fasl questions the app already loaded; no account, no request. -->
+        <receiver android:name=".TebyanDailyWidget" android:exported="false" android:label="@string/tw_daily_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tebyan_daily_info" />
+        </receiver>
+        <receiver android:name=".TebyanIndexWidget" android:exported="false" android:label="@string/tw_index_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tebyan_index_info" />
+        </receiver>
+        <receiver android:name=".TebyanTopicWidget" android:exported="false" android:label="@string/tw_topic_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tebyan_topic_info" />
+        </receiver>
+        <receiver android:name=".TebyanWidgetAlarm" android:exported="false" />
+
         <receiver
             android:name=".AudioCommandReceiver"
             android:exported="false" />

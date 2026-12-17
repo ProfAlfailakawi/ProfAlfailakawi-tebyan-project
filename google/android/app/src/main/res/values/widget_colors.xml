@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tw_paper">#FBFBFD</color>
+    <color name="tw_ink">#1B2A52</color>
+    <color name="tw_soft">#465568</color>
+    <color name="tw_gold_ink">#7A5710</color>
+    <color name="tw_gold">#B98A2C</color>
+    <color name="tw_rule">#BFB98A2C</color>
+    <color name="tw_rule_faint">#59B98A2C</color>
+</resources>

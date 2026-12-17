@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tw_daily_name">قول فصل</string>
+    <string name="tw_daily_description">سؤال اليوم من مكتبة قول فصل وجوابه المختصر.</string>
+    <string name="tw_index_name">تبيان · نظرة موجزة</string>
+    <string name="tw_index_description">سؤالان من أبواب أخرى في قول فصل، واسأل تبيان.</string>
+    <string name="tw_topic_name">من أبواب قول فصل</string>
+    <string name="tw_topic_description">سؤال من باب آخر، يتبدل كل يوم.</string>
+    <string name="tw_sample_head">سؤال اليوم</string>
+    <string name="tw_sample_question">لماذا يكذب طفلي أحياناً؟</string>
+</resources>
