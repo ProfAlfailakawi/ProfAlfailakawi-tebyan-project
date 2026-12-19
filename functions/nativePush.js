@@ -73,15 +73,56 @@ function apnsPayload(message) {
 }
 
 /**
- * Notification privacy: every push the server sends shows ONLY these fixed words.
- * No user-written text (reply, admin message), no names, no titles. The full text
- * stays in the app (ripple tab, admin inbox) behind login. Tap target/tag are separate.
+ * Lock-screen text: icon + short title + one line, built from fields the handler already reads.
+ * Generic copy below is the fallback when those fields are missing. iOS default is "when unlocked":
+ * a locked phone shows only the category placeholder, Face ID reveals the detail. Full text also
+ * stays in the app. Title <= 60, body <= 140. Tap target/tag/category are separate and unchanged.
  */
 const PUSH_COPY = Object.freeze({
     rippleReply: Object.freeze({ title: "وصل تفاعل جديد على فكرتك", body: "افتح تبيان لقراءته." }),
     adminMessage: Object.freeze({ title: "رسالة من الإدارة", body: "افتح تبيان." }),
     contentReport: Object.freeze({ title: "بلاغٌ جديد عن محتوى", body: "وصل بلاغٌ جديد. راجِعه من لوحة الرسائل." }),
 });
+
+const PUSH_TITLE_MAX = 60;
+const PUSH_BODY_MAX = 140;
+
+/** Free text to one clean line: no URLs, no long ids, no line breaks, clipped to max. */
+function cleanPushText(value, max) {
+    const text = String(value == null ? "" : value)
+        .replace(/https?:\/\/\S+|www\.\S+/gi, " ")
+        .replace(/\b(?:[A-Za-z0-9_-]{24,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f-]{20,})\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
+const REPORT_REASON_AR = Object.freeze({ spam: "إزعاج", abuse: "إساءة", inappropriate: "غير لائق", other: "أخرى" });
+
+/** "💬 رد من {الاسم} | first line of the reply" (anonymous author: no name). */
+function rippleReplyCopy({ author, text } = {}) {
+    const line = cleanPushText(String(text || "").split("\n").find((l) => l.trim()) || "", 100);
+    if (!line) return PUSH_COPY.rippleReply;
+    const name = cleanPushText(author, 40);
+    const named = name && name.toLowerCase() !== "anonymous";
+    return { title: cleanPushText(named ? `💬 رد من ${name}` : "💬 رد جديد على فكرتك", PUSH_TITLE_MAX), body: line };
+}
+
+/** The owner's own title/body, as written (cleaned and clipped). */
+function adminMessageCopy({ title, body } = {}) {
+    const t = cleanPushText(title, PUSH_TITLE_MAX);
+    if (!t) return PUSH_COPY.adminMessage;
+    return { title: t, body: cleanPushText(body, PUSH_BODY_MAX) || PUSH_COPY.adminMessage.body };
+}
+
+/** "🚩 بلاغ: {السبب بالعربي} | excerpt of the reported text (+ reporter note)". */
+function contentReportCopy({ reason, note, excerpt } = {}) {
+    const why = REPORT_REASON_AR[reason];
+    const text = cleanPushText(excerpt, 100);
+    if (!why || !text) return PUSH_COPY.contentReport;
+    const extra = cleanPushText(note, 60);
+    return { title: `🚩 بلاغ: ${why}`, body: cleanPushText(extra ? `${text} · ${extra}` : text, PUSH_BODY_MAX) };
+}
 
 const shortToken = (token) => `${String(token).slice(0, 6)}…`;
 
@@ -294,9 +335,10 @@ function createRippleReplyPushHandler({ push, getServices }) {
             const p = parent.exists ? parent.data() || {} : {};
             const target = typeof p.authorId === "string" ? p.authorId : "";
             if (!target || target === user.uid || target === "anon") return res.json({ notified: false });
+            const copy = rippleReplyCopy({ author: r.author, text: r.text });
             const summary = await push.sendToUsers([target], {
-                title: PUSH_COPY.rippleReply.title,
-                body: PUSH_COPY.rippleReply.body,
+                title: copy.title,
+                body: copy.body,
                 url: "/?tab=ripple",
                 tag: `ripple-${String(r.rootId || r.parentId)}`,
             });
@@ -322,7 +364,7 @@ function createAdminPushHandler({ push, getServices, isAdminToken }) {
         if (!user) return res.status(401).json({ error: "AUTH_REQUIRED" });
         try {
             if (!(await isAdminToken(services.firestore, user))) return res.status(403).json({ error: "FORBIDDEN" });
-            const summary = await push.sendToUsers([uid], { title: PUSH_COPY.adminMessage.title, body: PUSH_COPY.adminMessage.body, url: safeUrl(body.url), tag: "admin" });
+            const summary = await push.sendToUsers([uid], { ...adminMessageCopy({ title, body: body.body }), url: safeUrl(body.url), tag: "admin" });
             return res.json(summary);
         } catch (_) {
             return res.status(500).json({ error: "PUSH_FAILED" });
@@ -339,6 +381,10 @@ module.exports = {
     apnsPayload,
     safeUrl,
     PUSH_COPY,
+    cleanPushText,
+    rippleReplyCopy,
+    adminMessageCopy,
+    contentReportCopy,
     createApnsSender,
     createPushService,
     createSubscribeNativeHandler,
