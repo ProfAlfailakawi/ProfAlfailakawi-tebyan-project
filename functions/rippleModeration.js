@@ -52,6 +52,7 @@ function createReportRippleHandler({ getServices, now = () => Date.now(), onRepo
             }
         }
 
+        let hookData = { rippleId, reason };
         try {
             const ripple = await services.firestore.collection("ripples").doc(rippleId).get();
             if (!ripple.exists) return res.status(404).json({ error: "NOT_FOUND" });
@@ -66,6 +67,7 @@ function createReportRippleHandler({ getServices, now = () => Date.now(), onRepo
                 status: "new",
                 createdAt: new Date(now()),
             };
+            hookData = { rippleId, reason, note: report.note, excerpt: report.rippleExcerpt };
             const reports = services.firestore.collection("ripple_reports");
             // A signed-in user's repeat report of the same ripple updates one record.
             if (reporterUid) await reports.doc(`${rippleId}__${reporterUid}`).set(report);
@@ -76,7 +78,7 @@ function createReportRippleHandler({ getServices, now = () => Date.now(), onRepo
         }
         // Optional hook (native push to admins). Never blocks or fails the report.
         if (typeof onReported === "function") {
-            try { await onReported({ rippleId, reason }); } catch (_) { /* best effort */ }
+            try { await onReported(hookData); } catch (_) { /* best effort */ }
         }
         return res.json({ reported: true });
     };

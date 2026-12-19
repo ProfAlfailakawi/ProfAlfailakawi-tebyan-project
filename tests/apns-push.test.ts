@@ -7,6 +7,9 @@ import { test } from 'node:test';
 import {
   apnsConfigFromEnv,
   PUSH_COPY,
+  adminMessageCopy,
+  contentReportCopy,
+  rippleReplyCopy,
   apnsPayload,
   createAdminPushHandler,
   createApnsSender,
@@ -159,17 +162,17 @@ test('no APNS secret or key material is committed', () => {
   }
 });
 
-/* Notification privacy: visible push text is fixed words only. */
-const SECRETS = ['سر-الرد-الخاص', 'أحمد الكاتب', '0551234567', 'user@example.com', 'عنوان-الرسالة-الإدارية', 'نص-حر-من-المدير'];
+/* Lock-screen detail: icon + short title + one line, from fields the handler already reads. */
+const REPLY_TEXT = 'فكرتك ممتازة وأضيف عليها نقطة';
 
 function fullFakeServices(ripples: Record<string, any>) {
   const firestore = { collection: () => ({ doc: (id: string) => ({ get: async () => ({ exists: id in ripples, data: () => ripples[id] }) }) }) };
   return { auth: { verifyIdToken: async (t: string) => ({ uid: t }) }, firestore };
 }
 
-test('privacy: ripple reply push carries no reply text; route/tag/target unchanged', async () => {
+test('detail: ripple reply push shows the replier and the first line; route/tag/target unchanged', async () => {
   const ripples: Record<string, any> = {
-    reply1: { authorId: 'u2', parentId: 'root1', rootId: 'rootX', text: SECRETS.join(' ') },
+    reply1: { authorId: 'u2', parentId: 'root1', rootId: 'rootX', author: 'أحمد الكاتب', text: `${REPLY_TEXT}\nسطر ثانٍ لا يظهر https://x.example/a` },
     root1: { authorId: 'u1' },
   };
   const sent: any[] = [];
@@ -181,37 +184,51 @@ test('privacy: ripple reply push carries no reply text; route/tag/target unchang
   assert.equal(sent[0].msg.url, '/?tab=ripple');
   assert.equal(sent[0].msg.tag, 'ripple-rootX');
   const wire = apnsPayload(sent[0].msg);
-  for (const s of SECRETS) assert.ok(!wire.includes(s), s);
   const aps = JSON.parse(wire).aps;
-  assert.equal(aps.alert.title, PUSH_COPY.rippleReply.title);
-  assert.equal(aps.alert.body, PUSH_COPY.rippleReply.body);
+  assert.equal(aps.alert.title, '💬 رد من أحمد الكاتب');
+  assert.equal(aps.alert.body, REPLY_TEXT);
+  assert.ok(!wire.includes('سطر ثانٍ') && !wire.includes('https://'));
   assert.equal(aps.category, 'TEBYAN_ALERT');
   assert.equal(aps['thread-id'], 'ripple-rootX');
   assert.equal(JSON.parse(wire).url, '/?tab=ripple');
 });
 
-test('privacy: admin push ignores caller title/body on the wire; url/tag unchanged', async () => {
+test('detail: reply copy for anonymous author, long text, and missing text (generic fallback)', () => {
+  assert.deepEqual(rippleReplyCopy({ author: 'Anonymous', text: REPLY_TEXT }), { title: '💬 رد جديد على فكرتك', body: REPLY_TEXT });
+  const long = rippleReplyCopy({ author: 'س'.repeat(200), text: 'ب'.repeat(500) });
+  assert.ok(long.title.length <= 60 && long.body.length <= 140);
+  assert.deepEqual(rippleReplyCopy({ author: 'x', text: '   ' }), PUSH_COPY.rippleReply);
+  assert.deepEqual(rippleReplyCopy({}), PUSH_COPY.rippleReply);
+});
+
+test('detail: admin push shows the owner\'s own title and body; url/tag unchanged', async () => {
   const sent: any[] = [];
   const push: any = { sendToUsers: async (uids: string[], msg: any) => { sent.push({ uids, msg }); return { sent: 1 }; } };
   const services = fullFakeServices({});
   const handler = createAdminPushHandler({ push, getServices: async () => services, isAdminToken: async () => true });
   const r = res();
-  await handler(req({ uid: 'u9', title: 'عنوان-الرسالة-الإدارية', body: 'نص-حر-من-المدير 0551234567 user@example.com', url: '/?tab=adminmessages' }, 'admin1') as any, r);
+  await handler(req({ uid: 'u9', title: 'تذكير بموعد الجلسة', body: 'غداً الساعة العاشرة', url: '/?tab=adminmessages' }, 'admin1') as any, r);
   assert.equal(r.statusCode, 200);
   assert.deepEqual(sent[0].uids, ['u9']);
-  const wire = apnsPayload(sent[0].msg);
-  for (const s of SECRETS) assert.ok(!wire.includes(s), s);
-  const p = JSON.parse(wire);
-  assert.equal(p.aps.alert.title, PUSH_COPY.adminMessage.title);
+  const p = JSON.parse(apnsPayload(sent[0].msg));
+  assert.equal(p.aps.alert.title, 'تذكير بموعد الجلسة');
+  assert.equal(p.aps.alert.body, 'غداً الساعة العاشرة');
   assert.equal(p.aps['thread-id'], 'admin');
   assert.equal(p.url, '/?tab=adminmessages');
+  assert.deepEqual(adminMessageCopy({ title: 'عنوان' }), { title: 'عنوان', body: PUSH_COPY.adminMessage.body });
 });
 
-test('privacy: content-report copy is fixed and the call sites use it', () => {
+test('detail: content-report copy names the reason and the excerpt; call sites pass it through', () => {
+  const copy = contentReportCopy({ reason: 'abuse', excerpt: 'نص مسيء مختصر', note: 'تكرر منه' });
+  assert.deepEqual(copy, { title: '🚩 بلاغ: إساءة', body: 'نص مسيء مختصر · تكرر منه' });
+  assert.equal(contentReportCopy({ reason: 'spam', excerpt: 'x'.repeat(300) }).body.length <= 140, true);
+  assert.deepEqual(contentReportCopy({ reason: 'abuse' }), PUSH_COPY.contentReport, 'no excerpt: generic');
+  assert.deepEqual(contentReportCopy({ rippleId: 'a' } as any), PUSH_COPY.contentReport);
   for (const f of ['server.ts', 'functions/index.js']) {
     const src = readFileSync(f, 'utf8');
-    assert.ok(src.includes('PUSH_COPY.contentReport.title') && src.includes('PUSH_COPY.contentReport.body'), f);
-    assert.ok(!src.includes('أثر الفراشة». راجِعه'), f);
+    assert.ok(src.includes('contentReportCopy(report)'), f);
+    assert.ok(!src.includes('PUSH_COPY.contentReport'), f);
   }
-  for (const k of Object.values(PUSH_COPY)) assert.ok(!/[A-Za-z0-9@]|\d/.test(`${k.title}${k.body}`));
+  const mod = readFileSync('functions/rippleModeration.js', 'utf8');
+  assert.ok(mod.includes('excerpt: report.rippleExcerpt') && mod.includes('note: report.note'));
 });

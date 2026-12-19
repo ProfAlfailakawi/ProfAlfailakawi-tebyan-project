@@ -12,7 +12,7 @@ import { createReportRippleHandler, createListRippleReportsHandler, isAdminToken
 import { bearerUid, createDailyQuota, guestKey, xffCount } from "./functions/aiGuard.js";
 import http2 from "node:http2";
 import {
-    PUSH_COPY,
+    contentReportCopy,
     createApnsSender,
     createPushService,
     createSubscribeNativeHandler,
@@ -986,12 +986,11 @@ async function startServer() {
     app.post("/api/push/unsubscribe-native", pushRateLimit, createUnsubscribeNativeHandler({ push: nativePush, getServices: getModerationServices }));
     app.post("/api/push/ripple-reply", pushRateLimit, createRippleReplyPushHandler({ push: nativePush, getServices: getModerationServices }));
     app.post("/api/admin/push", pushRateLimit, createAdminPushHandler({ push: nativePush, getServices: getModerationServices, isAdminToken }));
-    const notifyAdminsOfReport = async () => {
+    const notifyAdminsOfReport = async (report = {}) => {
         const services = await getModerationServices();
         if (!services || !apnsSender.configured()) return;
         await nativePush.sendToUsers(await nativePush.adminUids(services.firestore, OWNER_UID), {
-            title: PUSH_COPY.contentReport.title,
-            body: PUSH_COPY.contentReport.body,
+            ...contentReportCopy(report),
             url: "/?tab=adminmessages",
             tag: "ripple-reports",
         });
