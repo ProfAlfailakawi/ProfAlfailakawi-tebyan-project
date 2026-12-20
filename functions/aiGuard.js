@@ -28,11 +28,8 @@ function clientIp(req, hops = 1) {
  * rotates its first entry only escapes its own per-address guest limit, as before this change.
  */
 function guestKey(req, hops = 1) {
-    const raw = String((req && req.headers && req.headers["x-forwarded-for"]) || "");
-    const chain = raw.split(",").map((s) => s.trim()).filter(Boolean);
-    const trusted = clientIp(req, hops);
-    const first = chain.length > 1 ? chain[0] : "";
-    return first && first !== trusted ? `${trusted}|${first}` : trusted;
+    // Measured behind Firebase Hosting: the right-counted entry is the real client, and a client-written first value is replaced by Hosting.
+    return clientIp(req, hops);
 }
 
 /** The signed-in caller's uid from `Authorization: Bearer <Firebase ID token>`, or null (absent or invalid). */
