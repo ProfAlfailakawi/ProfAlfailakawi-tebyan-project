@@ -60,20 +60,22 @@ final class ShellModel: ObservableObject {
     static let shared = ShellModel()
 
     let bridge = MainViewController()
-    /// iPhone Duo closed, as UIKit reports it (MainViewController.publishDuoGeometry → DuoRail.isClosed).
+    /// iPhone Duo closed, as UIKit reports it (MainViewController.publishDuoGeometry → TebyanDuoRail.isClosed).
     @Published var duoSideRail = false { didSet { syncDuoRailAttribute() } }
     /// Duo closed with a rail button to draw: web tabs show the bar and their page starts below it.
-    var duoRailBar: Bool { duoSideRail && ShellRailButtons.drawsAny() }
+    var duoRailBar: Bool { (duoSideRail || customRail) && ShellRailButtons.drawsAny() }
+    /// iPhone Duo open: the app draws its own rail (`DuoRailShell`, rules v1.1), so no system tab bar is expected.
+    @Published var customRail = false { didSet { if customRail != oldValue { syncDuoRailAttribute() } } }
     private var duoRailAttribute: Bool?
 
-    /// Marks the page (data-duo-rail, DuoRail.attributeScript) only while it is shown in a top-level web tab whose
+    /// Marks the page (data-duo-rail, TebyanDuoRail.attributeScript) only while it is shown in a top-level web tab whose
     /// rail bar is visible; «المزيد» and native screens' web layers never. `force` after a load or a reload.
     func syncDuoRailAttribute(force: Bool = false) {
         if force { applySplitSidebarAttribute() }
-        let mark = DuoRail.marksPage(bar: duoRailBar, place: railPlace)
+        let mark = TebyanDuoRail.marksPage(bar: duoRailBar, place: railPlace)
         guard force || mark != duoRailAttribute else { return }
         duoRailAttribute = mark
-        bridge.webView?.evaluateJavaScript(DuoRail.attributeScript(mark: mark), completionHandler: nil)
+        bridge.webView?.evaluateJavaScript(TebyanDuoRail.attributeScript(mark: mark), completionHandler: nil)
     }
 
     /// iPad, Mac and Duo open: the split shell's sidebar is on screen. Its toolbar already has search and its list
@@ -89,9 +91,9 @@ final class ShellModel: ObservableObject {
     }
 
     /// The places on screen, last appeared last (a tab can appear before the previous one disappears).
-    private var railPlaces: [(id: String, place: DuoRail.Place)] = []
-    var railPlace: DuoRail.Place { railPlaces.last?.place ?? .elsewhere }
-    func enterRailPlace(_ id: String, _ place: DuoRail.Place) {
+    private var railPlaces: [(id: String, place: TebyanDuoRail.Place)] = []
+    var railPlace: TebyanDuoRail.Place { railPlaces.last?.place ?? .elsewhere }
+    func enterRailPlace(_ id: String, _ place: TebyanDuoRail.Place) {
         railPlaces.removeAll { $0.id == id }
         railPlaces.append((id, place))
         syncDuoRailAttribute()
@@ -590,10 +592,10 @@ struct ShellRoot: View {
             Group {
                 if !model.signedIn {
                     WebSlot(placement: .bare).ignoresSafeArea()
-                } else if sizeClass == .regular {
+                } else if sizeClass == .regular && UIDevice.current.userInterfaceIdiom != .phone {
                     SplitShell(model: model)
                 } else {
-                    TabsShell(model: model)
+                    TabsShell(model: model, railMode: sizeClass == .regular)
                 }
             }
             if curtain {
@@ -646,29 +648,18 @@ private func selectionHaptic() {
 /// iPhone (and Duo closed): the system tab bar.
 struct TabsShell: View {
     @ObservedObject var model: ShellModel
+    /// iPhone Duo open: the same rail as closed, drawn by the app (rules v1.1).
+    var railMode = false
     @ObservedObject private var native = TebyanNative.shared
     @State private var selection = ""
     @State private var morePath: [String] = []
 
     var body: some View {
-        TabView(selection: Binding(get: { selection }, set: choose)) {
-            ForEach(model.tabs) { item in
-                let web = TScreen.screen(for: item.id) == nil
-                TebyanContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true,
-                          ignoredEdges: DuoRail.ignoresTopSafeArea(bar: web && model.duoRailBar) ? [.top, .bottom] : [.bottom])
-                    .modifier(WebTabRail(on: web))
-                    .modifier(DuoRailPlace(id: item.id, place: web ? .webTab : .nativeScreen))
-                    .tabItem { Label(item.label, systemImage: ShellSymbols.symbol(for: item.id)) }
-                    .tag(item.id)
-                    .badge(item.badge)
-            }
-            MoreView(model: model, path: $morePath)
-                .modifier(DuoRailPlace(id: ShellScript.moreID, place: .more))
-                .tabItem { Label(native.english ? "More" : "المزيد", systemImage: ShellSymbols.symbol(for: ShellScript.moreID)) }
-                .tag(ShellScript.moreID)
-                .badge(model.moreItems.reduce(0) { $0 + $1.badge })
-        }
+        Group { if railMode { railBody } else { tabView } }
+        .onDisappear { if railMode { model.customRail = false } }
+        .onChange(of: railMode) { model.customRail = $0 }
         .onAppear {
+            model.customRail = railMode
             // Folded while «شاشة القفل» was on screen: it stays on screen.
             if model.lockPageOpen {
                 selection = ShellScript.moreID
@@ -688,6 +679,50 @@ struct TabsShell: View {
                 selection = ShellScript.moreID
                 morePath = [r.id]
             }
+        }
+    }
+
+    private var railTabs: [DuoRailTab] {
+        model.tabs.map { DuoRailTab(id: $0.id, symbol: ShellSymbols.symbol(for: $0.id), label: $0.label, badge: $0.badge) }
+            + [DuoRailTab(id: ShellScript.moreID, symbol: ShellSymbols.symbol(for: ShellScript.moreID),
+                          label: native.english ? "More" : "المزيد", badge: model.moreItems.reduce(0) { $0 + $1.badge })]
+    }
+
+    private var railBody: some View {
+        DuoRailShell(tabs: railTabs, selection: selection, select: { choose($0) }) {
+            // One page on screen: the app has a single web view that moves into the slot being shown.
+            if selection == ShellScript.moreID {
+                MoreView(model: model, path: $morePath)
+                    .modifier(DuoRailPlace(id: ShellScript.moreID, place: .more))
+            } else {
+                let web = TScreen.screen(for: selection) == nil
+                TebyanContent(model: model, id: selection, placement: .tabs, stopsAtBottomBar: false,
+                              ignoredEdges: [.top, .bottom])
+                    .modifier(DuoRailPlace(id: selection, place: web ? .webTab : .nativeScreen))
+                    .id(selection)
+            }
+        } commands: {
+            ShellRailButtons(inRail: true)
+        }
+    }
+
+    private var tabView: some View {
+        TabView(selection: Binding(get: { selection }, set: choose)) {
+            ForEach(model.tabs) { item in
+                let web = TScreen.screen(for: item.id) == nil
+                TebyanContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true,
+                          ignoredEdges: TebyanDuoRail.ignoresTopSafeArea(bar: web && model.duoRailBar) ? [.top, .bottom] : [.bottom])
+                    .modifier(WebTabRail(on: web))
+                    .modifier(DuoRailPlace(id: item.id, place: web ? .webTab : .nativeScreen))
+                    .tabItem { Label(item.label, systemImage: ShellSymbols.symbol(for: item.id)) }
+                    .tag(item.id)
+                    .badge(item.badge)
+            }
+            MoreView(model: model, path: $morePath)
+                .modifier(DuoRailPlace(id: ShellScript.moreID, place: .more))
+                .tabItem { Label(native.english ? "More" : "المزيد", systemImage: ShellSymbols.symbol(for: ShellScript.moreID)) }
+                .tag(ShellScript.moreID)
+                .badge(model.moreItems.reduce(0) { $0 + $1.badge })
         }
     }
 
@@ -1138,7 +1173,7 @@ private struct AppQuickAccessTipRow: View {
 /// Tells the shell where the single web view is shown, so the page is marked (data-duo-rail) only in a web tab.
 struct DuoRailPlace: ViewModifier {
     let id: String
-    let place: DuoRail.Place
+    let place: TebyanDuoRail.Place
     func body(content: Content) -> some View {
         content
             .onAppear { ShellModel.shared.enterRailPlace(id, place) }
@@ -1148,7 +1183,7 @@ struct DuoRailPlace: ViewModifier {
 
 struct WebTabRail: ViewModifier {
     let on: Bool
-    /// UIKit's Duo signal, never the window's shape (see DuoRail).
+    /// UIKit's Duo signal, never the window's shape (see TebyanDuoRail).
     @ObservedObject private var shell = ShellModel.shared
 
     /// Duo closed (positive evidence: UIKit's occlusion report) and at least one button to draw.
@@ -1156,7 +1191,7 @@ struct WebTabRail: ViewModifier {
 
     func body(content: Content) -> some View {
         if on {
-            // With the bar shown the page starts below it (TabsShell: DuoRail.ignoresTopSafeArea) and drops its own
+            // With the bar shown the page starts below it (TabsShell: TebyanDuoRail.ignoresTopSafeArea) and drops its own
             // top inset (data-duo-rail), so nothing sits under the bar and there is no double gap. Without the bar
             // the page runs under the top edge exactly as before. On Duo closed the system lifts the items into the
             // rail capsule.
@@ -1183,6 +1218,8 @@ struct WebTabRail: ViewModifier {
 struct ShellRailButtons: View {
     /// Off where the screen already has its own bell (مجال).
     var bell = true
+    /// Drawn by the Duo-open rail itself. Everywhere else a custom rail owns these commands, so they show once.
+    var inRail = false
     /// «؟»: «دليل البداية», the site's own guide (OnboardingTour). A native screen first hands its place to the web
     /// page underneath, where the guide is drawn; a web page opens it in place.
     var guide: () -> Void = { ShellRailButtons.openGuide() }
@@ -1201,14 +1238,18 @@ struct ShellRailButtons: View {
         }
     }
 
-    /// Whether this rail draws any button at all (DuoRail.showsBar keeps an empty bar off the page).
+    /// Whether this rail draws any button at all (TebyanDuoRail.showsBar keeps an empty bar off the page).
     static func drawsAny(bell: Bool = true) -> Bool {
         let shell = ShellModel.shared
-        return DuoRail.showsBar(closed: true, search: shell.canSearch, guide: ShellModel.shared.signedIn,
+        return TebyanDuoRail.showsBar(closed: true, search: shell.canSearch, guide: ShellModel.shared.signedIn,
                                 alerts: bell && ShellRailButtons(bell: bell).alerts != nil)
     }
 
     var body: some View {
+        if inRail || !shell.customRail { buttons }
+    }
+
+    @ViewBuilder private var buttons: some View {
         // The split shell's sidebar already shows search in its own toolbar: never a second magnifier beside it.
         if shell.canSearch && !shell.splitSidebar {
             Button {
