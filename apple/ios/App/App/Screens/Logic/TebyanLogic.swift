@@ -641,7 +641,7 @@ enum DuoPanes {
     }
 }
 
-enum DuoRail {
+enum TebyanDuoRail {
     /// Only the column-shaped occlusions may stand for Duo's clock column. A window (unlike the page's own view) also
     /// reports the status bar strip on a regular iPhone: {0, 0, 402, 54} in portrait and {820, 0, 54, 402} in one
     /// landscape, both touching the trailing edge at the top. Passed to isClosed as is, every iPhone looked like Duo
