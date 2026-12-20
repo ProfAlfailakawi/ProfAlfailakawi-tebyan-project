@@ -28,11 +28,33 @@ service cloud.firestore {
 
     // Guards public log/analytics writes: shape-bounded so anonymous clients
     // can record telemetry but cannot dump oversized or arbitrary documents.
-    function isBoundedLog(data, maxFields) {
-      return data.size() <= maxFields
-        && ('timestamp' in data)
-        && (!('query' in data) || data.query == null || (data.query is string && data.query.size() <= 1200))
-        && (!('promptSnippet' in data) || (data.promptSnippet is string && data.promptSnippet.size() <= 700));
+    // Each collection has its own strict key allow-list; nothing carries user free text
+    // except the short search term (search_logs / analytics.query).
+    function isSearchLog(data) {
+      return data.keys().hasOnly(['query', 'resultsFound', 'timestamp'])
+        && data.keys().hasAll(['query', 'resultsFound', 'timestamp'])
+        && data.query is string && data.query.size() <= 200
+        && data.resultsFound is bool
+        && data.timestamp == request.time;
+    }
+    function isAiLog(data) {
+      return data.keys().hasOnly(['timestamp', 'model', 'source', 'durationMs', 'promptLength'])
+        && data.keys().hasAll(['timestamp', 'model', 'source'])
+        && data.timestamp == request.time
+        && data.model is string && data.model.size() <= 60
+        && data.source is string && data.source.size() <= 20
+        && (!('durationMs' in data) || data.durationMs is number)
+        && (!('promptLength' in data) || data.promptLength is number);
+    }
+    function isAnalyticsEvent(data) {
+      return data.keys().hasOnly(['type', 'query', 'metadata', 'language', 'timestamp', 'platform'])
+        && data.keys().hasAll(['type', 'timestamp'])
+        && data.timestamp == request.time
+        && data.type in ['search', 'path_select', 'feature_use']
+        && (!('query' in data) || data.query == null || (data.query is string && data.query.size() <= 200))
+        && (!('metadata' in data) || (data.metadata is map && data.metadata.size() <= 12))
+        && (!('language' in data) || (data.language is string && data.language.size() <= 10))
+        && (!('platform' in data) || data.platform in ['mobile', 'desktop']);
     }
 
     function isValidRipple(data) {
@@ -124,12 +146,12 @@ service cloud.firestore {
 
     match /search_logs/{document=**} {
       allow read: if isAdmin();
-      allow create: if isBoundedLog(request.resource.data, 8);
+      allow create: if isSearchLog(request.resource.data);
     }
 
     match /ai_logs/{document=**} {
       allow read: if isAdmin();
-      allow create: if isBoundedLog(request.resource.data, 16);
+      allow create: if isAiLog(request.resource.data);
     }
 
     match /users/{userId} {
@@ -179,8 +201,9 @@ service cloud.firestore {
           && request.resource.data.likes == resource.data.likes + 1
           && !exists(/databases/$(database)/documents/ripples/$(rippleId)/likes/$(request.auth.uid))
           && existsAfter(/databases/$(database)/documents/ripples/$(rippleId)/likes/$(request.auth.uid))) ||
-        // Owner edit
-        (request.auth.uid == resource.data.authorId && isValidRipple(request.resource.data))
+        // Owner edit: the like counter cannot be changed through this path.
+        (request.auth.uid == resource.data.authorId && isValidRipple(request.resource.data)
+          && request.resource.data.likes == resource.data.likes)
       )) || isAdmin();
       
       allow delete: if (isSignedIn() && (
@@ -201,7 +224,7 @@ service cloud.firestore {
     
     match /analytics/{document=**} {
         allow read: if isAdmin();
-        allow create: if isBoundedLog(request.resource.data, 16);
+        allow create: if isAnalyticsEvent(request.resource.data);
     }
   }
 }

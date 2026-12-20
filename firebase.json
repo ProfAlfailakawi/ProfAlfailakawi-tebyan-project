@@ -71,8 +71,8 @@
             "value": "max-age=63072000; includeSubDomains"
           },
           {
-            "key": "Content-Security-Policy-Report-Only",
-            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; worker-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://orbitq8.web.app; frame-src 'self' https://tebyan-app-2026.firebaseapp.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; worker-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://orbitq8.web.app; frame-src 'self' https://tebyan-app-2026.firebaseapp.com https://www.google.com/recaptcha/; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
           }
         ]
       },

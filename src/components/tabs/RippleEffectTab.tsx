@@ -924,7 +924,7 @@ export const RippleEffectTab = ({ language, handleTabChange, onFocusMode }: { la
             )}
             
             {/* Insights tool (Always visible top-left) */}
-            <div className="fixed top-20 left-6 z-50">
+            <div className="fixed top-[9.5rem] md:top-20 left-4 md:left-6 z-40">
                 <button 
                     onClick={() => setShowInsights(true)}
                     aria-label={language === 'ar' ? 'رؤى وتحليلات' : 'Insights'}

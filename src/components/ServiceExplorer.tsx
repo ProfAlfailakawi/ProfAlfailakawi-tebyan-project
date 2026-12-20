@@ -35,6 +35,41 @@ const CATEGORY_ICONS: Record<ServiceCategory, React.ElementType> = {
   personal: LibraryBig,
 };
 
+/* Doors that are only another entrance to something already listed here (a mode inside a bigger door).
+   They stay fully routable (?tab=… and every old link still open them); the directory just stops
+   showing the same place twice. */
+const ABSORBED = new Set([
+  "lab", // = المختبر الإبداعي
+  "oracle", // = وضع «مستشار» داخل اسأل
+  "council", // = داخل غرفة القرار
+  "quizzes", "analytics", "roadmap", // = مراحل «خطتي وتقدمي» وداخل مركز المعرفة
+  "mylibrary", "loyalty", "contact", // = داخل «ركني»
+]);
+
+const DIRECTORY = TEBYAN_SERVICES.filter((service) => !ABSORBED.has(service.id));
+
+/* Plain-language names for the doors whose own names are poetic, so the card says what it does. */
+const PLAIN_AR: Record<string, string> = {
+  truthmanuscript: "اكتب ما يصعب قوله",
+  timemachine: "الماضي والمستقبل",
+  strategicarena: "خطة المواجهة",
+  ripple: "أفكار المجتمع",
+  ar: "المعرفة بالواقع المعزّز",
+  mindmap: "خريطة ذهنية",
+  knowledgegraph: "شبكة أفكاري",
+  rukni: "ركني: مكتبتي ومكافآتي",
+  creativelab: "ورشة الأفكار",
+};
+const PLAIN_EN: Record<string, string> = {
+  truthmanuscript: "Write what is hard to say",
+  timemachine: "Past and future",
+  strategicarena: "Plan the confrontation",
+  ripple: "Community ideas",
+  ar: "Knowledge in AR",
+  rukni: "My corner: library & rewards",
+  creativelab: "Idea workshop",
+};
+
 export const ServiceExplorer: React.FC<Props> = ({
   language,
   handleTabChange,
@@ -57,7 +92,7 @@ export const ServiceExplorer: React.FC<Props> = ({
     const words = normalize(query)
       .split(/[\s،,.؟?!]+/)
       .filter((word) => word.length >= 3);
-    const inCategory = TEBYAN_SERVICES.filter(
+    const inCategory = DIRECTORY.filter(
       (service) => !selectedCategory || service.category === selectedCategory,
     );
     if (!words.length) return inCategory;
@@ -109,7 +144,7 @@ export const ServiceExplorer: React.FC<Props> = ({
   const visibleCategories = SERVICE_CATEGORIES.filter(
     (category) => !selectedCategory || category.id === selectedCategory,
   ).filter((category) =>
-    TEBYAN_SERVICES.some((service) => service.category === category.id),
+    DIRECTORY.some((service) => service.category === category.id),
   );
 
   /* «رواق الأبواب»: every service is a door in one arcade. Tapping a door plays a
@@ -155,7 +190,7 @@ export const ServiceExplorer: React.FC<Props> = ({
         >
           <GateArch kind={idn.motif} id={service.id} icon={service.icon} />
           <span className="tg-door__body">
-            <span className="tg-door__name">{getServiceLabel(service, language)}</span>
+            <span className="tg-door__name">{(isArabic ? PLAIN_AR : PLAIN_EN)[service.id] ?? getServiceLabel(service, language)}</span>
             <span className="tg-door__brand">{getServiceBrand(service, language)}</span>
             <span className="tg-door__desc">{getServiceDescription(service, language)}</span>
           </span>
@@ -208,7 +243,7 @@ export const ServiceExplorer: React.FC<Props> = ({
           role="group"
           aria-label={isArabic ? "تصفية حسب الفئة" : "Filter by category"}
         >
-          {[null, ...SERVICE_CATEGORIES.filter((c) => TEBYAN_SERVICES.some((s) => s.category === c.id)).map((c) => c.id)].map((id) => {
+          {[null, ...SERVICE_CATEGORIES.filter((c) => DIRECTORY.some((s) => s.category === c.id)).map((c) => c.id)].map((id) => {
             const meta = id ? SERVICE_CATEGORIES.find((c) => c.id === id) : null;
             const active = selectedCategory === id;
             const Icon = id ? CATEGORY_ICONS[id] : Grid3X3;
