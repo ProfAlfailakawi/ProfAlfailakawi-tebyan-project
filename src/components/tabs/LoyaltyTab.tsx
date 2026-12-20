@@ -173,7 +173,7 @@ export const LoyaltyTab = ({ language, handleTabChange }: { language: string, ha
                     <div className="mt-8 md:mt-10 pt-6 md:pt-8 border-t border-navy/10 flex flex-wrap items-center justify-between gap-4">
                         {!native && (
                         <div>
-                            <p className="text-xs text-[color:var(--tb-c-5b6e82)] font-bold mb-1">{language === 'ar' ? 'الإنفاق الإجمالي' : 'Total Spent'}</p>
+                            <p className="text-xs text-[color:var(--tb-c-5b6e82)] font-bold mb-1">{language === 'ar' ? 'مشترياتك السابقة مع الدكتور' : 'Past purchases with the doctor'}</p>
                             <p className="text-lg font-black">{language === 'ar' ? `${myLoyaltyData.totalSpent} د.ك` : `KWD ${myLoyaltyData.totalSpent}`}</p>
                         </div>
                         )}
@@ -198,7 +198,7 @@ export const LoyaltyTab = ({ language, handleTabChange }: { language: string, ha
                          </div>
                          <div className="min-w-0">
                             <p className="text-sm font-black text-emerald-900">{language === 'ar' ? 'خصم 15% على الاستشارة القادمة' : '15% Off Your Next Consult'}</p>
-                            <p className="text-xs text-emerald-700 font-bold">{language === 'ar' ? 'كود خصم 15%' : 'Code: TIBYAN15'}</p>
+                            <p className="text-xs text-emerald-700 font-bold">{language === 'ar' ? 'كود خصم 15% · يُطبَّق عند حجز استشارة مدفوعة مع الدكتور' : 'Code: TIBYAN15 · applies when you book a paid consultation with the doctor'}</p>
                          </div>
                       </div>
                       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4 bg-zinc-50 rounded-2xl border border-zinc-100 min-w-0">

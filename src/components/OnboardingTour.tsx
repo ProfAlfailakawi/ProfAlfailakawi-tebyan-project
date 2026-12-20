@@ -232,12 +232,7 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
               )}
 
               <div className="tebyan-tour-footer mt-6 flex items-center justify-between gap-3">
-                <button
-                  onClick={closeTour}
-                  className="rounded-2xl px-3 py-3 text-sm text-[#6a7184] transition hover:bg-[#f3eee6] hover:text-[#1c2333]"
-                >
-                  {isAr ? "تخطي" : "Skip"}
-                </button>
+                <span aria-hidden className="w-12" />
                 <div className="flex items-center">
                   <DnaStepper
                     size="xs"

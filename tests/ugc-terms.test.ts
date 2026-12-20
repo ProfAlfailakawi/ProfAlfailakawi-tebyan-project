@@ -26,7 +26,7 @@ test('feed posting and replying go through the terms gate; web is unaffected by 
 test('payment-adjacent copy is gated by the native-shell helper', () => {
   assert.match(readFileSync('src/components/HomeDashboard.tsx', 'utf8'), /isAppleNativeShell\(\)\s*\?[^]*?بالدينار الكويتي/);
   const loyalty = readFileSync('src/components/tabs/LoyaltyTab.tsx', 'utf8');
-  assert.match(loyalty, /\{!native && \(\s*<div>\s*<p[^>]*>[^<]*\{language === 'ar' \? 'الإنفاق الإجمالي'/);
+  assert.match(loyalty, /\{!native && \(\s*<div>\s*<p[^>]*>[^<]*\{language === 'ar' \? 'مشترياتك السابقة مع الدكتور'/);
   assert.match(loyalty, /\{!native && \(/);
   assert.match(readFileSync('src/App.tsx', 'utf8'), /native\s*\?\s*"هذه الخدمة تحتاج حساباً/);
 });

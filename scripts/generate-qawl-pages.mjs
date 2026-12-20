@@ -175,6 +175,13 @@ const head = (title, description, url) => `<!doctype html>
     .wrap:has(>.grid)::before{display:none}
     .wrap:has(>.grid)>:not(.grid){padding-right:120px}
   }
+  @media (prefers-color-scheme:dark){
+    :root{--paper:#0f1630;--surface:#172142;--ink:#e8ecf7;--muted:#a3aed0;--line:rgba(201,211,239,.16);
+    --accent:#a9bdf0;--accent-soft:#1f2b52;--lilac:#7f93d6;
+    --say:#7fd1a4;--say-bg:rgba(52,211,153,.12);--dont:#fda4af;--dont-bg:rgba(251,113,133,.13);--now:#9fc2ea;--now-bg:rgba(125,170,230,.13);--quote:#1b2650}
+    .top{background:rgba(15,22,48,.92)}
+    .cta a{color:#0b1124;background:var(--accent)}
+  }
 </style>
 </head>
 <body>

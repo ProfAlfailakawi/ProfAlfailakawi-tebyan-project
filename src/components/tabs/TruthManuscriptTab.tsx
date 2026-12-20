@@ -131,7 +131,8 @@ export const TruthManuscriptTab = React.memo(({ language, handleTabChange, initi
 
     // Draw dusty layer
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#E9E3EF'; // Soft lilac veil
+    const darkTheme = document.documentElement.classList.contains('theme-dark');
+    ctx.fillStyle = darkTheme ? '#2a2640' : '#E9E3EF'; // Soft lilac veil (deep violet at night)
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     // Add noise/texture to dust
@@ -146,7 +147,7 @@ export const TruthManuscriptTab = React.memo(({ language, handleTabChange, initi
     ctx.putImageData(imgData, 0, 0);
 
     // Islamic geometric pattern faintly on dust
-    ctx.strokeStyle = 'rgba(110, 91, 145, 0.22)';
+    ctx.strokeStyle = darkTheme ? 'rgba(190, 175, 230, 0.2)' : 'rgba(110, 91, 145, 0.22)';
     ctx.lineWidth = 1.2;
     for (let i = 0; i < canvas.width; i += 100) {
       for (let j = 0; j < canvas.height; j += 100) {

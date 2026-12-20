@@ -98,15 +98,12 @@ ${buildUserAddressingInstruction(addressing)}
   // Log usage to Firestore for cost monitoring dashboard
   try {
     const isCached = result && (result as any)._cached;
-    const promptLog = promptText ? promptText.substring(0, 500) : "";
     await addDoc(collection(db, 'ai_logs'), {
       timestamp: serverTimestamp(),
       model: modelName,
       source: isCached ? (result as any)._cached : 'ai',
       durationMs,
-      promptLength: promptText.length,
-      promptSnippet: promptLog,
-      personaSnippet: persona.substring(0, 100)
+      promptLength: promptText.length
     });
   } catch (e: any) {
     if (e?.message?.includes('permission')) {

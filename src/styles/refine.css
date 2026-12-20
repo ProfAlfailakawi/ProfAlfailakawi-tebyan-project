@@ -620,3 +620,22 @@ html.theme-dark .bg-noise { display: block; mix-blend-mode: soft-light; opacity:
     }
   }
 }
+
+/* ── Dark-mode completion (audit 2026-12-20): tinted light surfaces that stayed white at night ── */
+html.theme-dark :is(main, [role="dialog"]) :is([class*="bg-rose-50"], [class*="bg-red-50"]) { background-color: rgba(251, 113, 133, .14) !important; border-color: rgba(251, 113, 133, .3) !important; }
+html.theme-dark :is(main, [role="dialog"]) :is([class*="bg-rose-50"], [class*="bg-red-50"]) :is(*, svg) { color: #fda4af !important; }
+html.theme-dark :is(main, [role="dialog"]) :is([class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"]) { background-color: rgba(52, 211, 153, .12) !important; border-color: rgba(52, 211, 153, .32) !important; }
+html.theme-dark :is(main, [role="dialog"]) :is([class*="bg-emerald-50"], [class*="bg-green-50"]) :is(p, span, h3, h4) { color: #a7f3d0 !important; }
+html.theme-dark :is(main, [role="dialog"]) :is([class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-sky-50"], [class*="bg-blue-50"]) { background-color: rgba(201, 211, 239, .08) !important; border-color: rgba(201, 211, 239, .18) !important; }
+/* Selected chip / tab pill: the primary tone is light at night, so its label must be dark. */
+html.theme-dark main :is(button, a)[class*="bg-mood-primary"], html.theme-dark main :is(button, a)[class*="bg-lilac"]:not([class*="bg-lilac-mist"]) { color: var(--tb-primary-ink, #0b1124) !important; }
+html.theme-dark main :is(button, a)[class*="bg-mood-primary"] :is(svg, span) { color: inherit !important; }
+
+/* Scroll hint: horizontally scrolling chip rows fade at both edges on phones so the clipped chip reads as "more this way". */
+@media (max-width: 767px) {
+  main .overflow-x-auto:has(> button):not(.tebyan-book-main *),
+  main .tebyan-door-tabs {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+  }
+}
