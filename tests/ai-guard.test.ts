@@ -49,14 +49,14 @@ test('functions/index.js keys limits on the trusted address and accepts a verifi
   assert.match(fn, /APP_CHECK_ENFORCE/);
 });
 
-test('guestKey: two people behind one shared egress get different keys; a lone hop stays itself', () => {
-  // If the last hop were Hosting's shared egress, the first entry still tells people apart.
-  assert.notEqual(guestKey(req('203.0.113.9, 35.1.1.1')), guestKey(req('198.51.100.7, 35.1.1.1')));
-  assert.equal(guestKey(req('203.0.113.9, 35.1.1.1')), '35.1.1.1|203.0.113.9');
-  assert.equal(guestKey(req('203.0.113.9')), '203.0.113.9');
-  assert.equal(guestKey(req(undefined, { ip: '192.0.2.4' })), '192.0.2.4');
-  // Two callers with different real addresses never share a key, whatever they put first.
-  assert.notEqual(guestKey(req('1.2.3.4, 203.0.113.9')), guestKey(req('1.2.3.4, 198.51.100.7')));
+test('guestKey behind Hosting (2 hops): the client entry is the key, the changing Google hop is ignored', () => {
+  // Same visitor reaching different Google front ends keeps one bucket (the bug: the key included that hop).
+  assert.equal(guestKey(req('203.0.113.9, 35.1.1.1'), 2), guestKey(req('203.0.113.9, 35.9.9.9'), 2));
+  // Different visitors never share a bucket, even through the same Google front end.
+  assert.notEqual(guestKey(req('203.0.113.9, 35.1.1.1'), 2), guestKey(req('198.51.100.7, 35.1.1.1'), 2));
+  // A client-written leading value cannot change its key.
+  assert.equal(guestKey(req('6.6.6.6, 203.0.113.9, 35.1.1.1'), 2), '203.0.113.9');
+  assert.equal(guestKey(req(undefined, { ip: '192.0.2.4' }), 2), '192.0.2.4');
 });
 
 test('every limiter in functions/index.js uses the guest key and /api/_xff returns a count only', () => {

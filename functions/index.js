@@ -92,9 +92,9 @@ const toPositiveInt = (value, fallback) => {
 };
 const RATE_WINDOW_MS = toPositiveInt(process.env.TEBYAN_AI_RATE_WINDOW_MS, 60 * 1000);
 const RATE_MAX = toPositiveInt(process.env.TEBYAN_AI_RATE_MAX, 30); // per caller per window per instance
-// Proxies in front of the function that append to X-Forwarded-For (Google's front end = 1). The key is taken
+// Proxies in front of the function that append to X-Forwarded-For. Measured live with /api/_xff behind Firebase Hosting: 2 entries, the real client first (Hosting overwrites anything the client wrote), Google's front end second, so the client is the 2nd entry from the right. The key is taken
 // from the right end of the chain, never from the first, client-written value (functions/aiGuard.js).
-const TRUSTED_PROXY_HOPS = toPositiveInt(process.env.TEBYAN_TRUSTED_PROXY_HOPS, 1);
+const TRUSTED_PROXY_HOPS = toPositiveInt(process.env.TEBYAN_TRUSTED_PROXY_HOPS, 2);
 app.set("trust proxy", TRUSTED_PROXY_HOPS);
 // Guests: trusted entry + first entry until the hop count is measured (functions/aiGuard.js guestKey).
 const callerIp = (req) => guestKey(req, TRUSTED_PROXY_HOPS);
