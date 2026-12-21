@@ -3986,7 +3986,7 @@ export const SmartGateway: React.FC<
               لأن الاقتراحات الحية أعلى الصفحة تغني عنها ولا تكررها. */}
           {!hasSearched && !isThinking && searchValue.trim().length === 0 && (
             <div
-              className="mt-4 md:mt-6 w-full max-w-3xl mx-auto flex flex-col items-center gap-3 md:gap-4"
+              className="tebyan-home-suggestions mt-4 md:mt-6 w-full max-w-3xl mx-auto flex flex-col items-center gap-3 md:gap-4"
               dir={language === "ar" ? "rtl" : "ltr"}
             >
               <div className="w-full space-y-3 text-center">
