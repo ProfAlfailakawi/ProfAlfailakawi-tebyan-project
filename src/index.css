@@ -6435,3 +6435,24 @@ html[data-duo-stand] .tebyan-stand .tebyan-stand__verdict { font: 700 18px/1.5 v
 .tebyan-stand__option[data-state="right"] { border-color: #2a7450; background: color-mix(in srgb, #2a7450 14%, var(--tb-surface)); }
 .tebyan-stand__option[data-state="wrong"] { border-color: #a2492c; background: color-mix(in srgb, #a2492c 14%, var(--tb-surface)); }
 .tebyan-stand__option[data-state="other"] { opacity: .55; }
+
+/* The opened Duo home keeps the question field in the usable page.
+   Service navigation remains available from the navigation controls. */
+@media screen and (min-width:721px) and (max-width:1000px) and (min-height:520px) and (max-height:960px) and (orientation:landscape) {
+  html[data-device="duo"] body:has(.tebyan-home-search-ready) .tebyan-book-aside { display:none; }
+  html[data-device="duo"] .tebyan-book:has(.tebyan-home-search-ready) > .tebyan-book-main {
+    width:100%; align-self:stretch;
+  }
+  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) .tebyan-home-hero,
+  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) .tb-today,
+  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) .tebyan-search-stage > :not(.tour-search-input),
+  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) form + .tebyan-home-suggestions {
+    display:none;
+  }
+  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) {
+    min-height:45dvh; justify-content:center;
+  }
+  html[data-device="duo"] .tebyan-home-search-ready .tour-search-input {
+    max-width:min(42rem, 100%); margin-inline:auto;
+  }
+}
