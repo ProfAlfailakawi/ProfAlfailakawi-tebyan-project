@@ -6402,6 +6402,11 @@ html[data-native-shell] .tebyan-login-overlay .tebyan-login-close {
   }
   html[data-device="duo"]:has(.tebyan-qf-facing) .tebyan-book-aside { display: none; }
   html[data-device="duo"] .tebyan-qf-facing .md\:grid-cols-3 { grid-template-columns: minmax(0, 1fr); }
+  /* بحث «قول فصل» على صفحة واحدة من الكتاب: زرّ «اكتشف» تحت الحقل كما في الشاشة المطوية، لا فوق نصّه. */
+  html[data-device="duo"] main form > div:has(> .tebyan-qf-search) { flex-direction: column; align-items: stretch; }
+  html[data-device="duo"] main form > div:has(> .tebyan-qf-search) > button[type="submit"] { position: static; width: 100%; --tw-translate-x: 0; --tw-translate-y: 0; }
+  html[data-device="duo"] main form > div:has(> .tebyan-qf-search) > svg { top: 3rem; }
+  html[data-device="duo"] main form > div:has(> .tebyan-qf-search) > button[type="button"] { top: 3rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html[data-device="duo"] .tebyan-qf-facing__page { animation: tebyan-qf-in var(--tbm-d2, 180ms) var(--tbm-ease, cubic-bezier(.2, .7, .2, 1)) both; }
