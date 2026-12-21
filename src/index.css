@@ -6443,13 +6443,13 @@ html[data-duo-stand] .tebyan-stand .tebyan-stand__verdict { font: 700 18px/1.5 v
   html[data-device="duo"] .tebyan-book:has(.tebyan-home-search-ready) > .tebyan-book-main {
     width:100%; align-self:stretch;
   }
-  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) .tebyan-home-hero,
-  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) .tb-today,
-  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) .tebyan-search-stage > :not(.tour-search-input),
-  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) form + .tebyan-home-suggestions {
+  html[data-device="duo"] .tebyan-home-search-ready .tebyan-home-hero,
+  html[data-device="duo"] .tebyan-home-search-ready .tb-today,
+  html[data-device="duo"] .tebyan-home-search-ready .tebyan-search-stage > .mb-4:first-child,
+  html[data-device="duo"] .tebyan-home-search-ready form + .tebyan-home-suggestions {
     display:none;
   }
-  html[data-device="duo"] .tebyan-home-search-ready:has(textarea:placeholder-shown:not(:focus)) {
+  html[data-device="duo"] .tebyan-home-search-ready {
     min-height:45dvh; justify-content:center;
   }
   html[data-device="duo"] .tebyan-home-search-ready .tour-search-input {
