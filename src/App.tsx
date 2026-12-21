@@ -1636,7 +1636,7 @@ const AppContent: React.FC = () => {
             remounts on fold. */}
         <div
           className="tebyan-book max-w-7xl mx-auto p-4 md:p-6 lg:p-8 w-full min-h-full flex flex-col cursor-default"
-          data-book={BOOK_BESPOKE_TABS.includes(activeTab) ? "bespoke" : "spread"}
+          data-book={activeTab === "home" ? "search" : BOOK_BESPOKE_TABS.includes(activeTab) ? "bespoke" : "spread"}
           onClick={(e) => {
             // Do not navigate on empty background clicks; this caused accidental exits and felt like lag.
           }}
@@ -1962,7 +1962,7 @@ const AppContent: React.FC = () => {
 
       {/* The facing page of the book spread. Outside <main> so the older blanket
           "main p/li/button" rules do not restyle it; shown only on the inner screen. */}
-      {!BOOK_BESPOKE_TABS.includes(activeTab) && (
+      {activeTab !== "home" && !BOOK_BESPOKE_TABS.includes(activeTab) && (
         <BookContextPage
           activeTab={activeTab}
           language={language}
