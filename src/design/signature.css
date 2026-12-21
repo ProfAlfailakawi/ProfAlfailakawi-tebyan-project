@@ -128,3 +128,20 @@ html.theme-dark .tb-today { --g: var(--gate-dark, var(--tb-primary)); }
   .tb-today__go { min-height: 44px; }
   .tb-today__x { width: 44px; height: 44px; }
 }
+
+/* Keep the home search available on short landscape touch screens. */
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+  .tebyan-home-search-ready .tebyan-home-hero,
+  .tebyan-home-search-ready .tb-today,
+  .tebyan-home-search-ready .tebyan-search-stage > :not(.tour-search-input),
+  .tebyan-home-search-ready .tebyan-search-stage ~ * {
+    display: none;
+  }
+  .tebyan-home-search-ready .tebyan-search-stage {
+    margin-block: 0;
+  }
+  .tebyan-home-search-ready .tour-search-input {
+    margin-inline: auto;
+    min-width: 0;
+  }
+}
