@@ -3183,7 +3183,7 @@ export const SmartGateway: React.FC<
   /* useEffect for typing indicator removed to prevent conflict with handleSubmit */
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 md:px-8 py-2 flex flex-col min-h-0">
+    <div className={cn("w-full max-w-5xl mx-auto px-4 md:px-8 py-2 flex flex-col min-h-0", isHome && !hasSearched && !isThinking && "tebyan-home-search-ready")}>
       {/* One-screen gateway: the user sees one question, while Tebyan routes the full lab behind it. */}
       <div className="flex flex-col mt-0 md:mt-4 mb-6 md:mb-12">
         {/* Title Section always visible */}
