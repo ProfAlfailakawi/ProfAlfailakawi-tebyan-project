@@ -37,7 +37,8 @@ function applyTheme(pref: ThemePref) {
   const dark = pref === "dark" || (pref === "system" && !!mq?.matches);
   const root = document.documentElement;
   root.classList.toggle("theme-dark", dark);
-  root.style.colorScheme = dark ? "dark" : "light";
+  // «only»: بلا هذه الكلمة يعيد Safari (Adaptive Dark Mode) تلوين النهاري على جهاز ليلي.
+  root.style.colorScheme = dark ? "dark" : "only light";
   // زجاج شريط التنقل (glisse) يقرأ الوضع المحسوم من data-theme لا من الجهاز.
   root.setAttribute("data-theme", dark ? "dark" : "light");
   // index.html has one theme-color per system scheme; the person's choice sets both.
