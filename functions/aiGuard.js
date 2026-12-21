@@ -82,10 +82,15 @@ function createDailyQuota({ max, now = Date.now }) {
     };
 }
 
+/** Guests only: the caller's own limits first, then the totals for all guests (a caller already over its own limit does not use up the totals). */
+function createGuestGate({ keyOf, perCaller, total }) {
+    return (req, uid) => !uid && (perCaller.some((over) => over(keyOf(req))) || total.some((over) => over("all")));
+}
+
 /** How many X-Forwarded-For entries arrived: a number only, never an address (for GET /api/_xff). */
 function xffCount(req) {
     const raw = String((req && req.headers && req.headers["x-forwarded-for"]) || "");
     return raw.split(",").map((s) => s.trim()).filter(Boolean).length;
 }
 
-module.exports = { xffCount, guestKey, clientIp, bearerUid, createRateLimiter, createDailyQuota, toPositiveInt };
+module.exports = { xffCount, guestKey, clientIp, bearerUid, createRateLimiter, createDailyQuota, createGuestGate, toPositiveInt };
