@@ -424,6 +424,8 @@ html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
    حتى 5.6:1 على سطح الليل (9:1 لأحبار المتن شبه السوداء)، محافظًا على درجته اللونية.
    داخل @layer base لأن !important الطبقي يغلب غير الطبقي. مولَّد من رموز src/index.css. */
 @layer base {
+  /* متن النتائج (القصة، اسأل، المفاهيم…): حبره #273548 ثابت بـ!important في src/index.css */
+  html.theme-dark :is(.tbn-result__body, .markdown-body, .prose) :is(p, li) { color: #bec4d1 !important; }
   html.theme-dark .text-\[color\:var\(--tb-c-171411\)\] { color: #c2c5ce !important; }
   html.theme-dark .text-\[color\:var\(--tb-c-273548\)\] { color: #bec4d1 !important; }
   html.theme-dark .text-\[color\:var\(--tb-c-2a1e12\)\] { color: #c6c7ce !important; }
