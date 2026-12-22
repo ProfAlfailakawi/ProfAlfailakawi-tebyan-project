@@ -1,7 +1,7 @@
 /* Tebyan edge pages (privacy, terms, 404) in the app's identity: «مشكاة ومخطوطة».
    Paper + lapis ink + lamp gold; Alexandria body, Amiri for the one big title.
    Theme follows the app's choice (tebyan_theme_pref_v1) or the device. */
-:root{--ink:#1b2a52;--muted:#56607a;--bg:#f5f6f9;--surface:#fff;--line:rgba(27,42,82,.10);--lapis:#35539a;--gold:#b98a2c;--gold-ink:#7a5710;color-scheme:light}
+:root{--ink:#1b2a52;--muted:#56607a;--bg:#f5f6f9;--surface:#fff;--line:rgba(27,42,82,.10);--lapis:#35539a;--gold:#b98a2c;--gold-ink:#7a5710;color-scheme:only light}
 html.theme-dark{--ink:#e8ecf7;--muted:#a9b4d0;--bg:#0f1630;--surface:#172142;--line:rgba(201,211,239,.14);--lapis:#8fa8e0;--gold:#d9b25a;--gold-ink:#e6c27a;color-scheme:dark}
 body{background:var(--bg)!important;color:var(--ink)!important;font:16px/1.9 "Alexandria",system-ui,sans-serif!important}
 .edge-brand{max-width:760px;margin:0 auto;padding:18px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px}

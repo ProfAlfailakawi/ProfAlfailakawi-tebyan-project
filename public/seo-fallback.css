@@ -1,4 +1,4 @@
-:root { color-scheme: light; }
+:root { color-scheme: only light; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #f7f3ee; color: #182231; font-family: Alexandria, system-ui, sans-serif; }
 .seo-landing { position: relative; min-height: 100vh; overflow: hidden; padding: clamp(3rem, 8vw, 7rem) clamp(1.2rem, 6vw, 5rem) 2rem; }
