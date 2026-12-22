@@ -412,7 +412,7 @@ export const LabTab = React.memo(({ language, initialValue, onValueUsed, handleT
                      )}
                    >
                      <div className="font-black text-sm mb-1">{language === 'ar' ? purpose.title.ar : purpose.title.en}</div>
-                     <div className={cn("text-xs leading-relaxed font-bold", activeLabPurpose === purpose.id ? "text-white/70" : "text-ink-mute")}>{language === 'ar' ? purpose.hint.ar : purpose.hint.en}</div>
+                     <div className={cn("text-xs leading-relaxed font-bold", activeLabPurpose === purpose.id ? "text-white/90" : "text-ink-mute")}>{language === 'ar' ? purpose.hint.ar : purpose.hint.en}</div>
                    </button>
                  ))}
                </div>
@@ -435,7 +435,7 @@ export const LabTab = React.memo(({ language, initialValue, onValueUsed, handleT
                  )}
                >
                  <span>{language === 'ar' ? tool.ar : tool.en}</span>
-                 <span className={cn("block text-xs mt-1 font-medium", activeLabTool === tool.id ? "text-white/60" : "text-ink-mute")}>{language === 'ar' ? tool.tooltip.ar : tool.tooltip.en}</span>
+                 <span className={cn("block text-xs mt-1 font-medium", activeLabTool === tool.id ? "text-white/90" : "text-ink-mute")}>{language === 'ar' ? tool.tooltip.ar : tool.tooltip.en}</span>
                </button>
              ))}
            </div>

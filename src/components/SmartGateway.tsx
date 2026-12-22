@@ -3219,79 +3219,6 @@ export const SmartGateway: React.FC<
           </motion.header>
         </div>
 
-        {!hasSearched && !isThinking && lastInteraction?.query && (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: entrancePlaying ? 2.45 : 0.15 }}
-            className="tb-today mx-auto mb-4"
-            dir={language === "ar" ? "rtl" : "ltr"}
-          >
-            <div className="tb-today__copy">
-              <span className="tb-today__label">{language === "ar" ? "اليوم" : "Today"}</span>
-              <span className="tb-today__text">
-                {language === "ar" ? "وقفنا عند:" : "We stopped at:"}
-              </span>
-            </div>
-            <span className="tb-today__quote">
-              «{normalizeFollowUpQuery(lastInteraction.query)}»
-            </span>
-            <div className="tb-today__actions">
-              <button
-                type="button"
-                onClick={() => {
-                  const continuation =
-                    (language === "ar" ? "أكمل تحليل: " : "Continue analyzing: ") +
-                    normalizeFollowUpQuery(lastInteraction.query);
-                  setSearchValue(continuation);
-                  latestInputRef.current = continuation;
-                  handleSubmit(undefined, continuation);
-                }}
-                className="tb-today__go"
-              >
-                <span className="inline-flex items-center gap-1.5"><Coffee className="w-3.5 h-3.5" aria-hidden="true" />{language === "ar" ? "نكمل؟" : "Continue?"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  localStorage.removeItem("tebyan_memory");
-                  setLastInteraction(null);
-                }}
-                aria-label={language === "ar" ? "إخفاء" : "Dismiss"}
-                className="tb-today__x"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-        {isHome && !hasSearched && !isThinking && !lastInteraction?.query && todayDoor && (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: entrancePlaying ? 2.45 : 0.15 }}
-            className="tb-today mx-auto mb-4"
-            style={{ ["--gate" as any]: getServiceIdentity(todayDoor.id).accent, ["--gate-dark" as any]: getServiceIdentity(todayDoor.id).accentDark }}
-            dir={language === "ar" ? "rtl" : "ltr"}
-          >
-            <div className="tb-today__copy">
-              <span className="tb-today__label">{language === "ar" ? "اليوم" : "Today"}</span>
-              <span className="tb-today__text">
-                {language === "ar" ? "بابك اليوم: " : "Today's door: "}
-                <strong>{getServiceLabel(todayDoor, language === "ar" ? "ar" : "en")}</strong>
-              </span>
-            </div>
-            <div className="tb-today__actions">
-              <button type="button" className="tb-today__go" onClick={() => handleTabChange(todayDoor.id)}>
-                {language === "ar" ? "ادخل" : "Enter"}
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-
-
-
         <motion.div
           {...entranceReveal(2.35)}
           className="relative z-20 flex flex-col items-center justify-center min-h-0"
@@ -3304,46 +3231,6 @@ export const SmartGateway: React.FC<
             <div className="tebyan-search-stage w-full relative flex flex-col items-center mt-2 mb-5 group">
               {isThinking && (
                 <div className="absolute inset-0 bg-mood-glow blur-[100px] rounded-full scale-150 pointer-events-none transition-colors duration-1000" />
-              )}
-
-              {!hasSearched && !isThinking && (
-                <div
-                  className="mb-4 w-full max-w-3xl space-y-3"
-                  dir={language === "ar" ? "rtl" : "ltr"}
-                >
-                  {tomorrowRoom?.query && (
-                    <motion.button
-                      type="button"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      onClick={() => {
-                        const nextValue = tomorrowRoom.query;
-                        setSearchValue(nextValue);
-                        latestInputRef.current = nextValue;
-                        setQuery(nextValue);
-                        setSmartSuggestion("");
-                      }}
-                      className="mx-auto block w-full max-w-xl rounded-[26px] sm:rounded-full border border-[color:var(--tb-sky)]/18 bg-white/72 px-3 py-2 text-right shadow-sm backdrop-blur-xl transition-all hover:border-[color:var(--tb-lilac-soft)]/30 active:scale-[0.99] overflow-hidden"
-                    >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-black tracking-[0.2em] rtl:tracking-normal uppercase text-ink-mute">
-                            {language === "ar" ? "سؤال الغد" : "Tomorrow"}
-                          </p>
-                          <p className="mt-0.5 line-clamp-2 max-w-full break-words text-xs sm:text-xs font-black leading-relaxed text-navy">
-                            "{tomorrowRoom.query}"
-                          </p>
-                        </div>
-                        <ArrowLeft
-                          className={cn(
-                            "h-4 w-4 shrink-0 text-ink-mute",
-                            language === "ar" ? "" : "rotate-180",
-                          )}
-                        />
-                      </div>
-                    </motion.button>
-                  )}
-                </div>
               )}
 
               <div
@@ -3981,6 +3868,110 @@ export const SmartGateway: React.FC<
               )}
             </AnimatePresence>
           </form>
+
+          {/* خانة السؤال أولًا، ثم ما تركه الزائر وباب اليوم وسؤال الغد. */}
+          {!hasSearched && !isThinking && lastInteraction?.query && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: entrancePlaying ? 2.45 : 0.15 }}
+              className="tb-today mx-auto mb-4"
+              dir={language === "ar" ? "rtl" : "ltr"}
+            >
+              <div className="tb-today__copy">
+                <span className="tb-today__label">{language === "ar" ? "اليوم" : "Today"}</span>
+                <span className="tb-today__text">
+                  {language === "ar" ? "وقفنا عند:" : "We stopped at:"}
+                </span>
+              </div>
+              <span className="tb-today__quote">
+                «{normalizeFollowUpQuery(lastInteraction.query)}»
+              </span>
+              <div className="tb-today__actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const continuation =
+                      (language === "ar" ? "أكمل تحليل: " : "Continue analyzing: ") +
+                      normalizeFollowUpQuery(lastInteraction.query);
+                    setSearchValue(continuation);
+                    latestInputRef.current = continuation;
+                    handleSubmit(undefined, continuation);
+                  }}
+                  className="tb-today__go"
+                >
+                  <span className="inline-flex items-center gap-1.5"><Coffee className="w-3.5 h-3.5" aria-hidden="true" />{language === "ar" ? "نكمل؟" : "Continue?"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem("tebyan_memory");
+                    setLastInteraction(null);
+                  }}
+                  aria-label={language === "ar" ? "إخفاء" : "Dismiss"}
+                  className="tb-today__x"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+          {isHome && !hasSearched && !isThinking && !lastInteraction?.query && todayDoor && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: entrancePlaying ? 2.45 : 0.15 }}
+              className="tb-today mx-auto mb-4"
+              style={{ ["--gate" as any]: getServiceIdentity(todayDoor.id).accent, ["--gate-dark" as any]: getServiceIdentity(todayDoor.id).accentDark }}
+              dir={language === "ar" ? "rtl" : "ltr"}
+            >
+              <div className="tb-today__copy">
+                <span className="tb-today__label">{language === "ar" ? "اليوم" : "Today"}</span>
+                <span className="tb-today__text">
+                  {language === "ar" ? "بابك اليوم: " : "Today's door: "}
+                  <strong>{getServiceLabel(todayDoor, language === "ar" ? "ar" : "en")}</strong>
+                </span>
+              </div>
+              <div className="tb-today__actions">
+                <button type="button" className="tb-today__go" onClick={() => handleTabChange(todayDoor.id)}>
+                  {language === "ar" ? "ادخل" : "Enter"}
+                </button>
+              </div>
+            </motion.div>
+          )}
+          {!hasSearched && !isThinking && tomorrowRoom?.query && (
+            <motion.button
+              type="button"
+              dir={language === "ar" ? "rtl" : "ltr"}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              onClick={() => {
+                const nextValue = tomorrowRoom.query;
+                setSearchValue(nextValue);
+                latestInputRef.current = nextValue;
+                setQuery(nextValue);
+                setSmartSuggestion("");
+              }}
+              className="tebyan-home-tomorrow mx-auto mb-4 block w-full max-w-xl rounded-[26px] sm:rounded-full border border-[color:var(--tb-sky)]/18 bg-white/72 px-3 py-2 text-right shadow-sm backdrop-blur-xl transition-all hover:border-[color:var(--tb-lilac-soft)]/30 active:scale-[0.99] overflow-hidden"
+            >
+              <div className="flex w-full items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-black tracking-[0.2em] rtl:tracking-normal uppercase text-ink-mute">
+                    {language === "ar" ? "سؤال الغد" : "Tomorrow"}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 max-w-full break-words text-xs sm:text-xs font-black leading-relaxed text-navy">
+                    "{tomorrowRoom.query}"
+                  </p>
+                </div>
+                <ArrowLeft
+                  className={cn(
+                    "h-4 w-4 shrink-0 text-ink-mute",
+                    language === "ar" ? "" : "rotate-180",
+                  )}
+                />
+              </div>
+            </motion.button>
+          )}
 
           {/* طبقة البداية: أمثلة ومساحة استكشاف — تختفي فور بدء الكتابة،
               لأن الاقتراحات الحية أعلى الصفحة تغني عنها ولا تكررها. */}

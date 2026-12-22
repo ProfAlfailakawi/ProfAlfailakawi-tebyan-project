@@ -133,6 +133,7 @@ html.theme-dark .tb-today { --g: var(--gate-dark, var(--tb-primary)); }
 @media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
   .tebyan-home-search-ready .tebyan-home-hero,
   .tebyan-home-search-ready .tb-today,
+  .tebyan-home-search-ready .tebyan-home-tomorrow,
   .tebyan-home-search-ready .tebyan-search-stage > :not(.tour-search-input),
   .tebyan-home-search-ready .tebyan-search-stage ~ * {
     display: none;
