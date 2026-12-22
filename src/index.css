@@ -5905,6 +5905,7 @@ p { text-wrap: pretty; }
   color: var(--color-lilac-deep);
 }
 .tebyan-book-tip svg { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.2rem; color: #b98a2c; }
+html.theme-dark .tebyan-book-tip { background: rgba(184, 140, 50, 0.14); border-color: rgba(184, 140, 50, 0.32); }
 .tebyan-book-index { margin-top: 1.6rem; }
 .tebyan-book-kicker + .tebyan-book-index { margin-top: 0; }
 .tebyan-book-index__title {
@@ -6406,6 +6407,9 @@ html[data-native-shell] .tebyan-login-overlay .tebyan-login-close {
   html[data-device="duo"] main form > div:has(> .tebyan-qf-search) { flex-direction: column; align-items: stretch; }
   html[data-device="duo"] main form > div:has(> .tebyan-qf-search) > button[type="submit"] { position: static; width: 100%; --tw-translate-x: 0; --tw-translate-y: 0; }
   html[data-device="duo"] main form > div:has(> .tebyan-qf-search) > svg { top: 3rem; }
+  /* العبارة كاملة داخل الحقل، والاقتراح خلفها بالحجم نفسه. */
+  html[data-device="duo"] main form input.tebyan-qf-search, html[data-device="duo"] main form > div:has(> .tebyan-qf-search) > div.absolute { font-size: 1.05rem; }
+  html[data-device="duo"] main form input.tebyan-qf-search:placeholder-shown { padding-inline: 3rem .5rem; }
   html[data-device="duo"] main form > div:has(> .tebyan-qf-search) > button[type="button"] { top: 3rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -6461,3 +6465,15 @@ html[data-duo-stand] .tebyan-stand .tebyan-stand__verdict { font: 700 18px/1.5 v
     max-width:min(42rem, 100%); margin-inline:auto;
   }
 }
+
+/* الرئيسية محرك بحث فقط: لا قائمة خدمات تقابلها، فالبحث يأخذ عرض الصفحتين. الخدمات تُفتح من زرّها. */
+@media screen and (min-width: 721px) and (max-width: 1000px) and (min-height: 520px) and (max-height: 960px) and (orientation: landscape) {
+  .tebyan-book[data-book="search"]:not(:has(.tbn-result)) > :is(.tebyan-book-main, .tebyan-book-footer) { width: 100%; align-self: stretch; }
+  .tebyan-route-shell:has(.tebyan-book[data-book="search"]):not(:has(.tbn-result))::after { display: none; }
+}
+
+/* Duo في كل وضعياته: الحقل نفسه بلا ترويسة ولا بطاقات، كما في الوضع المفتوح الأفقي. */
+html[data-device="duo"] body:has(.tebyan-home-search-ready) .tebyan-book-footer { display: none; }
+html[data-device="duo"] .tebyan-home-search-ready :is(.tebyan-home-hero, .tb-today, form + .tebyan-home-suggestions) { display: none; }
+html[data-device="duo"] .tebyan-home-search-ready { min-height: 45dvh; justify-content: center; }
+html[data-device="duo"] .tebyan-home-search-ready .tour-search-input { max-width: min(42rem, 100%); margin-inline: auto; }
