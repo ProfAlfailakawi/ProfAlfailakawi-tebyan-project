@@ -6477,3 +6477,11 @@ html[data-device="duo"] body:has(.tebyan-home-search-ready) .tebyan-book-footer 
 html[data-device="duo"] .tebyan-home-search-ready :is(.tebyan-home-hero, .tb-today, form + .tebyan-home-suggestions) { display: none; }
 html[data-device="duo"] .tebyan-home-search-ready { min-height: 45dvh; justify-content: center; }
 html[data-device="duo"] .tebyan-home-search-ready .tour-search-input { max-width: min(42rem, 100%); margin-inline: auto; }
+
+/* العناوين المختصرة (overflow:hidden) كانت تخسر نقطتي الياء: «طفلى»، «العاطفى». مساحة فوق النص وتحته يقابلها
+   هامش سالب، فلا يتغيّر مكان شيء. */
+@layer base {
+  :where(html[lang="ar"]) :where(.truncate, [class*="line-clamp-"]) { padding-block: .2em; margin-block: -.2em; }
+}
+/* سطر أوسع قليلًا للعناوين: يُتمّ مساحة النقطتين دون أن يظهر رأس السطر المحذوف تحتها. */
+html[lang="ar"] :is(h1, h2, h3, h4)[class*="line-clamp-"] { line-height: 1.5 !important; }
