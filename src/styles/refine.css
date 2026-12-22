@@ -474,14 +474,14 @@ html.theme-dark body header.tebyan-app-header svg { color: #c9d3ef; }
   html.theme-dark main .tebyan-qf-urgent-veil { background: radial-gradient(circle at 80% 20%, rgba(198, 139, 106, .2), transparent 40%) !important; }
   html.theme-dark main.tebyan-route-qawlfasl .bg-rose-50 { background-color: rgba(251, 113, 133, .14) !important; }
   html.theme-dark main.tebyan-route-qawlfasl :is(.text-rose-600, .text-rose-700, .text-rose-800) { color: #fda4af !important; }
-  /* قول فصل: رموز DNA (لوحة المراجعة، خريطة الجواب، أيقونات الأقسام) كانت نهارية دائمًا */
-  html.theme-dark main.tebyan-route-qawlfasl {
+  /* رموز DNA (لوحة المراجعة، خريطة الجواب، أيقونات الأقسام، مراحل «خطتي») في كل الصفحات */
+  html.theme-dark main {
     --dna-canvas: #0f1630; --dna-surface: #172142; --dna-surface-2: #1f2b52;
     --dna-ink: #e8ecf7; --dna-muted: #a8b3d1; --dna-line: rgba(201, 211, 239, .14); --dna-line-2: rgba(201, 211, 239, .24);
     --dna-accent: #8fa8e0; --dna-accent-soft: #1f2b52; --dna-on-accent: #0b1124; --dna-core: #8fa8e0; --dna-on-core: #0b1124;
     --dna-warn: #e6c27a; --dna-warn-soft: #3a3020; --dna-danger: #fda4af; --dna-danger-soft: #3d2430; --dna-info: #93c5fd; --dna-info-soft: #1c3347;
   }
-  html.theme-dark main.tebyan-route-qawlfasl [data-dna-tone] { --t-bg: color-mix(in srgb, var(--t-fg) 22%, transparent); --t-fgc: color-mix(in srgb, var(--t-fg) 55%, #ffffff); }
+  html.theme-dark main [data-dna-tone] { --t-bg: color-mix(in srgb, var(--t-fg) 22%, transparent); --t-fgc: color-mix(in srgb, var(--t-fg) 55%, #ffffff); }
   /* بطاقات الأقسام والطوارئ: بلا لمعة بيضاء قطرية، وزرّ «عرض الإجابة» ورقاقة العمر مقروءان */
   html.theme-dark main.tebyan-route-qawlfasl .luxury-ceramic-sheen::after { display: none !important; }
   html.theme-dark main.tebyan-route-qawlfasl button.bg-lilac-mist.text-lilac { background: #2a3a6e !important; color: #e8ecf7 !important; }
@@ -630,6 +630,30 @@ html.theme-dark :is(main, [role="dialog"]) :is([class*="bg-amber-50"], [class*="
 /* Selected chip / tab pill: the primary tone is light at night, so its label must be dark. */
 html.theme-dark main :is(button, a)[class*="bg-mood-primary"], html.theme-dark main :is(button, a)[class*="bg-lilac"]:not([class*="bg-lilac-mist"]) { color: var(--tb-primary-ink, #0b1124) !important; }
 html.theme-dark main :is(button, a)[class*="bg-mood-primary"] :is(svg, span) { color: inherit !important; }
+
+/* ── Night labels that were still unreadable (audit 2026-12-22) ── */
+/* A rose button or pill holds its own text, not only children. */
+html.theme-dark :is(main, .tebyan-admin-dash, [role="dialog"]) :is([class*="bg-rose-50"], [class*="bg-red-50"]) { color: #fda4af !important; }
+/* The mood colour is a mid tone: lighter at night when it is the ink. */
+@layer base {
+  html.theme-dark :is(main, [role="dialog"]) :is(.text-mood-primary, .text-mood-primary\/75) { color: color-mix(in srgb, var(--mood-primary) 45%, #e8ecf7) !important; }
+}
+/* The pale tints named e… stayed light beside the f… ones. Matched at the start of a class, so hover: variants are left alone. */
+html.theme-dark :is(main, [role="dialog"]) :is([class^="bg-[color:var(--tb-c-e"], [class*=" bg-[color:var(--tb-c-e"]) { background-color: #1f2b52 !important; }
+html.theme-dark main .text-emerald-800 { color: #a7f3d0 !important; }
+/* Raised tiles are white gradients by day; at night the page icon sat pale on pale. */
+html.theme-dark :is(.tebyan-icon-tile, .tebyan-tab-header .tebyan-tab-header__icon) { background-image: linear-gradient(145deg, #26345f, #18234a); box-shadow: inset 0 1px 0 rgba(232, 236, 247, .1); }
+html.theme-dark .tebyan-stat-card { background-image: linear-gradient(155deg, rgba(142, 122, 174, .18), rgba(143, 169, 199, .06)); box-shadow: inset 0 1px 0 rgba(232, 236, 247, .06); }
+html.theme-dark main [class*="to-emerald-50"] { background-image: none !important; background-color: #1f2b52 !important; }
+/* The chosen option's description follows its name. In the base layer, where the "white text without a fill" repaint lives. */
+@layer base {
+  html.theme-dark main :is([aria-pressed="true"], [aria-selected="true"]) > [class*="text-white/"] { color: #c9d3ef !important; }
+}
+html.theme-dark :is(main, [role="dialog"]) .text-emerald-600 { color: #6ee7b7 !important; }
+html.theme-dark :is(main, [role="dialog"]) .text-rose-600 { color: #fda4af !important; }
+
+/* A stage not reached yet is told apart by weight and colour; fading it as well made its name unreadable, day and night. */
+main .dna-steps[data-journey] .dna-stepi[data-state="pending"] .dna-lbl { opacity: 1; }
 
 /* Scroll hint: horizontally scrolling chip rows fade at both edges on phones so the clipped chip reads as "more this way". */
 @media (max-width: 767px) {

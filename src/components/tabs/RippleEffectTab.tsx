@@ -273,7 +273,7 @@ const RippleNodeComponent = React.memo(({ node, level = 0, language, ripplesFlat
                                 className={cn(
                                     "flex items-center gap-2 px-3 py-2 rounded-xl font-bold cursor-pointer transition-all shadow-sm ring-1 ring-transparent", 
                                     !auth.currentUser 
-                                        ? "text-zinc-300 bg-[#F7F5F2]/50" 
+                                        ? "text-ink-mute bg-[#F7F5F2]/50" 
                                         : "text-ink-mute hover:text-rose-500 hover:bg-white hover:ring-zinc-200"
                                 )}>
                                     <Heart className="w-4 h-4 md:w-5 md:h-5" fill={node.likes > 0 ? "currentColor" : "none"} strokeWidth={2} aria-hidden="true" />
@@ -292,7 +292,7 @@ const RippleNodeComponent = React.memo(({ node, level = 0, language, ripplesFlat
                                 className={cn(
                                     "flex items-center gap-2 px-3 py-2 rounded-xl font-bold cursor-pointer transition-all shadow-sm ring-1 ring-transparent",
                                     !auth.currentUser 
-                                        ? "text-zinc-300 bg-[#F7F5F2]/50" 
+                                        ? "text-ink-mute bg-[#F7F5F2]/50" 
                                         : "text-ink-mute hover:text-mood-primary hover:bg-white hover:ring-zinc-200"
                                 )}>
                                     <Network className="w-4 h-4 md:w-5 md:h-5" />
@@ -1025,7 +1025,7 @@ export const RippleEffectTab = ({ language, handleTabChange, onFocusMode }: { la
                             </motion.div>
                         )}
 
-                        <label className="text-sm font-black text-mood-primary/75 uppercase flex items-center gap-2 px-1">
+                        <label className="text-sm font-black text-mood-primary uppercase flex items-center gap-2 px-1">
                             <Sparkles className="w-4 h-4" />
                             {language === 'ar' ? 'ازرع بذرة فكرة مفتوحة المصدر' : 'PLANT AN OPEN SOURCE SEED'}
                         </label>
@@ -1036,7 +1036,7 @@ export const RippleEffectTab = ({ language, handleTabChange, onFocusMode }: { la
                             animate={{ opacity: 1, height: 'auto' }}
                             className="bg-[color:var(--tb-c-eef4f1)] border border-[color:var(--tb-c-a8c3bd)]/25 p-4 rounded-2xl flex items-center gap-3 text-emerald-800"
                         >
-                            <div className="bg-[color:var(--tb-c-eef4f1)]0 p-2 rounded-full text-white shrink-0">
+                            <div className="bg-emerald-600 p-2 rounded-full text-white shrink-0">
                                 <Plus className="w-4 h-4" />
                             </div>
                             <p className="text-sm font-bold flex-1">
