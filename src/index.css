@@ -6454,8 +6454,8 @@ html[data-duo-stand] .tebyan-stand .tebyan-stand__verdict { font: 700 18px/1.5 v
   }
   html[data-device="duo"] .tebyan-home-search-ready .tebyan-home-hero,
   html[data-device="duo"] .tebyan-home-search-ready .tb-today,
-  html[data-device="duo"] .tebyan-home-search-ready .tebyan-search-stage > .mb-4:first-child,
-  html[data-device="duo"] .tebyan-home-search-ready form + .tebyan-home-suggestions {
+  html[data-device="duo"] .tebyan-home-search-ready .tebyan-home-tomorrow,
+  html[data-device="duo"] .tebyan-home-search-ready form ~ .tebyan-home-suggestions {
     display:none;
   }
   html[data-device="duo"] .tebyan-home-search-ready {
@@ -6474,7 +6474,7 @@ html[data-duo-stand] .tebyan-stand .tebyan-stand__verdict { font: 700 18px/1.5 v
 
 /* Duo في كل وضعياته: الحقل نفسه بلا ترويسة ولا بطاقات، كما في الوضع المفتوح الأفقي. */
 html[data-device="duo"] body:has(.tebyan-home-search-ready) .tebyan-book-footer { display: none; }
-html[data-device="duo"] .tebyan-home-search-ready :is(.tebyan-home-hero, .tb-today, form + .tebyan-home-suggestions) { display: none; }
+html[data-device="duo"] .tebyan-home-search-ready :is(.tebyan-home-hero, .tb-today, form ~ .tebyan-home-suggestions) { display: none; }
 html[data-device="duo"] .tebyan-home-search-ready { min-height: 45dvh; justify-content: center; }
 html[data-device="duo"] .tebyan-home-search-ready .tour-search-input { max-width: min(42rem, 100%); margin-inline: auto; }
 
