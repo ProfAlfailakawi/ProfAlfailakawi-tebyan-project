@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bearerUid, clientIp, createDailyQuota, createRateLimiter, guestKey } from '../functions/aiGuard.js';
+import { bearerUid, clientIp, createDailyQuota, createGuestGate, createRateLimiter, guestKey } from '../functions/aiGuard.js';
 
 const req = (xff?: string, extra: Record<string, unknown> = {}) => ({ headers: xff === undefined ? {} : { 'x-forwarded-for': xff }, ...extra });
 
@@ -64,4 +64,18 @@ test('every limiter in functions/index.js uses the guest key and /api/_xff retur
   assert.match(fn, /const callerIp = \(req\) => guestKey\(req, TRUSTED_PROXY_HOPS\);/);
   assert.equal((fn.match(/keyGenerator: \(req\) => callerIp\(req\)/g) || []).length, 3);
   assert.match(fn, /res\.json\(\{ count: xffCount\(req\), hops: TRUSTED_PROXY_HOPS \}\)/);
+});
+
+test('guests who forge a new address on every call still meet one total', () => {
+  const gate = createGuestGate({
+    keyOf: (r: any) => guestKey(r, 2),
+    perCaller: [createRateLimiter({ windowMs: 1000, max: 2, now: () => 0 })],
+    total: [createDailyQuota({ max: 5, now: () => 0 })],
+  });
+  // One visitor over their own limit does not use up everyone's total.
+  const one = req('203.0.113.9, 35.1.1.1');
+  assert.deepEqual(Array.from({ length: 6 }, () => gate(one, null)), [false, false, true, true, true, true]);
+  const forged = Array.from({ length: 5 }, (_, i) => gate(req(`6.6.6.${i}, 198.51.100.7`), null));
+  assert.deepEqual(forged, [false, false, false, true, true]);
+  assert.equal(gate(one, 'signed-in-uid'), false);
 });
