@@ -8,7 +8,6 @@
   "allowNavigation": [
     "tebyan-app-2026.firebaseapp.com",
     "tebyan-clean-2026.web.app",
-    "*.googleapis.com",
     "accounts.google.com"
   ],
   "icon": "public/icon.svg",
