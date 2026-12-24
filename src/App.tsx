@@ -321,6 +321,7 @@ const SplashScreen = ({
   language: "ar" | "en";
   ready?: boolean;
 }) => {
+  const [bootDrewMark] = useState(() => Boolean(document.getElementById("tebyan-boot")));
   const mountedAt = useRef(Date.now());
   useEffect(() => {
     // Deliberately unhurried. The mark's pathLength draw runs to ~1.6s and the
@@ -374,7 +375,8 @@ const SplashScreen = ({
       style={{ backgroundColor: "var(--tebyan-splash, #F8F5EF)", zIndex: 99999 }}
     >
       <div className="relative flex flex-col items-center gap-6 px-6 text-center">
-        <TebyanMark size={104} animated />
+        {/* The page's own first paint already drew this mark in this very place: drawing it again from nothing made it blink. */}
+        <TebyanMark size={104} animated={!bootDrewMark} />
         <div className="space-y-2">
           <motion.h1
             initial={{ opacity: 0, y: 8 }}
