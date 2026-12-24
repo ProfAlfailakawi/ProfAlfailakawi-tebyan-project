@@ -224,7 +224,7 @@ export const OnboardingTour = ({ language }: { language: "ar" | "en" }) => {
 
               {step === 0 && (
                 <div aria-hidden className="tebyan-tour-ask mt-5 flex h-[60px] md:h-[68px] items-center rounded-[22px] border-[1.5px] border-[#e4ddd0] bg-white pe-2.5 ps-5 text-start text-[15px] md:text-[17px] shadow-[0_14px_30px_-20px_rgba(51,80,143,.5)]">
-                  <span className="truncate text-[#a0a6b5]">{preview.ask}</span>
+                  <span className="truncate text-[#6a7184]">{preview.ask}</span>
                   <b className="ms-auto grid h-11 w-11 md:h-[50px] md:w-[50px] flex-none place-items-center rounded-2xl bg-[var(--tbe-lapis-mist)] text-[var(--tb-primary)]">
                     <ArrowLeft className={cn("h-5 w-5", !isAr && "rotate-180")} />
                   </b>

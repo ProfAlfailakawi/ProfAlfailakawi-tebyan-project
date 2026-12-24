@@ -97,7 +97,9 @@
         position: fixed;
         inset: 0;
         z-index: 100000;
-        background: #f5f6f9; /* = --tbe-paper: no colour step when the app takes over */
+        background: #f8f5ef; /* same ground as <SplashScreen> and the app launch screen: no colour step */
+        --tebyan-mark: #8e7aae; /* the approved mark, readable on both grounds */
+        --tebyan-gold: #a68f58;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -106,6 +108,7 @@
         opacity: 1;
         transition: opacity 300ms ease;
       }
+      html.theme-dark #tebyan-boot { background: #0f1630; --tebyan-mark: #a996cb; --tebyan-gold: #d1b777; }
       #tebyan-boot.is-done {
         opacity: 0;
         pointer-events: none;
@@ -134,9 +137,9 @@
         border-radius: 9999px;
         background: radial-gradient(
           circle,
-          rgba(53, 83, 154, 0.12) 0%,
+          rgba(142, 122, 174, 0.16) 0%,
           rgba(185, 138, 44, 0.08) 42%,
-          rgba(245, 246, 249, 0) 70%
+          rgba(166, 143, 88, 0) 70%
         );
         animation: tebyan-boot-shimmer 2600ms ease-in-out infinite;
       }
@@ -205,10 +208,10 @@
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <path d="M24 78 V46 C24 30 34 20 48 14 C62 20 72 30 72 46 V78" stroke="#2D4478" stroke-width="4.5" stroke-linecap="round" />
-            <path d="M18 78 H78" stroke="#2D4478" stroke-width="4.5" stroke-linecap="round" />
-            <path d="M48 66 V40" stroke="#B98A2C" stroke-width="4" stroke-linecap="round" />
-            <circle cx="48" cy="31" r="5" fill="#B98A2C" />
+            <path d="M24 78 V46 C24 30 34 20 48 14 C62 20 72 30 72 46 V78" stroke="var(--tebyan-mark)" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M18 78 H78" stroke="var(--tebyan-mark)" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M48 66 V40" stroke="var(--tebyan-gold)" stroke-width="4" stroke-linecap="round" />
+            <circle cx="48" cy="31" r="5" fill="var(--tebyan-gold)" />
           </svg>
           <!-- Reserves the exact height of the wordmark + tagline block in the
                React splash (48px title + 8px gap + 20px tagline) so the mark
@@ -255,6 +258,7 @@
         window.setTimeout(dismiss, 6000);
       })();
     </script>
+    <!-- /splash -->
     <script type="module" src="/src/main.tsx"></script>
     <script src="/orbit-sensor.js" async></script>
   </body>
