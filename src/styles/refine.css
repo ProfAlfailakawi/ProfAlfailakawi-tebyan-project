@@ -303,6 +303,9 @@ main.tebyan-route-shell [class*="rounded-["][class*="shadow"] [class*="rounded-[
 /* ───────── 7) الوضع الداكن ───────── */
 html.theme-dark {
   color-scheme: dark;
+  /* علامة تبيان ليلًا: لازورد فاتح وذهب، بدل الكحلي على الكحلي */
+  --tebyan-mark: #a9bdf0;
+  --tebyan-gold: #dcb75c;
   --tbe-paper: #0f1630;
   --tbe-paper-2: #131c3b;
   --tbe-ink: #e8ecf7;
@@ -683,3 +686,9 @@ main .dna-steps[data-journey] .dna-stepi[data-state="pending"] .dna-lbl { opacit
             mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
   }
 }
+
+/* الافتتاحية: الأرض وألوان العلامة نفسها في index.html وشاشة إقلاع التطبيق، نهارًا وليلًا. */
+.tebyan-splash { --tebyan-mark: #8e7aae; --tebyan-gold: #a68f58; }
+html.theme-dark .tebyan-splash { --tebyan-splash: #0f1630; --tebyan-mark: #a996cb; --tebyan-gold: #d1b777; }
+html.theme-dark .tebyan-splash h1 { color: #e8ecf7 !important; }
+html.theme-dark .tebyan-splash p { color: #b4bdd6 !important; }

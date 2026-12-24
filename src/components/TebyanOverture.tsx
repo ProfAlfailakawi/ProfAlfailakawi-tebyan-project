@@ -43,8 +43,8 @@ export const consumeOverturePlay = (): boolean => {
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const STROKE = "#2D4478";
-const GOLD = "#B98A2C";
+const STROKE = "var(--tebyan-mark, #2D4478)"; // ليلًا تفتح العلامة (refine.css): كانت كحليةً على كحلي
+const GOLD = "var(--tebyan-gold, #B98A2C)";
 const DARK = "#0B0E15";
 
 type Glide = { x: number; y: number; scale: number } | null;

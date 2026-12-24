@@ -60,6 +60,7 @@
 		5CCBCEEFDEE3A80102846C7F /* WatchKitSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86609DC7A0F826379905888 /* WatchKitSnapshot.swift */; };
 		65262ABECE1B11DF38863FE4 /* KitSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64D7F2E861EA1615F34101E /* KitSession.swift */; };
 		66970D0902F466AF04B45B56 /* NetworkWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */; };
+		479E95ED00B31B5124E84FBE /* LaunchGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF07BDE960A186048A9A45A /* LaunchGuard.swift */; };
 		66BF1DE1C753815512E245B1 /* WatchKitLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC00FE21744E693B7BF4729 /* WatchKitLink.swift */; };
 		67E2518DE6D624DC0833229D /* TebyanBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD19DD59B7499F0780580E1 /* TebyanBriefing.swift */; };
 		6CA183D59E46AD669B8E7186 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2047B674A9A0E164288AD79D /* MainViewController.swift */; };
@@ -206,6 +207,7 @@
 		7C10C50000000000000000F1 /* LiveKitScreenPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveKitScreenPage.swift; sourceTree = "<group>"; };
 		01AB55D372401B1B86D01817 /* ServicesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesScreen.swift; sourceTree = "<group>"; };
 		02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkWatcher.swift; sourceTree = "<group>"; };
+		9DF07BDE960A186048A9A45A /* LaunchGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchGuard.swift; sourceTree = "<group>"; };
 		078A8BD6B7D068A763E20B36 /* AskScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskScreen.swift; sourceTree = "<group>"; };
 		0CEE3A01CC0DC2267B3D9593 /* OfflineBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineBanner.swift; sourceTree = "<group>"; };
 		0D6CD9C8B90F715EE215BD5F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -496,6 +498,7 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				2047B674A9A0E164288AD79D /* MainViewController.swift */,
 				02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */,
+				9DF07BDE960A186048A9A45A /* LaunchGuard.swift */,
 				48F48DC2E1FF4E46BE5478BA /* NativeShell.swift */,
 				D00D00000000000000000003 /* DuoStand.swift */,
 				D00D00000000000000000001 /* DuoLayoutRules.swift */,
@@ -837,6 +840,7 @@
 				9E66C86C87EA6DDD3B4458C8 /* TebyanLiveCalm.swift in Sources */,
 				BED86A6F05E4EA98FF599AC8 /* OfflineBanner.swift in Sources */,
 				66970D0902F466AF04B45B56 /* NetworkWatcher.swift in Sources */,
+				479E95ED00B31B5124E84FBE /* LaunchGuard.swift in Sources */,
 				D570AAE1DECE476C827A2378 /* NativeShell.swift in Sources */,
 				D00D00000000000000000004 /* DuoStand.swift in Sources */,
 				D00D00000000000000000002 /* DuoLayoutRules.swift in Sources */,
@@ -1029,10 +1033,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ../../watch/App/TebyanWatch.entitlements;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../../watch/App/Info.plist;
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1160,7 +1164,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -1168,7 +1172,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1186,7 +1190,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -1194,7 +1198,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
@@ -1210,10 +1214,10 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = ../../watch/Widgets/TebyanWatchWidgets.entitlements;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../../watch/Widgets/Info.plist;
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.watchkitapp.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1232,10 +1236,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ../../watch/App/TebyanWatch.entitlements;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../../watch/App/Info.plist;
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1255,7 +1259,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TebyanWidgets/TebyanWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TebyanWidgets/Info.plist;
@@ -1265,7 +1269,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1281,10 +1285,10 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = ../../watch/Widgets/TebyanWatchWidgets.entitlements;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../../watch/Widgets/Info.plist;
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.watchkitapp.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1304,7 +1308,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TebyanShare/TebyanShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TebyanShare/Info.plist;
@@ -1314,7 +1318,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1332,7 +1336,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TebyanShare/TebyanShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TebyanShare/Info.plist;
@@ -1342,7 +1346,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1361,7 +1365,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TebyanWidgets/TebyanWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2026122301;
+				CURRENT_PROJECT_VERSION = 2026122401;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TebyanWidgets/Info.plist;
@@ -1371,7 +1375,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.14;
+				MARKETING_VERSION = 1.0.15;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.tebyan.ios.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

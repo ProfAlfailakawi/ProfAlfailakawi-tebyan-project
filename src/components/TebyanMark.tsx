@@ -15,8 +15,9 @@ export const TebyanMark = ({
   animated?: boolean;
   className?: string;
 }) => {
-  const stroke = "#2D4478";
-  const gold = "#B98A2C";
+  // تتبع --tebyan-mark / --tebyan-gold إن عرّفتهما الشاشة (الافتتاحية)، وإلا فلونا العلامة المعتادان.
+  const stroke = "var(--tebyan-mark, #2D4478)";
+  const gold = "var(--tebyan-gold, #B98A2C)";
   // Under prefers-reduced-motion, render the completed mark statically —
   // never a blank or half-drawn glyph.
   const reduce =
