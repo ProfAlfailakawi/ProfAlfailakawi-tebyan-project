@@ -124,6 +124,17 @@
         display: block;
         animation: tebyan-boot-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
+      /* The doorway's light: a soft beam falling from the mark to the floor. */
+      .tebyan-light {
+        position: absolute; left: 50%; top: 82px; width: 320px; height: 46vh; margin-left: -160px; pointer-events: none;
+        background: linear-gradient(180deg, rgba(196, 162, 88, 0.34), rgba(196, 162, 88, 0.08) 55%, transparent);
+        clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
+        filter: blur(3px);
+        animation: tebyan-light-open 1100ms 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      html.theme-dark .tebyan-light { background: linear-gradient(180deg, rgba(232, 205, 138, 0.30), rgba(232, 205, 138, 0.06) 55%, transparent); }
+      @keyframes tebyan-light-open { from { opacity: 0; transform: scaleX(0.2); } }
+      @media (prefers-reduced-motion: reduce) { .tebyan-light { animation: none; } }
       .tebyan-boot__reserve {
         height: 76px;
       }
@@ -200,6 +211,7 @@
       <div id="tebyan-boot" aria-hidden="true">
         <div class="tebyan-boot__stack">
           <div class="tebyan-boot__halo"></div>
+          <div class="tebyan-light"></div>
           <svg
             class="tebyan-boot__mark"
             width="104"
