@@ -376,6 +376,8 @@ const SplashScreen = ({
     >
       <div className="relative flex flex-col items-center gap-6 px-6 text-center">
         {/* The page's own first paint already drew this mark in this very place: drawing it again from nothing made it blink. */}
+        {/* The same beam the first paint opened, already open: it stays through the hand-over. */}
+        <div className="tebyan-light" style={{ animation: "none" }} aria-hidden="true" />
         <TebyanMark size={104} animated={!bootDrewMark} />
         <div className="space-y-2">
           <motion.h1
